@@ -1,0 +1,83 @@
+# phoenix-desktop
+
+phoenix-desktop is the system image for desktops and laptops in a Kiwi Network.
+It is Universal Blue's [Bluefin](https://projectbluefin.io) with two additions.
+The first is clevis in the system and in the boot image, so that the network's
+Tang servers can open the computer's encrypted disk while it starts. A *Tang
+server* is a small server that helps unlock a disk without the passphrase, but
+only for a computer that can reach it. The second is the Kanidm client, for
+logging in with the network's accounts. The image is part of the Kiwi desktop.
+
+- Images: `ghcr.io/derlocke-ng/phoenix-desktop:stable` on Bluefin, and
+  `ghcr.io/derlocke-ng/phoenix-desktop-dx:stable` on Bluefin-DX, Bluefin's
+  edition for developers
+- Built: on every change to `main`, and every Wednesday after Bluefin's weekly
+  stable build
+- Status: experimental. The images build and pass their checks; no computer
+  has been installed from them yet.
+- License: Apache-2.0
+
+## Install
+
+kiwi-server's install media for computers (`kiwi-server client iso`) are to
+install this image on an encrypted disk; that is not released yet. On a
+computer that already runs Bluefin, you can switch to the image and restart:
+
+```bash
+sudo bootc switch ghcr.io/derlocke-ng/phoenix-desktop:stable
+systemctl reboot
+```
+
+Use `phoenix-desktop-dx` instead if the computer runs Bluefin-DX. Your files,
+settings and Flatpak apps stay as they are; only the system image changes. To
+go back, switch to `ghcr.io/ublue-os/bluefin:stable` the same way.
+
+## What the image adds
+
+| Part | What it does |
+|---|---|
+| `clevis`, `clevis-luks` | bind a LUKS disk to Tang servers, with the `tang` pin and the `sss` pin, which combines several Tang servers into one rule |
+| `clevis-dracut` and a rebuilt boot image | the same before the system starts, so the disk opens without the passphrase while the Tang servers answer |
+| kernel arguments `rd.neednet=1 ip=dhcp` | start the wired network in the boot image, so clevis can reach the Tang servers |
+| `kanidm-unixd-clients` | the Kanidm client for logins with the network's accounts, from the openSUSE repository that Kanidm's guide names for Fedora; it is installed, not set up |
+| the image's name | `PRETTY_NAME` in `/usr/lib/os-release` says Phoenix Desktop, so kiwi-server's client agent reports it by that name |
+
+The passphrase keeps working beside the Tang servers. How the boot image opens
+the disk, and its limits, are on
+[Opening the disk at boot](docs/unlock-at-boot.md).
+
+## Build it yourself
+
+You need podman and just. Each command takes `dx` for the Bluefin-DX variant:
+
+```bash
+just build        # localhost/phoenix-desktop:stable
+just check        # packages, boot image, kernel arguments, Kanidm
+just size         # the image's size next to Bluefin's
+```
+
+## Signing
+
+The workflow signs every image it pushes with cosign. It needs two repository
+secrets, `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`; until they exist, the push
+works and the signing step fails. [Development](docs/development.md#signing-key)
+says how to create both without the private key touching a disk. To check an
+image's signature:
+
+```bash
+cosign verify --key cosign.pub ghcr.io/derlocke-ng/phoenix-desktop:stable
+```
+
+## Documentation
+
+| Page | What it covers |
+|---|---|
+| [Opening the disk at boot](docs/unlock-at-boot.md) | what the boot image carries, how a disk is bound, how to check it, limits |
+| [Development](docs/development.md) | the build steps, the checks, CI, the signing key, publishing |
+
+The same pages are on [kiwi-network.eu](https://kiwi-network.eu/docs/).
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE). The build follows Universal Blue's
+[image-template](https://github.com/ublue-os/image-template).

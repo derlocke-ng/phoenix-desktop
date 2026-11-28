@@ -46,9 +46,25 @@ done
 ls /usr/lib64/libnss_kanidm.so.* >/dev/null 2>&1 && ok "has the Kanidm NSS module" || bad "lacks the Kanidm NSS module"
 ls /usr/lib64/security/pam_kanidm.so >/dev/null 2>&1 && ok "has the Kanidm PAM module" || bad "lacks the Kanidm PAM module"
 
-grep -qF 'IMAGE_BASE_NAME="${IMAGE_NAME%-dx}"' /usr/share/ublue-os/just/system.just \
-    && ok "ujust toggle-devmode takes the image name without -dx" \
-    || bad "ujust toggle-devmode: Bluefin changed the line build/10-image-info.sh replaces"
+# `ujust toggle-devmode`, run for real with stand-ins for gum (yes to the
+# first question, no to the rest) and pkexec (records the switch).
+dev=$(mktemp -d)
+printf '#!/usr/bin/bash\n[ -e %s/asked ] && exit 1; touch %s/asked\n' "$dev" "$dev" > "$dev/gum"
+printf '#!/usr/bin/bash\necho "$*" > %s/switched\n' "$dev" > "$dev/pkexec"
+chmod +x "$dev/gum" "$dev/pkexec"
+for pair in phoenix-desktop:phoenix-desktop-dx phoenix-desktop-dx:phoenix-desktop \
+            phoenix-desktop-nvidia-open:phoenix-desktop-dx-nvidia-open \
+            phoenix-desktop-dx-nvidia-open:phoenix-desktop-nvidia-open; do
+    from=${pair%%:*} to=${pair#*:}
+    rm -f "$dev/asked" "$dev/switched"
+    jq -n --arg n "$from" '{"image-name": $n, "image-ref": ("ostree-image-signed:docker://ghcr.io/derlocke-ng/" + $n), "image-tag": "stable"}' > "$dev/info.json"
+    IMAGE_INFO_FILE="$dev/info.json" PATH="$dev:$PATH" \
+        just -f /usr/share/ublue-os/just/system.just -d / toggle-devmode >/dev/null 2>&1
+    got=$(cat "$dev/switched" 2>/dev/null)
+    want="bootc switch --enforce-container-sigpolicy ghcr.io/derlocke-ng/$to:stable"
+    [ "$got" = "$want" ] && ok "ujust toggle-devmode: $from -> $to" || bad "ujust toggle-devmode on $from: got '$got', want '$want'"
+done
+rm -rf "$dev"
 name=$(jq -r '."image-name"' /usr/share/ublue-os/image-info.json)
 ref=$(jq -r '."image-ref"' /usr/share/ublue-os/image-info.json)
 [ "$ref" = "ostree-image-signed:docker://ghcr.io/derlocke-ng/$name" ] && ok "image-info.json: $name, $ref" || bad "image-info.json: $name, $ref"
@@ -59,7 +75,8 @@ grep -q '^PRETTY_NAME="Phoenix Desktop' /usr/lib/os-release && ok "$(grep ^PRETT
 key=/usr/lib/pki/containers/phoenix-desktop.pub
 openssl pkey -pubin -in "$key" -noout 2>/dev/null && ok "signing key $key" || bad "no readable public key at $key"
 policy=/etc/containers/policy.json
-for r in ghcr.io/derlocke-ng/phoenix-desktop ghcr.io/derlocke-ng/phoenix-desktop-dx; do
+for n in phoenix-desktop phoenix-desktop-dx phoenix-desktop-nvidia-open phoenix-desktop-dx-nvidia-open; do
+    r=ghcr.io/derlocke-ng/$n
     jq -e --arg r "$r" --arg k "$key" '.transports.docker[$r] == [{type: "sigstoreSigned", keyPaths: [$k], signedIdentity: {type: "matchRepository"}}]' "$policy" >/dev/null \
         && ok "policy.json requires a signature for $r" || bad "policy.json has no signature rule for $r"
     grep -A1 -F "  $r:" /etc/containers/registries.d/phoenix-desktop.yaml | grep -q 'use-sigstore-attachments: true' \
@@ -91,6 +108,8 @@ signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable "" \
     "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop:stable"
 signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx:stable insecure \
     "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx:stable"
+signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable "" \
+    "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable"
 signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable containerPolicy ""
 signed_case ghcr.io/derlocke-ng/phoenix-desktop-other:stable "" ""
 signed_case ghcr.io/ublue-os/bluefin:stable "" ""

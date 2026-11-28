@@ -2,10 +2,12 @@
 # boot image, so that a Kiwi Network can open the disk at boot (Tang rings), and
 # with the Kanidm client for the network's accounts.
 #
-# Two variants come from this one file. BASE_IMAGE picks the Bluefin image and
+# Four variants come from this one file. BASE_IMAGE picks the Bluefin image and
 # IMAGE_NAME the name the result is published under:
-#   ghcr.io/ublue-os/bluefin:stable     -> phoenix-desktop
-#   ghcr.io/ublue-os/bluefin-dx:stable  -> phoenix-desktop-dx
+#   ghcr.io/ublue-os/bluefin:stable                 -> phoenix-desktop
+#   ghcr.io/ublue-os/bluefin-dx:stable              -> phoenix-desktop-dx
+#   ghcr.io/ublue-os/bluefin-nvidia-open:stable     -> phoenix-desktop-nvidia-open
+#   ghcr.io/ublue-os/bluefin-dx-nvidia-open:stable  -> phoenix-desktop-dx-nvidia-open
 ARG BASE_IMAGE=ghcr.io/ublue-os/bluefin:stable
 
 # The build steps and the files for the image, mounted during the build and

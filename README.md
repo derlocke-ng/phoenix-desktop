@@ -8,9 +8,15 @@ server* is a small server that helps unlock a disk without the passphrase, but
 only for a computer that can reach it. The second is the Kanidm client, for
 logging in with the network's accounts. The image is part of the Kiwi desktop.
 
-- Images: `ghcr.io/derlocke-ng/phoenix-desktop:stable` on Bluefin, and
-  `ghcr.io/derlocke-ng/phoenix-desktop-dx:stable` on Bluefin-DX, Bluefin's
-  edition for developers
+- Images, each on the Bluefin image of the same ending:
+
+  | Image | On | For |
+  |---|---|---|
+  | `ghcr.io/derlocke-ng/phoenix-desktop:stable` | `bluefin` | AMD and Intel graphics |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-dx:stable` | `bluefin-dx`, Bluefin's edition for developers | AMD and Intel graphics |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-nvidia-open:stable` | `bluefin-nvidia-open` | NVIDIA graphics, with NVIDIA's open kernel driver |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable` | `bluefin-dx-nvidia-open` | both |
+
 - Built: on every change to `main`, and every Wednesday after Bluefin's weekly
   stable build
 - Status: experimental. The images build and pass their checks; no computer
@@ -28,9 +34,10 @@ sudo bootc switch ghcr.io/derlocke-ng/phoenix-desktop:stable
 systemctl reboot
 ```
 
-Use `phoenix-desktop-dx` instead if the computer runs Bluefin-DX. Your files,
-settings and Flatpak apps stay as they are; only the system image changes. To
-go back, switch to `ghcr.io/ublue-os/bluefin:stable` the same way.
+Take the image with the same ending as the Bluefin the computer runs, for
+example `phoenix-desktop-dx-nvidia-open` on `bluefin-dx-nvidia-open`. Your
+files, settings and Flatpak apps stay as they are; only the system image
+changes. To go back, switch to the Bluefin image the same way.
 
 ## What the image adds
 
@@ -49,7 +56,8 @@ the disk, and its limits, are on
 
 ## Build it yourself
 
-You need podman and just. Each command takes `dx` for the Bluefin-DX variant:
+You need podman and just. Each command takes `dx`, `nvidia` or `dx-nvidia` for
+the other images:
 
 ```bash
 just build        # localhost/phoenix-desktop:stable

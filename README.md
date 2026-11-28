@@ -13,8 +13,9 @@ logging in with the network's accounts. The image is part of the Kiwi desktop.
   edition for developers
 - Built: on every change to `main`, and every Wednesday after Bluefin's weekly
   stable build
-- Status: experimental. The images build and pass their checks; no computer
-  has been installed from them yet.
+- Status: experimental. The images build and pass their checks.
+  kiwi-server's install drill has installed `phoenix-desktop` in a VM; no real
+  computer runs it yet.
 - License: Apache-2.0
 
 ## Install

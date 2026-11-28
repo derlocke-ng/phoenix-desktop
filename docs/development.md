@@ -102,11 +102,17 @@ computer runs one of the two images and pulls its updates unchecked, because it
 was switched without `--enforce-container-sigpolicy` or installed with
 signature checks turned off, the service changes the address to the same image
 with the signature checked (`bootc switch --mutate-in-place
---enforce-container-sigpolicy`). It downloads nothing and restarts nothing. The
+--enforce-container-sigpolicy`). It downloads nothing and restarts nothing.
+bootc writes that address under `/sysroot`, which a running system mounts
+read-only, so the service makes `/sysroot` writable in a mount namespace of its
+own, as ostree does for its own changes; for the rest of the system it stays
+read-only. The
 first image a computer gets this way is not checked, because the system it
 came from does not know the key; every later update is. The service is tested
-against a stand-in for `bootc` in `tests/check-image.sh`, not yet on a running
-computer.
+against a stand-in for `bootc` in `tests/check-image.sh`, with a read-only
+`/sysroot` as on a running system. On a running computer, the version without
+its own mount namespace failed (kiwi-server's install drill in a VM); this
+version is not tested there yet.
 
 The workflow pushes an image under its dated tag first, signs it, and checks
 the signature with the new image's own rules (`tests/check-signature.sh`). Only

@@ -92,6 +92,9 @@ signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable "" \
     "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop:stable"
 signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx:stable insecure \
     "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx:stable"
+signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable containerPolicy ""
+signed_case ghcr.io/derlocke-ng/phoenix-desktop-other:stable "" ""
+signed_case ghcr.io/ublue-os/bluefin:stable "" ""
 # On a running system /sysroot is mounted read-only, and bootc writes the
 # origin under it: the switch must still write there, and /sysroot must stay
 # read-only for the rest of the system.
@@ -102,10 +105,6 @@ signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable "" \
 findmnt -n -o OPTIONS /sysroot | tr ',' '\n' | grep -qx ro && ok "phoenix-signed-updates leaves /sysroot read-only for the rest of the system" \
     || bad "phoenix-signed-updates left /sysroot writable for the rest of the system"
 umount /sysroot
-printf '#!/usr/bin/bash\nif [ "$1" = status ]; then printf "%%s\\n" "$STUB_STATUS"; else echo "$*" >> "$STUB_CALLS"; fi\n' > "$stub/bootc"
-signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable containerPolicy ""
-signed_case ghcr.io/derlocke-ng/phoenix-desktop-other:stable "" ""
-signed_case ghcr.io/ublue-os/bluefin:stable "" ""
 rm -rf "$stub"
 
 exit "$fail"

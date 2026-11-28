@@ -1,0 +1,2 @@
+# A signing key never belongs in the repository (docs/development.md).
+cosign.key

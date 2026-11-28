@@ -1,0 +1,15 @@
+# phoenix-desktop documentation
+
+phoenix-desktop is the system image for desktops and laptops in a Kiwi Network:
+Universal Blue's Bluefin with clevis in its boot image, so the network's Tang
+servers can open the encrypted disk at boot, and with the Kanidm client for the
+network's accounts. A *Tang server* helps unlock a disk without its passphrase,
+but only for a computer that can reach it.
+
+| Page | For | What it covers |
+|---|---|---|
+| [Opening the disk at boot](unlock-at-boot.md) | everyone | what the boot image carries, how a disk is bound, how to check it, limits |
+| [Development](development.md) | maintainers | the build steps, the checks, CI, the signing key, publishing |
+
+These pages are also on [kiwi-network.eu](https://kiwi-network.eu/docs/),
+where they are pulled from this folder at every release.

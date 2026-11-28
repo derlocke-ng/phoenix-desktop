@@ -85,7 +85,8 @@ The computers do not check the signature yet: Bluefin's
 
 ## Publishing
 
-GitHub makes a new package private. After the first push to `main`, set both
-packages, `phoenix-desktop` and `phoenix-desktop-dx`, to public in the
-package settings on GitHub. Until then, computers and installers cannot pull
-them without signing in.
+The workflow's first push to `main` created both packages,
+`phoenix-desktop` and `phoenix-desktop-dx`, on `ghcr.io/derlocke-ng`. They came
+out public, like the repository, so computers and installers pull them without
+signing in. If a package is ever private, change it in the package settings on
+GitHub.

@@ -30,6 +30,14 @@ updates to it. The Fedora installer's `ostreecontainer` command adds them at
 install too: tested in a VM with Fedora 45's installer, in kiwi-server's
 install drill.
 
+The same drill tested the whole chain on 28 November 2026. It installed the
+image in a VM with a wired network (DHCP) and bound the disk with
+`clevis luks bind` to one Tang ring on the LAN, with nothing layered and no
+boot image built on the computer. It then started the VM with nobody at the
+prompt. The ring opened the disk, and the VM was reachable over SSH 30 seconds
+after power-on. Over Wi-Fi alone the ring cannot be reached at boot; see the
+known gaps.
+
 ## Bind a disk
 
 Binding adds a second key slot to the disk, beside the passphrase: one that
@@ -69,5 +77,3 @@ partition in place of `/dev/nvme0n1p3`; `lsblk -f` shows which one has
 - kiwi-server's client agent still turns on rpm-ostree's local rebuild of the
   boot image when it binds, which this image does not need: from then on, the
   computer builds its boot image itself at every update.
-- Opening the disk with the Tang servers at boot is not tested yet, not even
-  in a VM.

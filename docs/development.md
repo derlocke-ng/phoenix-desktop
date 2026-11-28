@@ -112,9 +112,12 @@ read-only. The
 first image a computer gets this way is not checked, because the system it
 came from does not know the key; every later update is. The service is tested
 against a stand-in for `bootc` in `tests/check-image.sh`, with a read-only
-`/sysroot` as on a running system. On a running computer, the version without
-its own mount namespace failed (kiwi-server's install drill in a VM); this
-version is not tested there yet.
+`/sysroot` as on a running system. kiwi-server's install drill also tested it in
+a VM on 28 November 2026, with `phoenix-desktop` installed with signature checks
+turned off. At the first start, the service switched the computer to checked
+updates, and `/sysroot` stayed read-only. At the next start it found nothing to
+do, and `bootc upgrade --check` went through the signature check. The `-dx` and
+`-nvidia-open` images are not tested in a VM yet.
 
 The workflow pushes an image under its dated tag first, signs it, and checks
 the signature with the new image's own rules (`tests/check-signature.sh`). Only

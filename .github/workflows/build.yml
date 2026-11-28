@@ -3,10 +3,11 @@
 # them to ghcr.io/derlocke-ng and signs them with cosign.
 #
 #   pull request          build and check only, nothing is pushed
-#   push to main, weekly  build, check, push, sign
+#   push to main, weekly  build, check, push, sign, check the signature, then
+#                         move the stable tag
 #
 # Signing needs the repository secrets COSIGN_PRIVATE_KEY and COSIGN_PASSWORD
-# (README.md, "Signing key").
+# (docs/development.md, "Signing key").
 name: Build images
 
 on:
@@ -80,17 +81,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push
+      # The dated tag goes first. `stable`, the tag computers update from, only
+      # moves after the image is signed and the signature has been checked, so
+      # it never points at an image a computer would refuse.
+      - name: Push the dated tag
         id: push
         if: env.PUBLISH == 'true'
         run: |
           set -euo pipefail
           day=$(date -u +%Y%m%d)
-          for tag in stable "stable-${day}" "${day}"; do
-            podman push --digestfile=/tmp/digest "localhost/${IMAGE_NAME}:stable" \
-              "${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
-          done
+          podman push --digestfile=/tmp/digest "localhost/${IMAGE_NAME}:stable" \
+            "${IMAGE_REGISTRY}/${IMAGE_NAME}:stable-${day}"
           echo "digest=$(< /tmp/digest)" >> "${GITHUB_OUTPUT}"
+          echo "day=${day}" >> "${GITHUB_OUTPUT}"
 
       - name: Install cosign
         if: env.PUBLISH == 'true'
@@ -111,8 +114,31 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${COSIGN_PRIVATE_KEY}" ]; then
-            echo "::error::The repository secret COSIGN_PRIVATE_KEY is missing; README.md, 'Signing key', says how to add it."
+            echo "::error::The repository secret COSIGN_PRIVATE_KEY is missing; docs/development.md, 'Signing key', says how to add it."
             exit 1
           fi
           cosign sign -y --new-bundle-format=false --use-signing-config=false \
             --key env://COSIGN_PRIVATE_KEY "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+
+      - name: Check the signature with the image's own rules
+        if: env.PUBLISH == 'true'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          tests/check-signature.sh "localhost/${IMAGE_NAME}:stable" \
+            "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+
+      # Copied inside the registry with the same digest, so the tags point at
+      # exactly the image that was signed.
+      - name: Move the stable tags
+        if: env.PUBLISH == 'true'
+        env:
+          DAY: ${{ steps.push.outputs.day }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          for tag in stable "${DAY}"; do
+            skopeo copy --preserve-digests "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}" \
+              "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
+            test "$(skopeo inspect --format '{{.Digest}}' "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}")" = "${DIGEST}"
+          done

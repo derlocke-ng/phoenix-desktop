@@ -17,6 +17,7 @@ in `build/` in order:
 | `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between `phoenix-desktop` and `phoenix-desktop-dx` |
 | `20-packages.sh` | installs clevis from Fedora, and the Kanidm client from the openSUSE project `network:idm` |
 | `30-initramfs.sh` | builds the boot image again, with the same `dracut` call as Bluefin's own build |
+| `40-signature-policy.sh` | adds the signing key and the rules that make computers check it ([below](#how-computers-check-the-signature)) |
 | `90-cleanup.sh` | removes dnf's caches and state |
 
 The last step of the `Containerfile` runs `bootc container lint --fatal-warnings`.
@@ -48,8 +49,11 @@ just size dx
 `just build` tags the result `localhost/phoenix-desktop:stable` (or
 `localhost/phoenix-desktop-dx:stable`). `just check` runs
 `tests/check-image.sh` inside the image without network. It fails when a
-package, a dracut module, a file in the boot image, a kernel argument or the
-image's name is missing. `just size` needs the Bluefin base image locally, which
+package, a dracut module, a file in the boot image, a kernel argument, the
+image's name or a part of the signature check is missing.
+`just check-signature` checks the published image's signature with the rules of
+the local image, and that a key which did not sign it is refused; it needs
+network. `just size` needs the Bluefin base image locally, which
 `just build` pulls.
 
 ## CI
@@ -59,7 +63,7 @@ image's name is missing. `just size` needs the Bluefin base image locally, which
 | Event | What happens |
 |---|---|
 | pull request against `main` | build and check; nothing is pushed |
-| push to `main` | build, check, push to `ghcr.io/derlocke-ng`, sign |
+| push to `main` | build, check, push to `ghcr.io/derlocke-ng`, sign, check the signature, move `stable` |
 | Wednesdays 06:30 UTC | the same as a push, on Bluefin's newest weekly stable build |
 
 Each published image gets the tags `stable`, `stable-YYYYMMDD` and `YYYYMMDD`,
@@ -77,11 +81,37 @@ GITHUB_TOKEN=$(gh auth token) cosign generate-key-pair github://derlocke-ng/phoe
 
 cosign asks for a password for the key, stores the private key, its password
 and the public key as repository secrets, and writes the public key to
-`cosign.pub`. Commit `cosign.pub`: it is what others check the signature with.
-The token needs the right to change the repository's secrets.
+`cosign.pub`. Commit `cosign.pub`: the build puts it into the image, and it is
+what others check the signature with. The token needs the right to change the
+repository's secrets. A new key pair means that computers on an older image
+refuse the next update, because they only know the old key.
 
-The computers do not check the signature yet: Bluefin's
-`/etc/containers/policy.json` accepts any image from `ghcr.io/derlocke-ng`.
+## How computers check the signature
+
+The image carries the public key as `/usr/lib/pki/containers/phoenix-desktop.pub`
+and adds one rule for each of the two images to `/etc/containers/policy.json`:
+an update from `ghcr.io/derlocke-ng/phoenix-desktop` or
+`ghcr.io/derlocke-ng/phoenix-desktop-dx` must carry a signature made with that
+key. `/etc/containers/registries.d/phoenix-desktop.yaml` says where cosign
+stores the signatures in the registry. Other images from `ghcr.io/derlocke-ng`
+keep Bluefin's rules.
+
+A computer only applies these rules when the address it updates from asks for
+it. `phoenix-signed-updates.service` sees to that at every start. If the
+computer runs one of the two images and pulls its updates unchecked, because it
+was switched without `--enforce-container-sigpolicy` or installed with
+signature checks turned off, the service changes the address to the same image
+with the signature checked (`bootc switch --mutate-in-place
+--enforce-container-sigpolicy`). It downloads nothing and restarts nothing. The
+first image a computer gets this way is not checked, because the system it
+came from does not know the key; every later update is. The service is tested
+against a stand-in for `bootc` in `tests/check-image.sh`, not yet on a running
+computer.
+
+The workflow pushes an image under its dated tag first, signs it, and checks
+the signature with the new image's own rules (`tests/check-signature.sh`). Only
+then does it move the `stable` tag to the image. If signing fails, `stable`
+stays on the last signed image and computers keep it.
 
 ## Publishing
 

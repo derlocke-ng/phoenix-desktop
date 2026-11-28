@@ -41,6 +41,7 @@ go back, switch to `ghcr.io/ublue-os/bluefin:stable` the same way.
 | kernel arguments `rd.neednet=1 ip=dhcp` | start the wired network in the boot image, so clevis can reach the Tang servers |
 | `kanidm-unixd-clients` | the Kanidm client for logins with the network's accounts, from the openSUSE repository that Kanidm's guide names for Fedora; it is installed, not set up |
 | the image's name | `PRETTY_NAME` in `/usr/lib/os-release` says Phoenix Desktop, so kiwi-server's client agent reports it by that name |
+| the signing key and its rules | updates are only taken when they carry this repository's signature (see [Signing](#signing)) |
 
 The passphrase keeps working beside the Tang servers. How the boot image opens
 the disk, and its limits, are on
@@ -58,11 +59,12 @@ just size         # the image's size next to Bluefin's
 
 ## Signing
 
-The workflow signs every image it pushes with cosign. It needs two repository
-secrets, `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`; until they exist, the push
-works and the signing step fails. [Development](docs/development.md#signing-key)
-says how to create both without the private key touching a disk. To check an
-image's signature:
+The workflow signs every image it pushes with cosign, using two repository
+secrets, `COSIGN_PRIVATE_KEY` and `COSIGN_PASSWORD`.
+[Development](docs/development.md#signing-key) says how to create both without
+the private key touching a disk. Computers running the image check that
+signature on every update; [Development](docs/development.md#how-computers-check-the-signature)
+says how. To check an image's signature yourself:
 
 ```bash
 cosign verify --key cosign.pub ghcr.io/derlocke-ng/phoenix-desktop:stable

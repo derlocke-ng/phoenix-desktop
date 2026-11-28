@@ -11,9 +11,8 @@ base_version=${base_version:-$(sed -n 's/^VERSION_ID=//p' /usr/lib/os-release)}
 
 # A computer pulls its updates from the address it was installed from or
 # switched to, not from this file; Bluefin's tools only show it or build their
-# switch commands from it, and expect Bluefin's prefix. No policy on the
-# computer checks this image's signature yet: /etc/containers/policy.json
-# accepts any image from ghcr.io/derlocke-ng.
+# switch commands from it, and expect Bluefin's prefix. The signature is checked
+# by the rules 40-signature-policy.sh adds.
 jq --arg name "${IMAGE_NAME}" --arg vendor "${IMAGE_VENDOR}" \
    --arg ref "ostree-image-signed:docker://ghcr.io/${IMAGE_VENDOR}/${IMAGE_NAME}" \
    --arg base "${base_name}" \

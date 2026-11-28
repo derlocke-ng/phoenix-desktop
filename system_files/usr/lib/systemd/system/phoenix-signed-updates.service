@@ -1,0 +1,15 @@
+[Unit]
+Description=Check the signature of phoenix-desktop updates
+Documentation=https://github.com/derlocke-ng/phoenix-desktop/blob/main/docs/development.md
+ConditionPathExists=/run/ostree-booted
+After=local-fs.target
+Before=uupd.service rpm-ostreed-automatic.service bootc-fetch-apply-updates.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/phoenix-signed-updates
+# rpm-ostree's daemon reads the origin again, so its status shows the change.
+ExecStartPost=-/usr/bin/rpm-ostree reload
+
+[Install]
+WantedBy=multi-user.target

@@ -55,5 +55,46 @@ ref=$(jq -r '."image-ref"' /usr/share/ublue-os/image-info.json)
 
 grep -q '^PRETTY_NAME="Phoenix Desktop' /usr/lib/os-release && ok "$(grep ^PRETTY_NAME= /usr/lib/os-release)" || bad "os-release does not name Phoenix Desktop"
 
+# The signature check: key, rules, where the signatures are, the boot-time switch.
+key=/usr/lib/pki/containers/phoenix-desktop.pub
+openssl pkey -pubin -in "$key" -noout 2>/dev/null && ok "signing key $key" || bad "no readable public key at $key"
+policy=/etc/containers/policy.json
+for r in ghcr.io/derlocke-ng/phoenix-desktop ghcr.io/derlocke-ng/phoenix-desktop-dx; do
+    jq -e --arg r "$r" --arg k "$key" '.transports.docker[$r] == [{type: "sigstoreSigned", keyPaths: [$k], signedIdentity: {type: "matchRepository"}}]' "$policy" >/dev/null \
+        && ok "policy.json requires a signature for $r" || bad "policy.json has no signature rule for $r"
+    grep -A1 -F "  $r:" /etc/containers/registries.d/phoenix-desktop.yaml | grep -q 'use-sigstore-attachments: true' \
+        && ok "registries.d: sigstore attachments for $r" || bad "registries.d: no sigstore attachments for $r"
+done
+jq -e '.default == [{type: "reject"}]' "$policy" >/dev/null && ok "policy.json default stays reject" || bad "policy.json default changed"
+[ -L /etc/systemd/system/multi-user.target.wants/phoenix-signed-updates.service ] \
+    && ok "phoenix-signed-updates.service is enabled" || bad "phoenix-signed-updates.service is not enabled"
+
+# phoenix-signed-updates against a stand-in for bootc: it switches only an
+# unchecked phoenix-desktop image, in place, with the signature policy.
+stub=$(mktemp -d)
+cat > "$stub/bootc" <<'STUB'
+#!/usr/bin/bash
+if [ "$1" = status ]; then printf '%s\n' "$STUB_STATUS"; else echo "$*" >> "$STUB_CALLS"; fi
+STUB
+chmod +x "$stub/bootc"
+signed_case() {  # image, signature ("" for none), expected bootc call ("" for none)
+    local sig="" got
+    [ -n "$2" ] && sig=",\"signature\":\"$2\""
+    : > "$stub/calls"
+    STUB_STATUS="{\"spec\":{\"image\":{\"image\":\"$1\",\"transport\":\"registry\"$sig}}}" STUB_CALLS="$stub/calls" \
+        PATH="$stub:$PATH" /usr/libexec/phoenix-signed-updates >/dev/null 2>&1 || { bad "phoenix-signed-updates failed for $1 ${2:-unsigned}"; return; }
+    got=$(cat "$stub/calls")
+    [ "$got" = "$3" ] && ok "phoenix-signed-updates, $1 ${2:-without signature}: ${3:-no change}" \
+        || bad "phoenix-signed-updates, $1 ${2:-without signature}: got '${got}', want '$3'"
+}
+signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable "" \
+    "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop:stable"
+signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx:stable insecure \
+    "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx:stable"
+signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable containerPolicy ""
+signed_case ghcr.io/derlocke-ng/phoenix-desktop-other:stable "" ""
+signed_case ghcr.io/ublue-os/bluefin:stable "" ""
+rm -rf "$stub"
+
 exit "$fail"
 INSIDE

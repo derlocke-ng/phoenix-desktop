@@ -19,11 +19,12 @@ dnf5 install -y clevis clevis-luks clevis-dracut
 fedora=$(rpm -E %fedora)
 repo=/etc/yum.repos.d/network:idm.repo
 for v in "${fedora}" "$((fedora - 1))"; do
-    if curl -fsSL --retry 3 -o "${repo}" \
+    if curl -fsL --retry 3 -o "${repo}" \
         "https://download.opensuse.org/repositories/network:/idm/Fedora_${v}/network:idm.repo"; then
         echo "Kanidm from network:idm, Fedora_${v}"
         break
     fi
+    echo "network:idm has no Fedora_${v} repository"
     rm -f "${repo}"
 done
 [ -f "${repo}" ] || { echo "network:idm has no repository for Fedora ${fedora} or $((fedora - 1))" >&2; exit 1; }

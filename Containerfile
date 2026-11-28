@@ -13,6 +13,7 @@ ARG BASE_IMAGE=ghcr.io/ublue-os/bluefin:stable
 FROM scratch AS ctx
 COPY build /build
 COPY system_files /system_files
+COPY cosign.pub /cosign.pub
 
 FROM ${BASE_IMAGE}
 

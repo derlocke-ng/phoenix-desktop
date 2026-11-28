@@ -1,0 +1,34 @@
+#!/usr/bin/bash
+# Makes this computer check the signature of every phoenix-desktop update.
+#
+# A computer that was switched to the image without --enforce-container-sigpolicy,
+# or installed with signature checks turned off, pulls its updates unchecked.
+# If it runs phoenix-desktop or phoenix-desktop-dx and the image's rules in
+# /etc/containers/policy.json are in place, this rewrites where the running
+# system pulls from, to the same image with its signature checked. Nothing is
+# downloaded and nothing is restarted. Runs at every boot; once switched, it
+# finds nothing to do.
+set -euo pipefail
+
+policy=/etc/containers/policy.json
+spec=$(bootc status --format=json --format-version=1 | jq -c '.spec.image // {}')
+image=$(jq -r '.image // ""' <<<"${spec}")
+transport=$(jq -r '.transport // ""' <<<"${spec}")
+signature=$(jq -r '.signature // "insecure" | if type == "string" then . else "other" end' <<<"${spec}")
+
+if ! [[ "${image}" =~ ^ghcr\.io/derlocke-ng/(phoenix-desktop(-dx)?)([:@].*)?$ ]]; then
+    echo "not a phoenix-desktop image (${image:-none}): nothing to do"
+    exit 0
+fi
+repo="ghcr.io/derlocke-ng/${BASH_REMATCH[1]}"
+if [ "${transport}" != registry ] || [ "${signature}" = containerPolicy ]; then
+    echo "${image} (${transport}, ${signature}): nothing to do"
+    exit 0
+fi
+if ! jq -e --arg r "${repo}" '.transports.docker[$r][0].type == "sigstoreSigned"' "${policy}" >/dev/null; then
+    echo "${policy} has no signature rule for ${repo} (changed on this computer?): updates stay unchecked" >&2
+    exit 0
+fi
+
+bootc switch --mutate-in-place --enforce-container-sigpolicy "${image}"
+echo "${image}: updates are now checked against ${repo}'s signing key"

@@ -3,6 +3,8 @@
 #   just build          phoenix-desktop on bluefin:stable
 #   just build dx       phoenix-desktop-dx on bluefin-dx:stable
 #   just check [dx]     the checks in tests/check-image.sh
+#   just check-signature [dx] [ref]
+#                       the published image's signature, with the image's rules
 #   just size [dx]      the image's size next to its Bluefin base
 
 vendor := "derlocke-ng"
@@ -55,6 +57,14 @@ check variant="":
     set -euo pipefail
     read -r name base < <(just names "{{ variant }}")
     tests/check-image.sh "localhost/${name}:{{ tag }}"
+
+# Check a published image's signature with the local image's rules (needs network).
+check-signature variant="" ref="":
+    #!/usr/bin/bash
+    set -euo pipefail
+    read -r name base < <(just names "{{ variant }}")
+    ref="{{ ref }}"
+    tests/check-signature.sh "localhost/${name}:{{ tag }}" "${ref:-ghcr.io/{{ vendor }}/${name}:{{ tag }}}"
 
 # Show the image's size next to its Bluefin base (both must be local).
 size variant="":

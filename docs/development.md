@@ -14,7 +14,7 @@ in `build/` in order:
 | Script | What it does |
 |---|---|
 | `00-files.sh` | copies `system_files/` over the image's root: the dracut file and the kernel arguments |
-| `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between `phoenix-desktop` and `phoenix-desktop-dx` |
+| `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between an image and its `-dx` image, with or without `-nvidia-open` |
 | `20-packages.sh` | installs clevis from Fedora, and the Kanidm client from the openSUSE project `network:idm` |
 | `30-initramfs.sh` | builds the boot image again, with the same `dracut` call as Bluefin's own build |
 | `40-signature-policy.sh` | adds the signing key and the rules that make computers check it ([below](#how-computers-check-the-signature)) |
@@ -30,24 +30,27 @@ the release before when that one is not built yet, and removes the repository
 again after the install. dnf checks the packages against the project's signing
 key.
 
-The layer the build adds is about 465 MB, or about 340 MB compressed for the
-download. Most of it is the rebuilt boot image (about 275 MB, 27 MB more than
-Bluefin's), then the Kanidm client (about 80 MB) and the RPM database, which is
-stored again because it changed. Since the build runs every week, a computer
+For `phoenix-desktop`, the layer the build adds is about 465 MB, or about
+340 MB compressed for the download. Most of it is the rebuilt boot image (about
+275 MB, 27 MB more than Bluefin's), then the Kanidm client (about 80 MB) and the
+RPM database, which is stored again because it changed. On the NVIDIA images
+the layer is about 550 MB, because their boot image carries the NVIDIA driver
+(about 350 MB, 27 MB more than Bluefin's). Since the build runs every week, a computer
 downloads this layer again with every weekly update.
 
 ## Build and check locally
 
-You need podman and just. `dx` picks the Bluefin-DX variant:
+You need podman and just. Each command takes the variant: nothing, `dx`,
+`nvidia` or `dx-nvidia`.
 
 ```bash
-just build dx
-just check dx
-just size dx
+just build dx-nvidia
+just check dx-nvidia
+just size dx-nvidia
 ```
 
-`just build` tags the result `localhost/phoenix-desktop:stable` (or
-`localhost/phoenix-desktop-dx:stable`). `just check` runs
+`just build` tags the result with the image's name, for example
+`localhost/phoenix-desktop-dx-nvidia-open:stable`. `just check` runs
 `tests/check-image.sh` inside the image without network. It fails when a
 package, a dracut module, a file in the boot image, a kernel argument, the
 image's name or a part of the signature check is missing.
@@ -58,7 +61,7 @@ network. `just size` needs the Bluefin base image locally, which
 
 ## CI
 
-`.github/workflows/build.yml` builds both variants side by side:
+`.github/workflows/build.yml` builds the four images side by side:
 
 | Event | What happens |
 |---|---|
@@ -89,16 +92,15 @@ refuse the next update, because they only know the old key.
 ## How computers check the signature
 
 The image carries the public key as `/usr/lib/pki/containers/phoenix-desktop.pub`
-and adds one rule for each of the two images to `/etc/containers/policy.json`:
-an update from `ghcr.io/derlocke-ng/phoenix-desktop` or
-`ghcr.io/derlocke-ng/phoenix-desktop-dx` must carry a signature made with that
-key. `/etc/containers/registries.d/phoenix-desktop.yaml` says where cosign
+and adds one rule for each of the four images to `/etc/containers/policy.json`:
+an update from `ghcr.io/derlocke-ng/phoenix-desktop`, or from one of its `-dx`
+and `-nvidia-open` images, must carry a signature made with that key. `/etc/containers/registries.d/phoenix-desktop.yaml` says where cosign
 stores the signatures in the registry. Other images from `ghcr.io/derlocke-ng`
 keep Bluefin's rules.
 
 A computer only applies these rules when the address it updates from asks for
 it. `phoenix-signed-updates.service` sees to that at every start. If the
-computer runs one of the two images and pulls its updates unchecked, because it
+computer runs one of the four images and pulls its updates unchecked, because it
 was switched without `--enforce-container-sigpolicy` or installed with
 signature checks turned off, the service changes the address to the same image
 with the signature checked (`bootc switch --mutate-in-place
@@ -115,8 +117,7 @@ stays on the last signed image and computers keep it.
 
 ## Publishing
 
-The workflow's first push to `main` created both packages,
-`phoenix-desktop` and `phoenix-desktop-dx`, on `ghcr.io/derlocke-ng`. They came
-out public, like the repository, so computers and installers pull them without
-signing in. If a package is ever private, change it in the package settings on
-GitHub.
+Each image is a package on `ghcr.io/derlocke-ng`, created by the workflow's
+first push of that image. The packages came out public, like the repository, so
+computers and installers pull them without signing in. If a package is ever
+private, change it in the package settings on GitHub.

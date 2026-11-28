@@ -1,6 +1,7 @@
 ---
-# Builds phoenix-desktop and phoenix-desktop-dx, checks them, and on main pushes
-# them to ghcr.io/derlocke-ng and signs them with cosign.
+# Builds the four phoenix-desktop images (with and without -dx, with and without
+# -nvidia-open), checks them, and on main pushes them to ghcr.io/derlocke-ng and
+# signs them with cosign.
 #
 #   pull request          build and check only, nothing is pushed
 #   push to main, weekly  build, check, push, sign, check the signature, then
@@ -32,7 +33,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build ${{ matrix.variant == '' && 'phoenix-desktop' || 'phoenix-desktop-dx' }}
+    name: Build ${{ matrix.name }}
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     permissions:
@@ -40,8 +41,13 @@ jobs:
       packages: write
     strategy:
       fail-fast: false
+      # The image names come from the Justfile; `name` only labels the job.
       matrix:
-        variant: ["", "dx"]
+        include:
+          - { variant: "", name: phoenix-desktop }
+          - { variant: dx, name: phoenix-desktop-dx }
+          - { variant: nvidia, name: phoenix-desktop-nvidia-open }
+          - { variant: dx-nvidia, name: phoenix-desktop-dx-nvidia-open }
     env:
       # Compared with main by name: a scheduled run's event may carry no
       # repository data, so its default branch cannot be read from it.

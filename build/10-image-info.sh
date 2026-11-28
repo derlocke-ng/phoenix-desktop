@@ -28,22 +28,28 @@ sed -i \
     /usr/lib/os-release
 grep -q '^IMAGE_ID=' /usr/lib/os-release || echo "IMAGE_ID=\"${IMAGE_NAME}\"" >> /usr/lib/os-release
 
-# `ujust toggle-devmode` switches between an image and its -dx variant. It takes
-# the part of the image name before the first hyphen as the base name, which
-# turns phoenix-desktop into phoenix-dx-desktop. Take the name without -dx
-# instead. tests/check-image.sh fails if Bluefin changes this line.
+# `ujust toggle-devmode` switches between an image and its -dx variant. Bluefin's
+# recipe takes the part of the name before the first hyphen as the base name,
+# which turns phoenix-desktop into phoenix-dx-desktop, and it only knows a -dx
+# image by the name ending in dx, which misses the -dx-nvidia-open images. Give
+# it the base name and both endings. tests/check-image.sh runs the recipe for
+# all four images and fails if Bluefin changes these lines.
 just=/usr/share/ublue-os/just/system.just
-old='IMAGE_BASE_NAME="$(cut -f1 -d\- <<< "${IMAGE_NAME}")"'
-new='IMAGE_BASE_NAME="${IMAGE_NAME%-dx}"'
-if grep -qF -- "${old}" "${just}"; then
-    python3 - "${just}" "${old}" "${new}" <<'PY'
+python3 - "${just}" <<'PY'
 import sys
-path, old, new = sys.argv[1:]
+path = sys.argv[1]
 text = open(path).read()
-open(path, "w").write(text.replace(old, new))
+for old, new in [
+    ('IMAGE_BASE_NAME="$(cut -f1 -d\\- <<< "${IMAGE_NAME}")"', 'IMAGE_BASE_NAME="phoenix-desktop"'),
+    ('grep -q -E -e "dx$" <<< "${IMAGE_NAME}"', 'grep -q -E -e "-dx(-nvidia-open)?$" <<< "${IMAGE_NAME}"'),
+]:
+    if old in text:
+        text = text.replace(old, new)
+    else:
+        print(f"not found in {path}: {old}")
+open(path, "w").write(text)
 PY
-fi
 
 cat "${info}"
 grep -E '^(PRETTY_NAME|IMAGE_ID|ID|VERSION_ID)=' /usr/lib/os-release
-grep -nF 'IMAGE_BASE_NAME=' "${just}"
+grep -nE 'IMAGE_BASE_NAME=|-e "-dx' "${just}"

@@ -1,11 +1,13 @@
 # Build and check the image locally, with the same commands CI runs.
 #
-#   just build          phoenix-desktop on bluefin:stable
-#   just build dx       phoenix-desktop-dx on bluefin-dx:stable
-#   just check [dx]     the checks in tests/check-image.sh
-#   just check-signature [dx] [ref]
-#                       the published image's signature, with the image's rules
-#   just size [dx]      the image's size next to its Bluefin base
+#   just build              phoenix-desktop on bluefin:stable
+#   just build dx           phoenix-desktop-dx on bluefin-dx:stable
+#   just build nvidia       phoenix-desktop-nvidia-open on bluefin-nvidia-open:stable
+#   just build dx-nvidia    phoenix-desktop-dx-nvidia-open on bluefin-dx-nvidia-open:stable
+#   just check [variant]    the checks in tests/check-image.sh
+#   just check-signature [variant] [ref]
+#                           the published image's signature, with the image's rules
+#   just size [variant]     the image's size next to its Bluefin base
 
 vendor := "derlocke-ng"
 tag := "stable"
@@ -14,7 +16,7 @@ tag := "stable"
 default:
     @just --list
 
-# The image name and its Bluefin base for a variant ("" or "dx").
+# The image name and its Bluefin base for a variant ("", dx, nvidia, dx-nvidia).
 [private]
 names variant="":
     #!/usr/bin/bash
@@ -22,7 +24,9 @@ names variant="":
     case "{{ variant }}" in
         "") echo "phoenix-desktop ghcr.io/ublue-os/bluefin:{{ tag }}" ;;
         dx) echo "phoenix-desktop-dx ghcr.io/ublue-os/bluefin-dx:{{ tag }}" ;;
-        *) echo "unknown variant: {{ variant }} (use nothing or dx)" >&2; exit 1 ;;
+        nvidia) echo "phoenix-desktop-nvidia-open ghcr.io/ublue-os/bluefin-nvidia-open:{{ tag }}" ;;
+        dx-nvidia) echo "phoenix-desktop-dx-nvidia-open ghcr.io/ublue-os/bluefin-dx-nvidia-open:{{ tag }}" ;;
+        *) echo "unknown variant: {{ variant }} (use nothing, dx, nvidia or dx-nvidia)" >&2; exit 1 ;;
     esac
 
 # Build the image as localhost/<name>:stable.

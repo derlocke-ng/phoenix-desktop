@@ -3,7 +3,7 @@
 #
 # A computer that was switched to the image without --enforce-container-sigpolicy,
 # or installed with signature checks turned off, pulls its updates unchecked.
-# If it runs phoenix-desktop or phoenix-desktop-dx and the image's rules in
+# If it runs one of the phoenix-desktop images and the image's rules in
 # /etc/containers/policy.json are in place, this rewrites where the running
 # system pulls from, to the same image with its signature checked. Nothing is
 # downloaded and nothing is restarted. Runs at every boot; once switched, it
@@ -16,7 +16,7 @@ image=$(jq -r '.image // ""' <<<"${spec}")
 transport=$(jq -r '.transport // ""' <<<"${spec}")
 signature=$(jq -r '.signature // "insecure" | if type == "string" then . else "other" end' <<<"${spec}")
 
-if ! [[ "${image}" =~ ^ghcr\.io/derlocke-ng/(phoenix-desktop(-dx)?)([:@].*)?$ ]]; then
+if ! [[ "${image}" =~ ^ghcr\.io/derlocke-ng/(phoenix-desktop(-dx)?(-nvidia-open)?)([:@].*)?$ ]]; then
     echo "not a phoenix-desktop image (${image:-none}): nothing to do"
     exit 0
 fi

@@ -8,7 +8,8 @@ set -euo pipefail
 
 image=${1:?usage: $0 IMAGE}
 
-podman run --rm -i --network none --entrypoint /usr/bin/bash "${image}" -s <<'INSIDE'
+# SYS_ADMIN only for phoenix-signed-updates' own mount namespace (unshare).
+podman run --rm -i --network none --cap-add SYS_ADMIN --entrypoint /usr/bin/bash "${image}" -s <<'INSIDE'
 set -uo pipefail
 fail=0
 ok()  { echo "ok    $*"; }
@@ -113,6 +114,16 @@ signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable "" \
 signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable containerPolicy ""
 signed_case ghcr.io/derlocke-ng/phoenix-desktop-other:stable "" ""
 signed_case ghcr.io/ublue-os/bluefin:stable "" ""
+# On a running system /sysroot is mounted read-only, and bootc writes the
+# origin under it: the switch must still write there, and /sysroot must stay
+# read-only for the rest of the system.
+mkdir -p /sysroot && mount -t tmpfs -o ro tmpfs /sysroot
+printf '#!/usr/bin/bash\nif [ "$1" = status ]; then printf "%%s\\n" "$STUB_STATUS"; else touch /sysroot/origin && echo "$*" >> "$STUB_CALLS"; fi\n' > "$stub/bootc"
+signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable "" \
+    "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop:stable"
+findmnt -n -o OPTIONS /sysroot | tr ',' '\n' | grep -qx ro && ok "phoenix-signed-updates leaves /sysroot read-only for the rest of the system" \
+    || bad "phoenix-signed-updates left /sysroot writable for the rest of the system"
+umount /sysroot
 rm -rf "$stub"
 
 exit "$fail"

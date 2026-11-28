@@ -30,5 +30,15 @@ if ! jq -e --arg r "${repo}" '.transports.docker[$r][0].type == "sigstoreSigned"
     exit 0
 fi
 
-bootc switch --mutate-in-place --enforce-container-sigpolicy "${image}"
+# bootc writes the new origin under /sysroot, which a running system mounts
+# read-only. As ostree does for its own changes, make /sysroot writable in a
+# mount namespace of this command only; the rest of the system keeps it
+# read-only. Where /sysroot is not a read-only mount (an installer's %post),
+# nothing needs remounting.
+unshare --mount --propagation slave /usr/bin/bash -euo pipefail -c '
+    if findmnt -n -o OPTIONS /sysroot 2>/dev/null | tr "," "\n" | grep -qx ro; then
+        mount -o remount,rw /sysroot
+    fi
+    exec bootc switch --mutate-in-place --enforce-container-sigpolicy "$1"
+' phoenix-signed-updates "${image}"
 echo "${image}: updates are now checked against ${repo}'s signing key"

@@ -26,8 +26,9 @@ The passphrase prompt stays open while clevis waits for the Tang servers, so
 typing the passphrase always works.
 
 bootc adds the kernel arguments when a computer switches to the image or
-updates to it. Whether the Fedora installer's `ostreecontainer` command adds
-them at install is not tested yet.
+updates to it. The Fedora installer's `ostreecontainer` command adds them at
+install too: tested in a VM with Fedora 45's installer, in kiwi-server's
+install drill.
 
 ## Bind a disk
 
@@ -68,4 +69,5 @@ partition in place of `/dev/nvme0n1p3`; `lsblk -f` shows which one has
 - kiwi-server's client agent still turns on rpm-ostree's local rebuild of the
   boot image when it binds, which this image does not need: from then on, the
   computer builds its boot image itself at every update.
-- No computer has been installed from this image yet.
+- Opening the disk with the Tang servers at boot is not tested yet, not even
+  in a VM.

@@ -1,15 +1,21 @@
 #!/usr/bin/bash
 # Checks a built image: the packages, clevis and the network in its boot image,
-# the kernel arguments, and the Kanidm client. Runs the checks inside the image,
-# without network.
+# the kernel arguments, the Kanidm client, and in a -t14amd image the kernel
+# modules for the TrackPoint. Runs the checks inside the image, without network.
 #
 #   tests/check-image.sh localhost/phoenix-desktop:stable
+#
+# Unsigned modules in a -t14amd image only give a warning, so that a build
+# without the signing key can be checked. With REQUIRE_SIGNED_MODULES=1, as CI
+# sets before it publishes, they fail the check.
 set -euo pipefail
 
 image=${1:?usage: $0 IMAGE}
 
 # SYS_ADMIN only for phoenix-signed-updates' own mount namespace (unshare).
-podman run --rm -i --network none --cap-add SYS_ADMIN --entrypoint /usr/bin/bash "${image}" -s <<'INSIDE'
+podman run --rm -i --network none --cap-add SYS_ADMIN \
+    -e REQUIRE_SIGNED_MODULES="${REQUIRE_SIGNED_MODULES:-}" \
+    --entrypoint /usr/bin/bash "${image}" -s <<'INSIDE'
 set -uo pipefail
 fail=0
 ok()  { echo "ok    $*"; }
@@ -41,6 +47,58 @@ for a in rd.neednet=1 ip=dhcp; do
     grep -q "\"$a\"" <<<"$kargs" && ok "kernel argument $a" || bad "kernel argument $a missing"
 done
 
+# The -t14amd images: the three kernel modules for the TrackPoint are this
+# build's, signed with the key of the certificate in the image, and the boot
+# image has no other copy of them. The other images carry none of it.
+name=$(jq -r '."image-name"' /usr/share/ublue-os/image-info.json)
+kver=$(basename "$(dirname "$img")")
+cert=/usr/lib/pki/phoenix-desktop/module-signing.der
+# Checks the signature at the end of a module file against a certificate.
+signed_by() {  # module file (.ko.xz), certificate (PEM)
+    local d size n r; d=$(mktemp -d)
+    xz -dc "$1" > "$d/mod"; size=$(stat -c %s "$d/mod")
+    if [ "$(tail -c 28 "$d/mod" | tr -d '\0')" != "~Module signature appended~" ]; then rm -rf "$d"; return 2; fi
+    n=$(tail -c 32 "$d/mod" | head -c 4 | od -An -tu1 | awk '{ print $1 * 16777216 + $2 * 65536 + $3 * 256 + $4 }')
+    head -c $((size - 40 - n)) "$d/mod" > "$d/content"
+    tail -c $((40 + n)) "$d/mod" | head -c "$n" > "$d/signature"
+    openssl cms -verify -binary -inform DER -in "$d/signature" -content "$d/content" \
+        -certfile "$2" -noverify -out /dev/null 2>/dev/null; r=$?
+    rm -rf "$d"; return "$r"
+}
+if [[ "$name" == *-t14amd ]]; then
+    pem=$(mktemp)
+    openssl x509 -inform DER -in "$cert" -out "$pem" 2>/dev/null && ok "module signing certificate $cert" || bad "no readable certificate at $cert"
+    openssl x509 -in "$pem" -noout -ext extendedKeyUsage 2>/dev/null | grep -q '1\.3\.6\.1\.4\.1\.2312\.16\.1\.2' \
+        && ok "the certificate is for kernel modules only" || bad "the certificate is not limited to kernel modules"
+    for m in i2c_piix4 rmi_core rmi_smbus; do
+        f=$(modinfo -k "$kver" -n "$m" 2>/dev/null)
+        [[ "$f" == */updates/phoenix-t14amd/* ]] && ok "module $m is this build's" || bad "module $m comes from ${f:-nowhere}"
+        [[ "$(modinfo -k "$kver" -F vermagic "$m" 2>/dev/null)" == "$kver "* ]] && ok "module $m is built for $kver" || bad "module $m is not built for $kver"
+        signed_by "$f" "$pem"
+        case $? in
+            0) ok "module $m is signed with the certificate's key" ;;
+            2) if [ "${REQUIRE_SIGNED_MODULES:-}" = 1 ]; then bad "module $m is unsigned"
+               else echo "warn  module $m is unsigned: a computer with Secure Boot will not load it"; fi ;;
+            *) bad "module $m is signed, but not with the certificate's key" ;;
+        esac
+        # The boot image may leave a module to the system; if it has one, it is this build's.
+        inboot=$(grep -E "/${m//_/[_-]}\.ko" <<<"$files")
+        if [ -z "$inboot" ] || ! grep -qv 'updates/phoenix-t14amd/' <<<"$inboot"; then ok "boot image has no other copy of $m"
+        else bad "boot image has the kernel's own $m"; fi
+    done
+    rm -f "$pem"
+    grep -q '"psmouse.synaptics_intertouch=1"' <<<"$kargs" && ok "kernel argument psmouse.synaptics_intertouch=1" || bad "kernel argument psmouse.synaptics_intertouch=1 missing"
+    grep -qx 'softdep i2c_piix4 post: rmi_smbus' /usr/lib/modprobe.d/phoenix-t14amd.conf 2>/dev/null \
+        && ok "rmi_smbus loads after i2c_piix4" || bad "no softdep for rmi_smbus"
+else
+    if grep -q synaptics_intertouch <<<"$kargs" || [ -e "/usr/lib/modules/$kver/updates/phoenix-t14amd" ] \
+        || [ -e "$cert" ] || [ -e /usr/lib/modprobe.d/phoenix-t14amd.conf ]; then
+        bad "$name carries parts of the -t14amd images"
+    else
+        ok "$name carries nothing of the -t14amd images"
+    fi
+fi
+
 for f in /usr/bin/kanidm_unixd /usr/bin/kanidm_unixd_tasks; do
     [ -x "$f" ] && ok "has $f" || bad "lacks $f"
 done
@@ -55,7 +113,9 @@ printf '#!/usr/bin/bash\necho "$*" > %s/switched\n' "$dev" > "$dev/pkexec"
 chmod +x "$dev/gum" "$dev/pkexec"
 for pair in phoenix-desktop:phoenix-desktop-dx phoenix-desktop-dx:phoenix-desktop \
             phoenix-desktop-nvidia-open:phoenix-desktop-dx-nvidia-open \
-            phoenix-desktop-dx-nvidia-open:phoenix-desktop-nvidia-open; do
+            phoenix-desktop-dx-nvidia-open:phoenix-desktop-nvidia-open \
+            phoenix-desktop-t14amd:phoenix-desktop-dx-t14amd \
+            phoenix-desktop-dx-t14amd:phoenix-desktop-t14amd; do
     from=${pair%%:*} to=${pair#*:}
     rm -f "$dev/asked" "$dev/switched"
     jq -n --arg n "$from" '{"image-name": $n, "image-ref": ("ostree-image-signed:docker://ghcr.io/derlocke-ng/" + $n), "image-tag": "stable"}' > "$dev/info.json"
@@ -66,7 +126,6 @@ for pair in phoenix-desktop:phoenix-desktop-dx phoenix-desktop-dx:phoenix-deskto
     [ "$got" = "$want" ] && ok "ujust toggle-devmode: $from -> $to" || bad "ujust toggle-devmode on $from: got '$got', want '$want'"
 done
 rm -rf "$dev"
-name=$(jq -r '."image-name"' /usr/share/ublue-os/image-info.json)
 ref=$(jq -r '."image-ref"' /usr/share/ublue-os/image-info.json)
 [ "$ref" = "ostree-image-signed:docker://ghcr.io/derlocke-ng/$name" ] && ok "image-info.json: $name, $ref" || bad "image-info.json: $name, $ref"
 
@@ -76,7 +135,8 @@ grep -q '^PRETTY_NAME="Phoenix Desktop' /usr/lib/os-release && ok "$(grep ^PRETT
 key=/usr/lib/pki/containers/phoenix-desktop.pub
 openssl pkey -pubin -in "$key" -noout 2>/dev/null && ok "signing key $key" || bad "no readable public key at $key"
 policy=/etc/containers/policy.json
-for n in phoenix-desktop phoenix-desktop-dx phoenix-desktop-nvidia-open phoenix-desktop-dx-nvidia-open; do
+for n in phoenix-desktop phoenix-desktop-dx phoenix-desktop-nvidia-open phoenix-desktop-dx-nvidia-open \
+         phoenix-desktop-t14amd phoenix-desktop-dx-t14amd; do
     r=ghcr.io/derlocke-ng/$n
     jq -e --arg r "$r" --arg k "$key" '.transports.docker[$r] == [{type: "sigstoreSigned", keyPaths: [$k], signedIdentity: {type: "matchRepository"}}]' "$policy" >/dev/null \
         && ok "policy.json requires a signature for $r" || bad "policy.json has no signature rule for $r"
@@ -111,6 +171,8 @@ signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx:stable insecure \
     "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx:stable"
 signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable "" \
     "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable"
+signed_case ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable "" \
+    "switch --mutate-in-place --enforce-container-sigpolicy ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable"
 signed_case ghcr.io/derlocke-ng/phoenix-desktop:stable containerPolicy ""
 signed_case ghcr.io/derlocke-ng/phoenix-desktop-other:stable "" ""
 signed_case ghcr.io/ublue-os/bluefin:stable "" ""

@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Lets the computer check this image's signature: the public key, a rule per
 # image in /etc/containers/policy.json, and where to find the signatures. The
-# rules name the four phoenix-desktop images only; other images from
+# rules name the six phoenix-desktop images only; other images from
 # ghcr.io/derlocke-ng keep Bluefin's default. phoenix-signed-updates.service then makes the computer use
 # these rules for its updates.
 set -euo pipefail
@@ -10,7 +10,8 @@ key=/usr/lib/pki/containers/phoenix-desktop.pub
 install -D -m 0644 /ctx/cosign.pub "${key}"
 
 repos=()
-for name in phoenix-desktop phoenix-desktop-dx phoenix-desktop-nvidia-open phoenix-desktop-dx-nvidia-open; do
+for name in phoenix-desktop phoenix-desktop-dx phoenix-desktop-nvidia-open phoenix-desktop-dx-nvidia-open \
+            phoenix-desktop-t14amd phoenix-desktop-dx-t14amd; do
     repos+=("ghcr.io/derlocke-ng/${name}")
 done
 

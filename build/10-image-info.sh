@@ -31,9 +31,10 @@ grep -q '^IMAGE_ID=' /usr/lib/os-release || echo "IMAGE_ID=\"${IMAGE_NAME}\"" >>
 # `ujust toggle-devmode` switches between an image and its -dx variant. Bluefin's
 # recipe takes the part of the name before the first hyphen as the base name,
 # which turns phoenix-desktop into phoenix-dx-desktop, and it only knows a -dx
-# image by the name ending in dx, which misses the -dx-nvidia-open images. Give
-# it the base name and both endings. tests/check-image.sh runs the recipe for
-# all four images and fails if Bluefin changes these lines.
+# image by the name ending in dx, which misses the -dx-nvidia-open and
+# -dx-t14amd images. Give it the base name and all three endings.
+# tests/check-image.sh runs the recipe for all six images and fails if Bluefin
+# changes these lines.
 just=/usr/share/ublue-os/just/system.just
 python3 - "${just}" <<'PY'
 import sys
@@ -41,7 +42,7 @@ path = sys.argv[1]
 text = open(path).read()
 for old, new in [
     ('IMAGE_BASE_NAME="$(cut -f1 -d\\- <<< "${IMAGE_NAME}")"', 'IMAGE_BASE_NAME="phoenix-desktop"'),
-    ('grep -q -E -e "dx$" <<< "${IMAGE_NAME}"', 'grep -q -E -e "-dx(-nvidia-open)?$" <<< "${IMAGE_NAME}"'),
+    ('grep -q -E -e "dx$" <<< "${IMAGE_NAME}"', 'grep -q -E -e "-dx(-nvidia-open|-t14amd)?$" <<< "${IMAGE_NAME}"'),
 ]:
     if old in text:
         text = text.replace(old, new)

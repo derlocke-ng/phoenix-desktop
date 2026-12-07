@@ -6,9 +6,20 @@
 #   clevis-dracut        the same in the boot image, so the disk opens before
 #                        the system starts (see 30-initramfs.sh)
 #   kanidm-unixd-clients logins with the accounts of a Kanidm server
+#
+# And for the desktop:
+#
+#   gparted              a partition editor
+#   nextcloud-client     keeps folders in step with a Nextcloud server; brings
+#                        its extension for the Files app with it
+#   papirus-icon-theme-dark
+#                        the Papirus icon themes; installed, not turned on
+#   ntsync-autoload      loads the kernel's ntsync module at every start, which
+#                        Wine and Proton use to run Windows programs faster
 set -euo pipefail
 
 dnf5 install -y clevis clevis-luks clevis-dracut
+dnf5 install -y gparted nextcloud-client papirus-icon-theme-dark ntsync-autoload
 
 # Fedora has no Kanidm package. Kanidm's own guide (installing_client_tools)
 # points Fedora to the openSUSE Build Service project network:idm; dnf checks

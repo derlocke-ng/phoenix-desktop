@@ -21,7 +21,8 @@ fail=0
 ok()  { echo "ok    $*"; }
 bad() { echo "FAIL  $*"; fail=1; }
 
-for p in clevis clevis-luks clevis-dracut kanidm-unixd-clients; do
+for p in clevis clevis-luks clevis-dracut kanidm-unixd-clients \
+         gparted nextcloud-client papirus-icon-theme-dark ntsync-autoload; do
     v=$(rpm -q "$p") && ok "package $v" || bad "package $p is not installed"
 done
 

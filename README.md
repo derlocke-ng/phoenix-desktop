@@ -54,6 +54,7 @@ Boot they need one more step.
 | `clevis-dracut` and a rebuilt boot image | the same before the system starts, so the disk opens without the passphrase while the Tang servers answer |
 | kernel arguments `rd.neednet=1 ip=dhcp` | start the wired network in the boot image, so clevis can reach the Tang servers |
 | `kanidm-unixd-clients` | the Kanidm client for logins with the network's accounts, from the openSUSE repository that Kanidm's guide names for Fedora; it is installed, not set up |
+| `gparted`, `nextcloud-client`, `papirus-icon-theme-dark`, `ntsync-autoload` | for the desktop: a partition editor, the Nextcloud client with its extension for the Files app, the Papirus icon themes (installed, not turned on), and the kernel's ntsync module loaded at every start, which Wine and Proton use |
 | the image's name | `PRETTY_NAME` in `/usr/lib/os-release` says Phoenix Desktop, so kiwi-server's client agent reports it by that name |
 | the signing key and its rules | updates are only taken when they carry this repository's signature (see [Signing](#signing)) |
 

@@ -17,7 +17,7 @@ images and does nothing for the others ([below](#the-kernel-modules-of-the--t14a
 |---|---|
 | `00-files.sh` | copies `system_files/` over the image's root: the dracut file and the kernel arguments |
 | `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between an image and its `-dx` image, with or without `-nvidia-open` |
-| `20-packages.sh` | installs clevis from Fedora, and the Kanidm client from the openSUSE project `network:idm` |
+| `20-packages.sh` | installs clevis and the desktop's packages (GParted, the Nextcloud client, the Papirus icon themes, `ntsync-autoload`) from Fedora, and the Kanidm client from the openSUSE project `network:idm` |
 | `25-t14amd.sh` | in the `-t14amd` images only: takes the modules from `kmods.sh`, the files in `system_files_t14amd/` and the modules' certificate |
 | `30-initramfs.sh` | builds the boot image again, with the same `dracut` call as Bluefin's own build |
 | `40-signature-policy.sh` | adds the signing key and the rules that make computers check it ([below](#how-computers-check-the-signature)) |
@@ -33,13 +33,15 @@ the release before when that one is not built yet, and removes the repository
 again after the install. dnf checks the packages against the project's signing
 key.
 
-For `phoenix-desktop`, the layer the build adds is about 465 MB, or about
-340 MB compressed for the download. Most of it is the rebuilt boot image (about
-275 MB, 27 MB more than Bluefin's), then the Kanidm client (about 80 MB) and the
-RPM database, which is stored again because it changed. On the NVIDIA images
-the layer is about 550 MB, because their boot image carries the NVIDIA driver
-(about 350 MB, 27 MB more than Bluefin's). Since the build runs every week, a computer
-downloads this layer again with every weekly update.
+For `phoenix-desktop`, the layer the build adds is about 740 MB, or about
+400 MB compressed for the download. The largest parts are the desktop's
+packages (about 280 MB, most of it the Papirus icons, which compress well) and
+the rebuilt boot image (about 275 MB, 27 MB more than Bluefin's), then the
+Kanidm client (about 80 MB) and the RPM database, which is stored again because
+it changed. On the NVIDIA images the layer is about 85 MB larger, because their
+boot image carries the NVIDIA driver (about 350 MB, 27 MB more than Bluefin's).
+Since the build runs every week, a computer downloads this layer again with
+every weekly update.
 
 ## Build and check locally
 

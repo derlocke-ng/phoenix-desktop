@@ -72,8 +72,10 @@ partition in place of `/dev/nvme0n1p3`; `lsblk -f` shows which one has
 
 - The boot image has no Wi-Fi. A computer that is not on a cable cannot reach
   the Tang servers at boot, so it opens with its passphrase.
-- Whether waiting for the wired network delays the start of a computer
-  without a cable, and by how long, is not tested yet.
+- Waiting for the wired network did not visibly delay the start of a computer
+  without a cable: a ThinkPad P14s Gen 2 AMD, in December 2026, with no cable
+  in its network port and Wi-Fi not connected while it started. The time was
+  not measured, and it is one computer.
 - kiwi-server's client agent still turns on rpm-ostree's local rebuild of the
   boot image when it binds, which this image does not need: from then on, the
   computer builds its boot image itself at every update.

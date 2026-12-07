@@ -17,8 +17,10 @@ with Secure Boot left on, how to check the result, and where the limits are.
 | `ghcr.io/derlocke-ng/phoenix-desktop-t14amd:stable` | `bluefin` |
 | `ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable` | `bluefin-dx` |
 
-They are for these ThinkPads only. The images build and pass their checks; no
-ThinkPad has run them yet.
+They are for these ThinkPads only. One has run them so far: in December 2026,
+a ThinkPad P14s Gen 2 AMD with Secure Boot on. With the certificate enrolled,
+the kernel loaded the modules, and the TrackPoint moved the pointer smoothly,
+where it stuttered before.
 
 ## What the images change
 
@@ -120,12 +122,15 @@ The touchpad gets a new name with the new connection: `Synaptics TM3471-030`
 
 ## Known gaps
 
-- No ThinkPad has run these images yet. thinkpad-t14-amd-touchpad lists the
-  P14s Gen 2 AMD as a target; the computers its patches were tested on are
-  T14 Gen 2 AMD (types 20XK and 20XL) and T14 Gen 1 AMD.
+- One ThinkPad has run these images, a P14s Gen 2 AMD. The test was by feel:
+  the time between the TrackPoint's reports was not measured, and how the
+  TrackPoint does after suspend, or over weeks, is not known yet. No T14 and
+  no Gen 1 model has run the images; thinkpad-t14-amd-touchpad tested its
+  patches on T14 Gen 2 AMD (types 20XK and 20XL) and T14 Gen 1 AMD.
 - The patch for `rmi_core` was tested by its author on one computer, a P14s
   Gen 1. The `-t14amd` images are the first to combine it with the SMBus
-  patches.
+  patches, and the P14s Gen 2 AMD above is the only computer that has run the
+  two together.
 - thinkpad-t14-amd-touchpad knows two faults. The TrackPoint has stopped
   answering during use a few times on a T14 Gen 2 AMD; suspend and resume
   brings it back. On a T14 Gen 1 AMD, a burst of fast three-finger swipes

@@ -22,8 +22,9 @@ logging in with the network's accounts. The image is part of the Kiwi desktop.
 - Built: on every change to `main`, and every Wednesday after Bluefin's weekly
   stable build
 - Status: experimental. The images build and pass their checks.
-  kiwi-server's install drill has installed `phoenix-desktop` in a VM; no real
-  computer runs it yet.
+  kiwi-server's install drill has installed `phoenix-desktop` in a VM. One
+  real computer runs an image: a ThinkPad P14s Gen 2 AMD, on a `-t14amd`
+  image.
 - License: Apache-2.0
 
 ## Install

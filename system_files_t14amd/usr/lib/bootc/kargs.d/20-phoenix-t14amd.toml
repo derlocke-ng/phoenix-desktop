@@ -1,0 +1,5 @@
+# Lets the Synaptics touchpad leave PS/2 for SMBus (RMI4), with the patched
+# i2c-piix4 that makes SMBus usable for it. The TrackPoint reports through the
+# touchpad and gets about 100 reports a second there, instead of about 30.
+# psmouse is built into Fedora's kernel, so this cannot be a module option.
+kargs = ["psmouse.synaptics_intertouch=1"]

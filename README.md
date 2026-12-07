@@ -8,7 +8,7 @@ server* is a small server that helps unlock a disk without the passphrase, but
 only for a computer that can reach it. The second is the Kanidm client, for
 logging in with the network's accounts. The image is part of the Kiwi desktop.
 
-- Images, each on the Bluefin image of the same ending:
+- Images, each on a Bluefin image:
 
   | Image | On | For |
   |---|---|---|
@@ -16,6 +16,8 @@ logging in with the network's accounts. The image is part of the Kiwi desktop.
   | `ghcr.io/derlocke-ng/phoenix-desktop-dx:stable` | `bluefin-dx`, Bluefin's edition for developers | AMD and Intel graphics |
   | `ghcr.io/derlocke-ng/phoenix-desktop-nvidia-open:stable` | `bluefin-nvidia-open` | NVIDIA graphics, with NVIDIA's open kernel driver |
   | `ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable` | `bluefin-dx-nvidia-open` | both |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-t14amd:stable` | `bluefin` | ThinkPad T14 and P14s Gen 1 and 2 with an AMD processor: kernel modules that stop the TrackPoint's stutter |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable` | `bluefin-dx` | the same, on Bluefin's edition for developers |
 
 - Built: on every change to `main`, and every Wednesday after Bluefin's weekly
   stable build
@@ -40,6 +42,10 @@ example `phoenix-desktop-dx-nvidia-open` on `bluefin-dx-nvidia-open`. Your
 files, settings and Flatpak apps stay as they are; only the system image
 changes. To go back, switch to the Bluefin image the same way.
 
+The two `-t14amd` images are for one family of ThinkPads only, and with Secure
+Boot they need one more step.
+[The TrackPoint on a ThinkPad T14 or P14s (AMD)](docs/thinkpad-amd.md) has both.
+
 ## What the image adds
 
 | Part | What it does |
@@ -57,8 +63,8 @@ the disk, and its limits, are on
 
 ## Build it yourself
 
-You need podman and just. Each command takes `dx`, `nvidia` or `dx-nvidia` for
-the other images:
+You need podman and just. Each command takes `dx`, `nvidia`, `dx-nvidia`,
+`t14amd` or `dx-t14amd` for the other images:
 
 ```bash
 just build        # localhost/phoenix-desktop:stable
@@ -79,16 +85,25 @@ says how. To check an image's signature yourself:
 cosign verify --key cosign.pub ghcr.io/derlocke-ng/phoenix-desktop:stable
 ```
 
+The kernel modules in the two `-t14amd` images carry a signature of their own,
+for Secure Boot, made with the repository secret `KMOD_SIGNING_KEY`;
+`module-signing.pem` is its certificate
+([Development](docs/development.md#module-signing-key)).
+
 ## Documentation
 
 | Page | What it covers |
 |---|---|
 | [Opening the disk at boot](docs/unlock-at-boot.md) | what the boot image carries, how a disk is bound, how to check it, limits |
-| [Development](docs/development.md) | the build steps, the checks, CI, the signing key, publishing |
+| [The TrackPoint on a ThinkPad T14 or P14s (AMD)](docs/thinkpad-amd.md) | the two `-t14amd` images: what they change, Secure Boot, how to check it, limits |
+| [Development](docs/development.md) | the build steps, the checks, CI, the signing keys, publishing |
 
 The same pages are on [kiwi-network.eu](https://kiwi-network.eu/docs/).
 
 ## License
 
 Apache-2.0; see [LICENSE](LICENSE). The build follows Universal Blue's
-[image-template](https://github.com/ublue-os/image-template).
+[image-template](https://github.com/ublue-os/image-template). The kernel
+modules in the `-t14amd` images are built from the Linux kernel's source and
+from patches to it, which the build downloads and this repository does not
+contain; like the kernel, they are under the GPL, version 2.

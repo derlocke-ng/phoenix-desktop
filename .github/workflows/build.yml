@@ -1,14 +1,17 @@
 ---
-# Builds the four phoenix-desktop images (with and without -dx, with and without
-# -nvidia-open), checks them, and on main pushes them to ghcr.io/derlocke-ng and
-# signs them with cosign.
+# Builds the six phoenix-desktop images (with and without -dx; plain, with
+# -nvidia-open or with -t14amd), checks them, and on main pushes them to
+# ghcr.io/derlocke-ng and signs them with cosign.
 #
 #   pull request          build and check only, nothing is pushed
 #   push to main, weekly  build, check, push, sign, check the signature, then
 #                         move the stable tag
 #
 # Signing needs the repository secrets COSIGN_PRIVATE_KEY and COSIGN_PASSWORD
-# (docs/development.md, "Signing key").
+# (docs/development.md, "Signing key"). The kernel modules of the -t14amd images
+# are signed with the repository secret KMOD_SIGNING_KEY (docs/development.md,
+# "Module signing key"); a pull request without access to it builds them
+# unsigned, and a run that publishes fails its check without it.
 name: Build images
 
 on:
@@ -48,6 +51,8 @@ jobs:
           - { variant: dx, name: phoenix-desktop-dx }
           - { variant: nvidia, name: phoenix-desktop-nvidia-open }
           - { variant: dx-nvidia, name: phoenix-desktop-dx-nvidia-open }
+          - { variant: t14amd, name: phoenix-desktop-t14amd }
+          - { variant: dx-t14amd, name: phoenix-desktop-dx-t14amd }
     env:
       # Compared with main by name: a scheduled run's event may carry no
       # repository data, so its default branch cannot be read from it.
@@ -71,9 +76,13 @@ jobs:
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> "${GITHUB_ENV}"
 
       - name: Build
+        env:
+          KMOD_SIGNING_KEY: ${{ endsWith(matrix.name, '-t14amd') && secrets.KMOD_SIGNING_KEY || '' }}
         run: just build "${{ matrix.variant }}"
 
       - name: Check
+        env:
+          REQUIRE_SIGNED_MODULES: ${{ env.PUBLISH == 'true' && '1' || '' }}
         run: just check "${{ matrix.variant }}"
 
       - name: Size

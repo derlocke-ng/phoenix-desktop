@@ -9,7 +9,8 @@ but only for a computer that can reach it.
 | Page | For | What it covers |
 |---|---|---|
 | [Opening the disk at boot](unlock-at-boot.md) | everyone | what the boot image carries, how a disk is bound, how to check it, limits |
-| [Development](development.md) | maintainers | the build steps, the checks, CI, the signing key, publishing |
+| [The TrackPoint on a ThinkPad T14 or P14s (AMD)](thinkpad-amd.md) | owners of these ThinkPads | the two `-t14amd` images: what they change, Secure Boot, how to check it, limits |
+| [Development](development.md) | maintainers | the build steps, the checks, CI, the signing keys, publishing |
 
 These pages are also on [kiwi-network.eu](https://kiwi-network.eu/docs/),
 where they are pulled from this folder at every release.

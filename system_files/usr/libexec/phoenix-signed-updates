@@ -16,7 +16,7 @@ image=$(jq -r '.image // ""' <<<"${spec}")
 transport=$(jq -r '.transport // ""' <<<"${spec}")
 signature=$(jq -r '.signature // "insecure" | if type == "string" then . else "other" end' <<<"${spec}")
 
-if ! [[ "${image}" =~ ^ghcr\.io/derlocke-ng/(phoenix-desktop(-dx)?(-nvidia-open)?)([:@].*)?$ ]]; then
+if ! [[ "${image}" =~ ^ghcr\.io/derlocke-ng/(phoenix-desktop(-dx)?(-nvidia-open|-t14amd)?)([:@].*)?$ ]]; then
     echo "not a phoenix-desktop image (${image:-none}): nothing to do"
     exit 0
 fi

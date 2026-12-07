@@ -3,4 +3,5 @@
 # must be listed here; README.md is the index and is not listed.
 pages:
   - unlock-at-boot.md: Opening the disk at boot
+  - thinkpad-amd.md: The TrackPoint on a ThinkPad T14 or P14s (AMD)
   - development.md: Development

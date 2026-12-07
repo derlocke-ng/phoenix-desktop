@@ -10,6 +10,8 @@
 # And for the desktop:
 #
 #   gparted              a partition editor
+#   btop                 shows what the computer is busy with, in a terminal
+#   veracrypt            opens and creates VeraCrypt's encrypted volumes
 #   nextcloud-client     keeps folders in step with a Nextcloud server; brings
 #                        its extension for the Files app with it
 #   papirus-icon-theme-dark
@@ -19,7 +21,7 @@
 set -euo pipefail
 
 dnf5 install -y clevis clevis-luks clevis-dracut
-dnf5 install -y gparted nextcloud-client papirus-icon-theme-dark ntsync-autoload
+dnf5 install -y gparted btop nextcloud-client papirus-icon-theme-dark ntsync-autoload
 
 # Fedora has no Kanidm package. Kanidm's own guide (installing_client_tools)
 # points Fedora to the openSUSE Build Service project network:idm; dnf checks
@@ -42,8 +44,45 @@ done
 dnf5 install -y --setopt=install_weak_deps=False kanidm-unixd-clients
 rm -f "${repo}"
 
+# Fedora has no VeraCrypt package either. VeraCrypt publishes packages for
+# Fedora with its releases on GitHub, and for a new Fedora release only some
+# time after it comes out. So take the newest release, in its build for this
+# Fedora release or for one of the two before. The package must carry a good
+# signature of VeraCrypt's key, veracrypt.asc in this folder, which is known by
+# the fingerprint on veracrypt.io's download page.
+veracrypt_fingerprint=5069A233D55A0EEB174A5FC3821ACD02680D16DE
+releases=https://github.com/veracrypt/VeraCrypt/releases
+work=$(mktemp -d)
+tag=$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "${releases}/latest")
+tag=${tag##*/}
+version=${tag#VeraCrypt_}
+[[ "${version}" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "VeraCrypt's newest release has an unexpected name: ${tag}" >&2; exit 1; }
+package=
+for v in "${fedora}" "$((fedora - 1))" "$((fedora - 2))"; do
+    name=veracrypt-${version}-Fedora-${v}-x86_64.rpm
+    if curl -fsSL --retry 3 -o "${work}/${name}" "${releases}/download/${tag}/${name}"; then
+        echo "VeraCrypt ${version}, built for Fedora ${v}"
+        package=${work}/${name}
+        break
+    fi
+    echo "VeraCrypt ${version} has no build for Fedora ${v}"
+done
+[ -n "${package}" ] || { echo "VeraCrypt ${version} has no build for Fedora ${fedora} or the two before" >&2; exit 1; }
+curl -fsSL --retry 3 -o "${package}.sig" "${releases}/download/${tag}/${package##*/}.sig"
+export GNUPGHOME=${work}/gnupg
+install -d -m 0700 "${GNUPGHOME}"
+gpg --batch --quiet --import /ctx/build/veracrypt.asc
+[ "$(gpg --batch --with-colons --list-keys | awk -F: '$1 == "fpr" { print $10; exit }')" = "${veracrypt_fingerprint}" ] \
+    || { echo "build/veracrypt.asc is not VeraCrypt's key" >&2; exit 1; }
+gpg --batch --verify "${package}.sig" "${package}"
+dnf5 install -y --setopt=install_weak_deps=False "${package}"
+gpgconf --kill all 2>/dev/null || true
+unset GNUPGHOME
+rm -rf "${work}"
+
 # The parts the boot image and the logins need must be present.
 for f in clevis-decrypt-tang clevis-decrypt-sss clevis-luks-bind kanidm_unixd kanidm_unixd_tasks; do
     command -v "${f}" >/dev/null || { echo "missing after install: ${f}" >&2; exit 1; }
 done
 kanidm_unixd --version
+veracrypt --text --version

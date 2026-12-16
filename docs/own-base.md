@@ -25,7 +25,7 @@ The result is Bluefin. It looks and works the same, and its packages are compare
 |---|---|
 | Bluefin Classic or Universal Blue makes no changes any more | nothing: the recipes are kept here as files. Fedora's updates go on as before |
 | their newest recipe does not build here | the one kept here is built, on that day's Fedora, and the run warns |
-| Universal Blue's servers are gone | the build notices it and goes on without them (`base/alone.py`): with Fedora's own kernel and updater. It then lacks the kernel modules for ZFS and virtual cameras, and the drivers of their collection |
+| Universal Blue's servers are gone | the build notices it and goes on without them (`base/alone.py`): with Fedora's own kernel and updater. It then lacks the kernel modules for ZFS and virtual cameras, the drivers of their collection, and the rules for steering wheels (`oversteer-udev`) |
 | a new Fedora comes out, once every six months | while Bluefin goes on, their recipe names it. After that the number in `base/fedora-release` does, and somebody has to see what the recipes need for it |
 
 A build without any of Universal Blue's servers runs on the first of every month. It is not published. It fails while they are still there

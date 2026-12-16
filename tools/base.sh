@@ -45,15 +45,17 @@ build)
     [ ! -s base/fedora-release ] || fedora=$(cat base/fedora-release)
     wallpapers=$(pinned bluefin-wallpapers-gnome) brew=$(pinned brew)
     [ -n "$fedora" ] && [ -n "$wallpapers" ] && [ -n "$brew" ] || { echo "base.sh: image-versions.yml has another form now" >&2; exit 1; }
-    recipes=. from_wallpapers=$ublue/bluefin-wallpapers-gnome from_brew=$ublue/brew kernel="" without=""
+    from_wallpapers=$ublue/bluefin-wallpapers-gnome from_brew=$ublue/brew kernel="" without=""
+    # (built from a copy of the recipes: theirs stay as they came)
+    recipes=$(mktemp -d); trap 'rm -rf "$recipes"' EXIT
+    cp -a bluefin ublue-main "$recipes/"
+    python3 base/login.py "$recipes"
     if [ "${UBLUE:-}" != gone ]; then
         kernel=$(try skopeo inspect "docker://$ublue/akmods:coreos-stable-$fedora" | jq -r '.Labels["ostree.linux"]') || kernel=""
         mkernel=$(try skopeo inspect "docker://$ublue/akmods:main-$fedora" | jq -r '.Labels["ostree.linux"]') || mkernel=""
         [ -n "$kernel" ] && [ -n "$mkernel" ] || { echo "::warning::Universal Blue's kernel images do not answer: built with Fedora's kernel, without them"; UBLUE=gone; }
     fi
     if [ "${UBLUE:-}" = gone ]; then
-        recipes=$(mktemp -d); trap 'rm -rf "$recipes"' EXIT
-        cp -a bluefin ublue-main "$recipes/"
         python3 base/alone.py "$recipes"
         from_wallpapers=${MIRROR_WALLPAPERS:-$mirror} from_brew=${MIRROR_BREW:-$mirror} without=", without Universal Blue's servers"
     fi
@@ -73,8 +75,9 @@ build)
     else
         signed "$ublue/akmods:main-$fedora"
     fi
+    secret=(); [ -z "${GITHUB_TOKEN:-}" ] || secret=(--secret id=GITHUB_TOKEN,env=GITHUB_TOKEN)
     podman build --pull=missing --build-arg IMAGE_NAME=silverblue --build-arg BASE_IMAGE=localhost/fedora --build-arg "FEDORA_MAJOR_VERSION=$fedora" \
-        --build-arg "KERNEL_VERSION=$mkernel" --tag "localhost/fedora-main:$fedora" "$recipes/ublue-main"
+        --build-arg "KERNEL_VERSION=$mkernel" "${secret[@]}" --tag "localhost/fedora-main:$fedora" "$recipes/ublue-main"
     base=$(podman inspect "localhost/fedora-main:$fedora" --format '{{.Digest}}')
     # 3. Bluefin's
     if [ "${UBLUE:-}" != gone ]; then
@@ -85,7 +88,6 @@ build)
     version=$fedora.$(date -u +%Y%m%d)
     from=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
     echo "$name $version: Fedora $fedora, kernel $kernel, Bluefin's recipe at ${from:0:12}$without"
-    secret=(); [ -z "${GITHUB_TOKEN:-}" ] || secret=(--secret id=GITHUB_TOKEN,env=GITHUB_TOKEN)
     labels=(--label "org.opencontainers.image.title=$name" --label "org.opencontainers.image.version=$version"
         --label "org.opencontainers.image.description=The base of phoenix-desktop, built from the sources of Universal Blue's Bluefin Classic"
         --label org.opencontainers.image.source=https://github.com/derlocke-ng/phoenix-desktop

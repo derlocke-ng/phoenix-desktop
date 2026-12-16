@@ -3,8 +3,8 @@
 
 For the day when nobody publishes their kernel modules and packages any more (or they are down for a while). The base then has Fedora's own
 kernel, signed by Fedora, and Fedora's own updater. What it lacks is named here, and only this: the modules v4l2loopback and zfs, the
-drivers of Universal Blue's akmods collection, and uupd. Everything else comes from Fedora, the recipes kept in this repository, and the
-projects the recipes name.
+drivers of Universal Blue's akmods collection, uupd, and oversteer-udev (the rules that let a user set up a steering wheel). Everything
+else comes from Fedora, the recipes kept in this repository, and the projects the recipes name.
 
 Each change has to find its place exactly once. When the recipes change so that one does not, this fails, and so does the monthly drill
 (.github/workflows/base.yml): while Universal Blue is still there, and not on the day it is needed.
@@ -26,6 +26,10 @@ CHANGES = {
         (r"mv /usr/etc/containers/policy\.json /etc/containers/policy\.json\n", ""),
         # Fedora's kernel stays: all from its removal to the locking of the other one goes
         (r"KERNEL_PKGS=\(kernel .*?\ndnf5 versionlock add kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra\n", ""),
+    ],
+    # (the one package of the list that only Universal Blue builds)
+    "ublue-main/packages.json": [
+        (r' *"oversteer-udev",\n', ""),
     ],
     "ublue-main/build_files/post-install.sh": [
         (r"systemctl enable flatpak-system-update\.timer\nsystemctl --global enable flatpak-user-update\.timer\n", ""),

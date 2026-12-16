@@ -123,7 +123,10 @@ belongings() {
     session <<< 'podman volume ls -q; gsettings get org.gnome.desktop.interface clock-show-date'
 }
 
-# (the two services that download apps at the first start are off in this machine: the test is not about Flathub)
+# (the two services that download apps at the first start are off in this machine: the test is not about Flathub. And no
+# automatic mount of the EFI partition: this disk has no separate /boot, so systemd puts that mount on /boot, and at the
+# shutdown it may be gone before ostree has written the new system's boot entry there ("Remounting /boot read-write: Invalid
+# argument", Bluefin, 16 December 2026). A computer set up by Fedora's installer has /boot in its fstab, and no such mount)
 say "1. ${old}, installed and started"
 podman image exists "${old}" || podman pull -q "${old}" >/dev/null
 podman image exists "${new}" || { echo "upgrade.sh: ${new} is not here" >&2; exit 2; }
@@ -139,7 +142,7 @@ podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t -
     bootc install to-disk --via-loopback --generic-image --wipe --filesystem btrfs --skip-fetch-check \
     --target-imgref "${target}" --root-ssh-authorized-keys /work/key.pub \
     --karg console=tty0 --karg console=ttyS0 --karg systemd.wants=sshd.service \
-    --karg systemd.mask=flatpak-preinstall.service --karg systemd.mask=kiwi-setup.service /work/disk.raw > "${work}/install.log" 2>&1 \
+    --karg systemd.mask=flatpak-preinstall.service --karg systemd.mask=kiwi-setup.service --karg systemd.gpt_auto=0 /work/disk.raw > "${work}/install.log" 2>&1 \
     || { tail -n 30 "${work}/install.log"; stop "the installation of ${old}"; }
 ok "installed"
 

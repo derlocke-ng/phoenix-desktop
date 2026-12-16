@@ -1,0 +1,1841 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the blur-my-shell@aunetx package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# Original Croatian translations by Damir Zelenika.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: blur-my-shell@aunetx\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-19 02:59+0100\n"
+"PO-Revision-Date: 2026-11-24 23:31+0100\n"
+"Last-Translator: AnduinOS Croatian translation contributors\n"
+"Language-Team: Croatian <https://hosted.weblate.org/projects/blur-my-shell/"
+"blur-my-shell/hr/>\n"
+"Language: hr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Weblate 5.11-dev\n"
+
+#: src/effects/blur/info.js:7
+msgid "Dual Kawase blur"
+msgstr "Dvostruko Kawaseovo zamućenje"
+
+#: src/effects/blur/info.js:8
+msgid "A fast, high-quality blur."
+msgstr "Brzo, visokokvalitetno zamućenje."
+
+#: src/effects/blur/info.js:11
+msgid "Radius"
+msgstr "Polumjer"
+
+#: src/effects/blur/info.js:12
+msgid "The intensity of the blur effect."
+msgstr "Intenzitet efekta zamućenja."
+
+#: src/effects/blur/info.js:21 src/effects/wave/info.js:77
+msgid "Brightness"
+msgstr "Svjetlina"
+
+#: src/effects/blur/info.js:22
+msgid ""
+"The brightness of the blur effect, a high value might make the text harder "
+"to read."
+msgstr ""
+"Svjetlina efekta zamućenja. Visoka vrijednost može otežati čitanje teksta."
+
+#: src/effects/color/info.js:10 src/effects/color/info.js:15
+#: src/effects/color/info.js:41 src/effects/effect_groups.js:11
+#: src/effects/texture/info.js:51
+msgid "Color"
+msgstr "Boja"
+
+#: src/effects/color/info.js:11
+msgid "An effect that blends a color into the pipeline."
+msgstr "Efekt koji stapa boju sa slikom u nizu efekata."
+
+#: src/effects/color/info.js:16
+msgid ""
+"The color to blend in. The blending amount is controlled by the opacity of "
+"the color."
+msgstr ""
+"Boja koja se stapa sa slikom. Količina stapanja određena je neprozirnošću "
+"boje."
+
+#: src/effects/color/info.js:21 src/effects/texture/info.js:31
+msgid "Blend mode"
+msgstr "Način stapanja"
+
+#: src/effects/color/info.js:22
+msgid "How the color is blended in."
+msgstr "Način stapanja boje sa slikom."
+
+#: src/effects/color/info.js:25 src/effects/texture/info.js:35
+#: resources/ui/pages/applications.ui:42
+#: resources/ui/pages/shell/app-folders.ui:28
+#: resources/ui/pages/shell/component.ui:28 resources/ui/pages/shell/dash.ui:44
+#: resources/ui/pages/shell/overview.ui:28 resources/ui/pages/shell/panel.ui:45
+#: resources/ui/pages/shell/popup.ui:46
+msgid "Normal"
+msgstr "Uobičajeno"
+
+#: src/effects/color/info.js:26 src/effects/texture/info.js:36
+msgid "Multiply"
+msgstr "Množenje"
+
+#: src/effects/color/info.js:27 src/effects/texture/info.js:37
+msgid "Screen"
+msgstr "Zaslon"
+
+#: src/effects/color/info.js:28 src/effects/texture/info.js:38
+msgid "Overlay"
+msgstr "Prekrivanje"
+
+#: src/effects/color/info.js:29 src/effects/texture/info.js:39
+msgid "Darken"
+msgstr "Zatamnjivanje"
+
+#: src/effects/color/info.js:30 src/effects/texture/info.js:40
+msgid "Lighten"
+msgstr "Posvjetljivanje"
+
+#: src/effects/color/info.js:31 src/effects/texture/info.js:41
+msgid "Plus darker"
+msgstr "Dodatno zatamnjivanje"
+
+#: src/effects/color/info.js:32 src/effects/texture/info.js:42
+msgid "Plus lighter"
+msgstr "Dodatno posvjetljivanje"
+
+#: src/effects/color/info.js:33 src/effects/texture/info.js:43
+msgid "Color dodge"
+msgstr "Posvjetljivanje boja"
+
+#: src/effects/color/info.js:34 src/effects/texture/info.js:44
+msgid "Color burn"
+msgstr "Potamnjivanje boja"
+
+#: src/effects/color/info.js:35 src/effects/texture/info.js:45
+msgid "Hard light"
+msgstr "Jako svjetlo"
+
+#: src/effects/color/info.js:36 src/effects/texture/info.js:46
+msgid "Soft light"
+msgstr "Meko svjetlo"
+
+#: src/effects/color/info.js:37 src/effects/texture/info.js:47
+msgid "Difference"
+msgstr "Razlika"
+
+#: src/effects/color/info.js:38 src/effects/texture/info.js:48
+msgid "Exclusion"
+msgstr "Isključivanje"
+
+#: src/effects/color/info.js:39 src/effects/texture/info.js:49
+msgid "Hue"
+msgstr "Nijansa"
+
+#: src/effects/color/info.js:40 src/effects/color/info.js:93
+#: src/effects/texture/info.js:50 src/effects/wave/info.js:67
+msgid "Saturation"
+msgstr "Zasićenost"
+
+#: src/effects/color/info.js:42 src/effects/color/info.js:49
+#: src/effects/texture/info.js:52
+msgid "Luminosity"
+msgstr "Osvijetljenost"
+
+#: src/effects/color/info.js:50
+msgid "An effect that affects the luminosity of the image."
+msgstr "Efekt koji mijenja osvijetljenost slike."
+
+#: src/effects/color/info.js:53
+msgid "Shift brightness"
+msgstr "Pomak svjetline"
+
+#: src/effects/color/info.js:54
+msgid "The brightness to add or remove from the image."
+msgstr "Vrijednost svjetline koja se dodaje slici ili oduzima od nje."
+
+#: src/effects/color/info.js:63
+msgid "Brightness multiplier"
+msgstr "Množitelj svjetline"
+
+#: src/effects/color/info.js:64
+msgid ""
+"Multiplies image brightness; 0 is black and 1 leaves brightness unchanged."
+msgstr ""
+"Množi svjetlinu slike; 0 daje crnu boju, a 1 ostavlja svjetlinu "
+"nepromijenjenom."
+
+#: src/effects/color/info.js:73
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: src/effects/color/info.js:74
+msgid "Adjusts image contrast around the selected contrast center."
+msgstr "Prilagođava kontrast slike oko odabranog središta kontrasta."
+
+#: src/effects/color/info.js:83
+msgid "Contrast center"
+msgstr "Središte kontrasta"
+
+#: src/effects/color/info.js:84
+msgid "The center of the contrast to use."
+msgstr "Središte kontrasta koje će se koristiti."
+
+#: src/effects/color/info.js:94
+msgid ""
+"Multiplies image saturation; 0 removes all color and 1 leaves saturation "
+"unchanged."
+msgstr ""
+"Množi zasićenost slike; 0 uklanja sve boje, a 1 ostavlja zasićenost "
+"nepromijenjenom."
+
+#: src/effects/color/info.js:106
+msgid "RGB to HSL (advanced effect)"
+msgstr "RGB u HSL (napredni efekt)"
+
+#: src/effects/color/info.js:107
+msgid "Converts the image from RGBA color space to HSLA."
+msgstr "Pretvara sliku iz prostora boja RGBA u HSLA."
+
+#: src/effects/color/info.js:112
+msgid "HSL to RGB (advanced effect)"
+msgstr "HSL u RGB (napredni efekt)"
+
+#: src/effects/color/info.js:113
+msgid "Converts the image from HSLA color space to RGBA."
+msgstr "Pretvara sliku iz prostora boja HSLA u RGBA."
+
+#: src/effects/effect_groups.js:4 resources/ui/pages/applications.ui:12
+#: resources/ui/pages/shell/app-folders.ui:8
+#: resources/ui/pages/shell/component.ui:8 resources/ui/pages/shell/dash.ui:8
+#: resources/ui/pages/shell/overview.ui:8 resources/ui/pages/shell/panel.ui:8
+#: resources/ui/pages/shell/popup.ui:8
+msgid "Blur"
+msgstr "Zamućenje"
+
+#: src/effects/effect_groups.js:18
+msgid "Texture"
+msgstr "Tekstura"
+
+#: src/effects/effect_groups.js:28
+msgid "Advanced"
+msgstr "Napredno"
+
+#: src/effects/effect_groups.js:29
+msgid "Building blocks that are mostly useful combined with other effects."
+msgstr ""
+"Osnovni efekti koji su uglavnom korisni u kombinaciji s drugim efektima."
+
+#: src/effects/refraction/info.js:7
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+#: src/effects/refraction/info.js:8
+msgid ""
+"A glossy translucent material with edge refraction, rim lighting, tint, and "
+"inner shadow."
+msgstr ""
+"Sjajni proziran materijal s lomom svjetlosti na rubovima, osvijetljenim "
+"rubom, nijansom i unutarnjom sjenom."
+
+#: src/effects/refraction/info.js:11
+msgid "Refraction scale"
+msgstr "Jačina loma svjetlosti"
+
+#: src/effects/refraction/info.js:12
+msgid "How strongly the glass bends the sampled blur texture."
+msgstr "Koliko snažno staklo lomi uzorkovanu zamućenu teksturu."
+
+#: src/effects/refraction/info.js:21
+msgid "Blur radius"
+msgstr "Polumjer zamućenja"
+
+#: src/effects/refraction/info.js:22
+msgid "Blurs the sampled backdrop before the liquid-glass shader is applied."
+msgstr "Zamućuje uzorkovanu pozadinu prije primjene sjenčara Liquid Glass."
+
+#: src/effects/refraction/info.js:31
+msgid "Bezel width"
+msgstr "Širina ruba"
+
+#: src/effects/refraction/info.js:32
+msgid "How far the liquid-glass lens reaches inward from the edge."
+msgstr "Koliko se leća efekta Liquid Glass proteže prema unutra od ruba."
+
+#: src/effects/refraction/info.js:41
+msgid "Rim spread"
+msgstr "Raspon rubnog prijelaza"
+
+#: src/effects/refraction/info.js:42
+msgid "How far the refraction eases inward from the glass edge."
+msgstr ""
+"Koliko se lom svjetlosti postupno smanjuje prema unutra od ruba stakla."
+
+#: src/effects/refraction/info.js:51
+msgid "Refraction reach"
+msgstr "Doseg loma svjetlosti"
+
+#: src/effects/refraction/info.js:52
+msgid ""
+"How far the bend reaches inward from the edge, past the corner radius. A "
+"wider bend is also deeper, like a wider bezel (0 keeps it at the rim)."
+msgstr ""
+"Koliko se lom proteže prema unutra od ruba, iza zaobljenog kuta. Širi lom "
+"ujedno je i dublji, poput šireg okvira (0 ga zadržava na rubu)."
+
+#: src/effects/refraction/info.js:61
+msgid "Glass thickness"
+msgstr "Debljina stakla"
+
+#: src/effects/refraction/info.js:62
+msgid "Depth used by the refraction edge profile."
+msgstr "Dubina koja se koristi za profil loma na rubu."
+
+#: src/effects/refraction/info.js:71
+msgid "Refraction style"
+msgstr "Oblik loma svjetlosti"
+
+#: src/effects/refraction/info.js:72
+msgid ""
+"Shape of the bend near the edge. Low values bend softly, higher values bend "
+"more sharply right at the edge."
+msgstr ""
+"Oblik loma blizu ruba. Niske vrijednosti daju blagi lom, a više vrijednosti "
+"oštriji lom neposredno uz rub."
+
+#: src/effects/refraction/info.js:81
+msgid "Fresnel glare"
+msgstr "Fresnelov odsjaj"
+
+#: src/effects/refraction/info.js:82
+msgid "Strength of the directional fresnel glare from the glass edge."
+msgstr "Jačina usmjerenog Fresnelova odsjaja na rubu stakla."
+
+#: src/effects/refraction/info.js:91
+msgid "Fresnel glare angle"
+msgstr "Kut Fresnelova odsjaja"
+
+#: src/effects/refraction/info.js:92
+msgid ""
+"Direction or axis of the fresnel glare, in degrees (positive rotates "
+"clockwise). In two-sided mode, 0 lights the top and bottom edges; in one-"
+"sided mode, only the edge facing the light angle is lit (0 for top, 180 for "
+"bottom)."
+msgstr ""
+"Smjer ili os Fresnelova odsjaja u stupnjevima (pozitivne vrijednosti zakreću "
+"ga u smjeru kazaljke na satu). U dvostranom načinu 0 osvjetljava gornji i "
+"donji rub; u jednostranom načinu osvijetljen je samo rub okrenut prema "
+"svjetlu (0 za gornji, 180 za donji)."
+
+#: src/effects/refraction/info.js:101
+msgid "Fresnel glare width"
+msgstr "Širina Fresnelova odsjaja"
+
+#: src/effects/refraction/info.js:102
+msgid "Thickness multiplier of the fresnel glare ring along the glass edge."
+msgstr "Množitelj debljine prstena Fresnelova odsjaja duž ruba stakla."
+
+#: src/effects/refraction/info.js:111
+msgid "Two-sided fresnel glare"
+msgstr "Dvostrani Fresnelov odsjaj"
+
+#: src/effects/refraction/info.js:112
+msgid ""
+"Light opposite edge pairs symmetrically. When disabled, only the edge facing "
+"the fresnel angle is lit (e.g. 180 lights the bottom edge, removing the "
+"glare from the top)."
+msgstr ""
+"Simetrično osvjetljava parove suprotnih rubova. Kada je isključeno, "
+"osvijetljen je samo rub okrenut prema kutu Fresnelova odsjaja (npr. 180 "
+"osvjetljava donji rub i uklanja odsjaj s gornjeg)."
+
+#: src/effects/refraction/info.js:116
+msgid "Specular glare strength"
+msgstr "Jačina zrcalnog odsjaja"
+
+#: src/effects/refraction/info.js:117
+msgid ""
+"Strength of the white specular glare on the same edge pair as the fresnel "
+"glare, brighter on the light side (0 disables it)."
+msgstr ""
+"Jačina bijelog zrcalnog odsjaja na istom paru rubova kao Fresnelov odsjaj, "
+"svjetlijeg na osvijetljenoj strani (0 ga isključuje)."
+
+#: src/effects/refraction/info.js:126
+msgid "Edge border"
+msgstr "Obrub ruba"
+
+#: src/effects/refraction/info.js:127
+msgid ""
+"Thin dark line along the straight side edges, away from the fresnel glare, "
+"outlining the glass on light backgrounds."
+msgstr ""
+"Tanka tamna crta duž ravnih bočnih rubova, udaljena od Fresnelova odsjaja, "
+"koja ocrtava staklo na svijetlim pozadinama."
+
+#: src/effects/refraction/info.js:136
+msgid "Edge glow"
+msgstr "Sjaj ruba"
+
+#: src/effects/refraction/info.js:137
+msgid "Colorful content under the glass lights up its edge."
+msgstr "Šareni sadržaj ispod stakla osvjetljava njegov rub."
+
+#: src/effects/refraction/info.js:146
+msgid "Tint strength"
+msgstr "Jačina nijanse"
+
+#: src/effects/refraction/info.js:147
+msgid "Amount of subtle milky glass tint over the blurred texture."
+msgstr "Količina suptilne mliječne nijanse stakla preko zamućene teksture."
+
+#: src/effects/refraction/info.js:156
+msgid "Tint color"
+msgstr "Boja nijanse"
+
+#: src/effects/refraction/info.js:157
+msgid "Color blended over the blurred texture, weighted by the tint strength."
+msgstr ""
+"Boja koja se stapa sa zamućenom teksturom, prema zadanoj jačini nijanse."
+
+#: src/effects/refraction/info.js:162
+msgid "Backdrop zoom"
+msgstr "Uvećanje pozadine"
+
+#: src/effects/refraction/info.js:163
+msgid "Zoom level of the backdrop visible through the glass."
+msgstr "Razina uvećanja pozadine vidljive kroz staklo."
+
+#: src/effects/refraction/info.js:172
+msgid "Inner shadow"
+msgstr "Unutarnja sjena"
+
+#: src/effects/refraction/info.js:173
+msgid "Darkens the lower and inner edge for a deeper glass surface."
+msgstr ""
+"Zatamnjuje donji i unutarnji rub kako bi staklena površina dobila dubinu."
+
+#: src/effects/refraction/info.js:182
+msgid "Chromatic dispersion"
+msgstr "Kromatska disperzija"
+
+#: src/effects/refraction/info.js:183
+msgid "Physical per-channel refraction dispersion at the glass edge."
+msgstr "Fizikalna disperzija loma svjetlosti po kanalima na rubu stakla."
+
+#: src/effects/refraction/info.js:192
+msgid "Edge behavior"
+msgstr "Ponašanje na rubu"
+
+#: src/effects/refraction/info.js:193
+msgid "How texture coordinates outside the actor are sampled."
+msgstr "Način uzorkovanja koordinata teksture izvan elementa."
+
+#: src/effects/refraction/info.js:196
+msgid "Clamp"
+msgstr "Ograniči"
+
+#: src/effects/refraction/info.js:197
+msgid "Mirror"
+msgstr "Zrcali"
+
+#: src/effects/texture/info.js:12
+msgid "Image"
+msgstr "Slika"
+
+#: src/effects/texture/info.js:13
+msgid "Blends an image into the pipeline."
+msgstr "Stapa sliku s nizom efekata."
+
+#: src/effects/texture/info.js:16
+msgid "Image path"
+msgstr "Putanja slike"
+
+#: src/effects/texture/info.js:17
+msgid "Absolute path to the image file."
+msgstr "Apsolutna putanja do slikovne datoteke."
+
+#: src/effects/texture/info.js:21
+msgid "Blend"
+msgstr "Stapanje"
+
+#: src/effects/texture/info.js:22
+msgid "How strongly the image is blended in."
+msgstr "Koliko se snažno slika stapa s podlogom."
+
+#: src/effects/texture/info.js:32
+msgid "How the image is blended in."
+msgstr "Način stapanja slike s podlogom."
+
+#: src/effects/texture/info.js:56
+msgid "Image mode"
+msgstr "Način prikaza slike"
+
+#: src/effects/texture/info.js:57
+msgid "Tile the image, stretch it, or fit its width to the monitor."
+msgstr ""
+"Popločajte sliku, rastegnite je ili prilagodite njezinu širinu zaslonu."
+
+#: src/effects/texture/info.js:60
+msgid "Tile"
+msgstr "Popločaj"
+
+#: src/effects/texture/info.js:61
+msgid "Stretch"
+msgstr "Rastegni"
+
+#: src/effects/texture/info.js:62
+msgid "Fit width"
+msgstr "Prilagodi širinu"
+
+#: src/effects/texture/info.js:66 resources/ui/pages/applications.ui:75
+msgid "Opacity"
+msgstr "Neprozirnost"
+
+#: src/effects/texture/info.js:67
+msgid "Opacity of the image blend."
+msgstr "Neprozirnost stopljene slike."
+
+#: src/effects/texture/info.js:79
+msgid "Pixelize"
+msgstr "Pikseliziraj"
+
+#: src/effects/texture/info.js:80
+msgid "An effect that pixelizes the image."
+msgstr "Efekt koji pikselizira sliku."
+
+#: src/effects/texture/info.js:83 src/effects/texture/info.js:108
+#: src/effects/texture/info.js:133
+msgid "Factor"
+msgstr "Faktor"
+
+#: src/effects/texture/info.js:84 src/effects/texture/info.js:109
+msgid "How much to scale down the image."
+msgstr "Koliko će slika biti umanjena."
+
+#: src/effects/texture/info.js:91 src/effects/texture/info.js:116
+msgid "Downsampling mode"
+msgstr "Način umanjenja slike"
+
+#: src/effects/texture/info.js:92 src/effects/texture/info.js:117
+msgid "The downsampling method that is used."
+msgstr "Korištena metoda umanjenja."
+
+#: src/effects/texture/info.js:95 src/effects/texture/info.js:120
+msgid "Boxcar"
+msgstr "Boxcar"
+
+#: src/effects/texture/info.js:96 src/effects/texture/info.js:121
+msgid "Triangular"
+msgstr "Trokutast"
+
+#: src/effects/texture/info.js:97 src/effects/texture/info.js:122
+msgid "Dirac"
+msgstr "Dirac"
+
+#: src/effects/texture/info.js:104
+msgid "Downscale (advanced effect)"
+msgstr "Smanjenje veličine (napredni efekt)"
+
+#: src/effects/texture/info.js:105
+msgid "An effect that downscales the image and puts it in the top-left corner."
+msgstr "Efekt koji smanjuje sliku i postavlja je u gornji lijevi kut."
+
+#: src/effects/texture/info.js:129
+msgid "Upscale (advanced effect)"
+msgstr "Uvećanje (napredni efekt)"
+
+#: src/effects/texture/info.js:130
+msgid "An effect that upscales the image from the top-left corner."
+msgstr "Efekt koji uvećava sliku iz gornjeg lijevog kuta."
+
+#: src/effects/texture/info.js:134
+msgid "How much to scale up the image."
+msgstr "Koliko će slika biti uvećana."
+
+#: src/effects/texture/info.js:144
+msgid "Derivative"
+msgstr "Derivacija"
+
+#: src/effects/texture/info.js:145
+msgid "Apply a spatial derivative, or a laplacian."
+msgstr "Primjenjuje prostornu derivaciju ili Laplaceov operator."
+
+#: src/effects/texture/info.js:148
+msgid "Operation"
+msgstr "Operacija"
+
+#: src/effects/texture/info.js:149
+msgid "The mathematical operation to apply."
+msgstr "Primijenjena matematička operacija."
+
+#: src/effects/texture/info.js:152
+msgid "1-step derivative"
+msgstr "Derivacija u jednom koraku"
+
+#: src/effects/texture/info.js:153
+msgid "2-step derivative"
+msgstr "Derivacija u dva koraka"
+
+#: src/effects/texture/info.js:154
+msgid "Laplacian"
+msgstr "Laplaceov operator"
+
+#: src/effects/texture/info.js:161 src/effects/texture/info.js:165
+msgid "Noise"
+msgstr "Šum"
+
+#: src/effects/texture/info.js:162
+msgid "An effect that adds random grain to the image."
+msgstr "Efekt koji slici dodaje nasumičnu zrnatost."
+
+#: src/effects/texture/info.js:166
+msgid "The amount of noise to add."
+msgstr "Količina šuma koja će biti dodana."
+
+#: src/effects/texture/info.js:175
+msgid "Lightness"
+msgstr "Svjetlina"
+
+#: src/effects/texture/info.js:176
+msgid ""
+"The luminosity of the noise. A setting of '1.0' will make the effect "
+"transparent."
+msgstr "Svjetlina šuma. Postavka 1.0 učinit će efekt prozirnim."
+
+#: src/effects/wave/info.js:7
+msgid "Vapor Wave"
+msgstr "Vapor Wave"
+
+#: src/effects/wave/info.js:8
+msgid ""
+"A flowing wave displacement for a lively and dynamic feel with natural "
+"movement."
+msgstr "Valovito pomicanje s prirodnim kretanjem za živahan i dinamičan dojam."
+
+#: src/effects/wave/info.js:11
+msgid "Wave frequency"
+msgstr "Frekvencija valova"
+
+#: src/effects/wave/info.js:12
+msgid "How tightly packed the ripples are."
+msgstr "Koliko su valovi gusto raspoređeni."
+
+#: src/effects/wave/info.js:21
+msgid "Wave amplitude"
+msgstr "Amplituda valova"
+
+#: src/effects/wave/info.js:22
+msgid "How strongly the image gets displaced by the waves."
+msgstr "Koliko snažno valovi pomiču sliku."
+
+#: src/effects/wave/info.js:31
+msgid "Wave octaves"
+msgstr "Oktave valova"
+
+#: src/effects/wave/info.js:32
+msgid ""
+"Detail level of the wave shape. Higher adds more detail at the cost of "
+"performance."
+msgstr ""
+"Razina detalja oblika vala. Viša vrijednost dodaje više detalja na štetu "
+"performansi."
+
+#: src/effects/wave/info.js:39
+msgid "Vapor octaves"
+msgstr "Oktave pare"
+
+#: src/effects/wave/info.js:40
+msgid ""
+"Detail level of the misty texture. Higher adds more detail at the cost of "
+"performance."
+msgstr ""
+"Razina detalja magličaste teksture. Viša vrijednost dodaje više detalja na "
+"štetu performansi."
+
+#: src/effects/wave/info.js:47
+msgid "Vapor speed"
+msgstr "Brzina pare"
+
+#: src/effects/wave/info.js:48
+msgid "How quickly the misty vapor texture drifts over time."
+msgstr "Koliko se brzo magličasta tekstura pare pomiče tijekom vremena."
+
+#: src/effects/wave/info.js:57
+msgid "Texture grain"
+msgstr "Zrnatost teksture"
+
+#: src/effects/wave/info.js:58
+msgid "Adds a fine sandblasted texture to the image."
+msgstr "Dodaje slici finu teksturu nalik pjeskarenoj površini."
+
+#: src/effects/wave/info.js:68
+msgid "The saturation of the effect."
+msgstr "Zasićenost efekta."
+
+#: src/effects/wave/info.js:78
+msgid "The brightness of the effect."
+msgstr "Svjetlina efekta."
+
+#: src/effects/wave/info.js:87
+msgid "Zoom"
+msgstr "Uvećanje"
+
+#: src/effects/wave/info.js:88
+msgid "Magnifies the backdrop toward the surface's center."
+msgstr "Uvećava pozadinu prema središtu površine."
+
+#: src/effects/wave/info.js:97
+msgid "Dispersion"
+msgstr "Disperzija"
+
+#: src/effects/wave/info.js:98
+msgid "Chromatic aberration strength for a glitchy feel."
+msgstr "Jačina kromatske aberacije za dojam digitalne smetnje."
+
+#: src/effects/wave/info.js:107
+msgid "Enable flow animation"
+msgstr "Omogući animaciju protoka"
+
+#: src/effects/wave/info.js:108
+msgid "Whether the wave noise continuously flows over time."
+msgstr "Određuje pomiče li se valoviti šum neprekidno."
+
+#: src/effects/wave/info.js:112
+msgid "Flow animation speed"
+msgstr "Brzina animacije protoka"
+
+#: src/effects/wave/info.js:113
+msgid "The base speed at which the wave pattern flows."
+msgstr "Osnovna brzina kretanja valovitog uzorka."
+
+#: src/effects/wave/info.js:122
+msgid "Resize ease duration"
+msgstr "Trajanje prilagodbe promjeni veličine"
+
+#: src/effects/wave/info.js:123
+msgid ""
+"How long the effect takes to adjust when a window changes size "
+"(milliseconds)."
+msgstr ""
+"Koliko je vremena efektu potrebno da se prilagodi promjeni veličine prozora "
+"(u milisekundama)."
+
+#: resources/ui/menu.ui:6
+msgid "Debug Logging"
+msgstr "Zapisivanje podataka za otklanjanje grešaka"
+
+#: resources/ui/menu.ui:10
+msgid "Disable on Power Saver"
+msgstr "Onemogući pri uštedi energije"
+
+#: resources/ui/menu.ui:16
+msgid "Reset Preferences…"
+msgstr "Vrati postavke na zadane vrijednosti…"
+
+#: resources/ui/menu.ui:20
+msgid "Export Preferences…"
+msgstr "Izvezi postavke…"
+
+#: resources/ui/menu.ui:24
+msgid "Import Preferences…"
+msgstr "Uvezi postavke…"
+
+#: resources/ui/menu.ui:30
+msgid "Project page"
+msgstr "Stranica projekta"
+
+#: resources/ui/menu.ui:34
+msgid "Report a Bug"
+msgstr "Prijavi grešku"
+
+#: resources/ui/menu.ui:38
+msgid "License"
+msgstr "Licencija"
+
+#: resources/ui/menu.ui:48
+msgid "Main Menu"
+msgstr "Glavni izbornik"
+
+#: resources/ui/pages/applications.ui:5
+#: src/preferences/pages/pipelines/components.js:43
+msgid "Applications"
+msgstr "Aplikacije"
+
+#: resources/ui/pages/applications.ui:30
+#: resources/ui/pages/shell/app-folders.ui:16
+#: resources/ui/pages/shell/component.ui:16 resources/ui/pages/shell/dash.ui:33
+#: resources/ui/pages/shell/overview.ui:16 resources/ui/pages/shell/panel.ui:33
+#: resources/ui/pages/shell/popup.ui:34
+#: resources/ui/widgets/pipeline-choose-row.ui:4
+#: src/preferences/pages/pipelines/pipeline_page.js:83
+#: src/preferences/pages/pipelines/pipeline_row.js:69
+msgid "Pipeline"
+msgstr "Niz efekata"
+
+#: resources/ui/pages/applications.ui:34
+#: resources/ui/pages/shell/app-folders.ui:21
+#: resources/ui/pages/shell/component.ui:20 resources/ui/pages/shell/dash.ui:37
+#: resources/ui/pages/shell/overview.ui:21 resources/ui/pages/shell/panel.ui:37
+#: resources/ui/pages/shell/popup.ui:38
+msgid "Follow system theme"
+msgstr "Prati temu sustava"
+
+#: resources/ui/pages/applications.ui:35
+#: resources/ui/pages/shell/app-folders.ui:22
+#: resources/ui/pages/shell/component.ui:21 resources/ui/pages/shell/dash.ui:38
+#: resources/ui/pages/shell/overview.ui:22 resources/ui/pages/shell/panel.ui:38
+#: resources/ui/pages/shell/popup.ui:39
+msgid "Automatically switch the pipeline based on the system theme."
+msgstr "Automatski promijeni niz efekata prema temi sustava."
+
+#: resources/ui/pages/applications.ui:50
+#: resources/ui/pages/shell/app-folders.ui:35
+#: resources/ui/pages/shell/app-folders.ui:77
+#: resources/ui/pages/shell/component.ui:36 resources/ui/pages/shell/dash.ui:52
+#: resources/ui/pages/shell/dash.ui:111 resources/ui/pages/shell/overview.ui:35
+#: resources/ui/pages/shell/overview.ui:83 resources/ui/pages/shell/panel.ui:53
+#: resources/ui/pages/shell/panel.ui:186 resources/ui/pages/shell/popup.ui:54
+#: resources/ui/pages/shell/popup.ui:298
+msgid "Light"
+msgstr "Svijetlo"
+
+#: resources/ui/pages/applications.ui:51
+#: resources/ui/pages/shell/app-folders.ui:36
+#: resources/ui/pages/shell/component.ui:37 resources/ui/pages/shell/dash.ui:53
+#: resources/ui/pages/shell/overview.ui:36 resources/ui/pages/shell/panel.ui:54
+#: resources/ui/pages/shell/popup.ui:55
+msgid "The pipeline used for light mode"
+msgstr "Niz efekata koji se koristi u svijetlom načinu"
+
+#: resources/ui/pages/applications.ui:59
+#: resources/ui/pages/shell/app-folders.ui:43
+#: resources/ui/pages/shell/app-folders.ui:78
+#: resources/ui/pages/shell/component.ui:45 resources/ui/pages/shell/dash.ui:61
+#: resources/ui/pages/shell/dash.ui:112 resources/ui/pages/shell/overview.ui:43
+#: resources/ui/pages/shell/overview.ui:84 resources/ui/pages/shell/panel.ui:62
+#: resources/ui/pages/shell/panel.ui:187 resources/ui/pages/shell/popup.ui:63
+#: resources/ui/pages/shell/popup.ui:299
+msgid "Dark"
+msgstr "Tamno"
+
+#: resources/ui/pages/applications.ui:60
+#: resources/ui/pages/shell/app-folders.ui:44
+#: resources/ui/pages/shell/component.ui:46 resources/ui/pages/shell/dash.ui:62
+#: resources/ui/pages/shell/overview.ui:44 resources/ui/pages/shell/panel.ui:63
+#: resources/ui/pages/shell/popup.ui:64
+msgid "The pipeline used for dark mode"
+msgstr "Niz efekata koji se koristi u tamnom načinu"
+
+#: resources/ui/pages/applications.ui:70
+#: resources/ui/pages/shell/app-folders.ui:53
+#: resources/ui/pages/shell/overview.ui:53 resources/ui/pages/shell/panel.ui:73
+msgid "Appearance"
+msgstr "Izgled"
+
+#: resources/ui/pages/applications.ui:76
+msgid "Higher values are easier to read"
+msgstr "Više vrijednosti olakšavaju čitanje"
+
+#: resources/ui/pages/applications.ui:96
+msgid "Opaque focused window"
+msgstr "Neproziran aktivni prozor"
+
+#: resources/ui/pages/applications.ui:102 resources/ui/pages/shell/panel.ui:78
+#: resources/ui/pages/shell/popup.ui:182
+msgid "Corner radius"
+msgstr "Polumjer zaobljenja kutova"
+
+#: resources/ui/pages/applications.ui:109 resources/ui/pages/shell/panel.ui:85
+#: resources/ui/pages/shell/popup.ui:187
+msgid "Rounded corners"
+msgstr "Zaobljeni kutovi"
+
+#: resources/ui/pages/applications.ui:116
+msgid "Round maximized and fullscreen windows"
+msgstr "Zaobli maksimizirane prozore i prozore preko cijelog zaslona"
+
+#: resources/ui/pages/applications.ui:124
+msgid "Behavior"
+msgstr "Ponašanje"
+
+#: resources/ui/pages/applications.ui:129
+msgid "Blur on overview"
+msgstr "Zamućenje u pregledu"
+
+#: resources/ui/pages/applications.ui:130
+msgid "Shows the blur on every workspace, at some performance cost"
+msgstr ""
+"Prikazuje zamućenje na svakom radnom prostoru, uz određeni utjecaj na "
+"performanse"
+
+#: resources/ui/pages/applications.ui:136
+msgid "Unblur when Fullscreen"
+msgstr "Ukloni zamućenje preko cijelog zaslona"
+
+#: resources/ui/pages/applications.ui:142
+msgid "Blur menus"
+msgstr "Zamuti izbornike"
+
+#: resources/ui/pages/applications.ui:143
+msgid ""
+"Blur the menus of Wayland applications, which must be translucent for it to "
+"show."
+msgstr ""
+"Zamuti izbornike Wayland aplikacija. Izbornici moraju biti prozirni da bi "
+"zamućenje bilo vidljivo."
+
+#: resources/ui/pages/applications.ui:149
+msgid "Menu corner radius"
+msgstr "Polumjer zaobljenja kutova izbornika"
+
+#: resources/ui/pages/applications.ui:150
+msgid "Shapes edge effects like refraction, the blur always follows the menu."
+msgstr ""
+"Oblikuje rubne efekte poput loma svjetlosti; zamućenje uvijek prati izbornik."
+
+#: resources/ui/pages/applications.ui:158
+msgid "Blur all windows"
+msgstr "Zamuti sve prozore"
+
+#: resources/ui/pages/applications.ui:159
+msgid "When off, only the windows listed below are blurred."
+msgstr "Kada je isključeno, zamućuju se samo dolje navedeni prozori."
+
+#: resources/ui/pages/applications.ui:167
+msgid "Blurred windows"
+msgstr "Zamućeni prozori"
+
+#: resources/ui/pages/applications.ui:168
+#: resources/ui/pages/applications.ui:190
+msgid ""
+"Use * to match any characters, like Firefox* or *Code*, and ? to match a "
+"single one. Start with title: to match the window title instead, like "
+"title:Picture-in-Picture."
+msgstr ""
+"Upotrijebite * za bilo koji niz znakova, kao u Firefox* ili *Code*, a ? za "
+"jedan znak. Za podudaranje s naslovom prozora započnite s title:, primjerice "
+"title:Picture-in-Picture."
+
+#: resources/ui/pages/applications.ui:176
+#: resources/ui/pages/applications.ui:198
+msgid "Add Window"
+msgstr "Dodaj prozor"
+
+#: resources/ui/pages/applications.ui:189
+msgid "Excluded windows"
+msgstr "Izuzeti prozori"
+
+#: resources/ui/pages/applications.ui:212 resources/ui/pages/shell/panel.ui:176
+#: resources/ui/pages/shell/popup.ui:288
+msgid "All"
+msgstr "Sve"
+
+#: resources/ui/pages/applications.ui:213 resources/ui/pages/shell/panel.ui:177
+#: resources/ui/pages/shell/popup.ui:289
+msgid "Top only"
+msgstr "Samo gore"
+
+#: resources/ui/pages/applications.ui:214 resources/ui/pages/shell/panel.ui:178
+#: resources/ui/pages/shell/popup.ui:290
+msgid "Bottom only"
+msgstr "Samo dolje"
+
+#: resources/ui/pages/applications.ui:215 resources/ui/pages/shell/panel.ui:179
+#: resources/ui/pages/shell/popup.ui:291
+msgid "None"
+msgstr "Ništa"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:11
+#: src/preferences/pages/pipelines/pipeline_row.js:61
+msgid "Pipeline Menu"
+msgstr "Izbornik niza efekata"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:24
+msgid "Name"
+msgstr "Naziv"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:30
+msgid "Pipeline ID"
+msgstr "ID niza efekata"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:36
+msgid "Copy"
+msgstr "Kopiraj"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:49
+msgid "Effects"
+msgstr "Efekti"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:50
+msgid "The top effect is applied first."
+msgstr "Najprije se primjenjuje najgornji efekt."
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:57
+#: src/preferences/pages/pipelines/effect_chooser.js:13
+msgid "Add Effect"
+msgstr "Dodaj efekt"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:74
+#: src/preferences/pages/pipelines/pipeline_row.js:75
+msgid "No effects yet"
+msgstr "Još nema efekata"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:95
+#: src/preferences/pages/pipelines/pipeline_row.js:42
+msgid "Duplicate"
+msgstr "Udvostruči"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:99
+#: src/preferences/pages/pipelines/index.js:123
+#: src/preferences/pages/pipelines/pipeline_row.js:43
+msgid "Delete"
+msgstr "Izbriši"
+
+#: resources/ui/pages/pipelines/pipelines.ui:5
+msgid "Pipelines"
+msgstr "Nizovi efekata"
+
+#: resources/ui/pages/pipelines/pipelines.ui:10
+msgid "Pipelines are sets of effects that components share."
+msgstr "Nizovi su skupovi efekata koje komponente mogu dijeliti."
+
+#: resources/ui/pages/pipelines/pipelines.ui:17
+msgid "New Pipeline"
+msgstr "Novi niz efekata"
+
+#: resources/ui/pages/shell/app-folders.ui:58
+msgid "Application folder dialogs style"
+msgstr "Stil dijaloga mapa aplikacija"
+
+#: resources/ui/pages/shell/app-folders.ui:65
+msgid "Blur behind folders"
+msgstr "Zamuti iza mapa"
+
+#: resources/ui/pages/shell/app-folders.ui:66
+msgid "Blur the app grid behind an open folder."
+msgstr "Zamuti mrežu aplikacija iza otvorene mape."
+
+#: resources/ui/pages/shell/app-folders.ui:75
+#: resources/ui/pages/shell/overview.ui:82
+msgid "Do not style"
+msgstr "Bez promjene stila"
+
+#: resources/ui/pages/shell/app-folders.ui:76
+#: resources/ui/pages/shell/dash.ui:110 resources/ui/pages/shell/overview.ui:85
+#: resources/ui/pages/shell/panel.ui:185 resources/ui/pages/shell/popup.ui:297
+msgid "Transparent"
+msgstr "Prozirno"
+
+#: resources/ui/pages/shell/app-folders.ui:79
+#: resources/ui/pages/shell/dash.ui:113 resources/ui/pages/shell/overview.ui:86
+#: resources/ui/pages/shell/panel.ui:189 resources/ui/pages/shell/popup.ui:300
+msgid "Automatic"
+msgstr "Automatski"
+
+#: resources/ui/pages/shell/dash.ui:24 resources/ui/pages/shell/panel.ui:24
+msgid "Disable in overview"
+msgstr "Onemogući u pregledu"
+
+#: resources/ui/pages/shell/dash.ui:72 resources/ui/pages/shell/panel.ui:107
+#: resources/ui/pages/shell/popup.ui:153 resources/ui/pages/shell/shell.ui:51
+msgid "Background"
+msgstr "Pozadina"
+
+#: resources/ui/pages/shell/dash.ui:77 resources/ui/pages/shell/panel.ui:112
+#: resources/ui/pages/shell/popup.ui:158
+msgid "Override background"
+msgstr "Nadjačaj pozadinu"
+
+#: resources/ui/pages/shell/dash.ui:83 resources/ui/pages/shell/panel.ui:118
+#: resources/ui/pages/shell/popup.ui:164
+msgid "Background style"
+msgstr "Stil pozadine"
+
+#: resources/ui/pages/shell/dash.ui:92
+msgid "The dock sets its own background"
+msgstr "Dock postavlja vlastitu pozadinu."
+
+#: resources/ui/pages/shell/dash.ui:93
+msgid ""
+"Set Customize opacity to Default and turn off Customize the dash color in "
+"Dash to Dock's appearance settings"
+msgstr ""
+"U postavkama izgleda Dash to Docka postavite opciju „Prilagodi neprozirnost” "
+"na „Zadano” i isključite opciju „Prilagodi boju doka”."
+
+#: resources/ui/pages/shell/overview.ui:58
+msgid "Overview components style"
+msgstr "Stil komponenti pregleda"
+
+#: resources/ui/pages/shell/overview.ui:59
+msgid "For the dash, search and app folders"
+msgstr "Za dok, pretraživanje i mape aplikacija"
+
+#: resources/ui/pages/shell/overview.ui:66
+msgid "Workspace corner radius"
+msgstr "Polumjer zaobljenja kutova radnog prostora"
+
+#: resources/ui/pages/shell/panel.ui:92
+msgid "Force light text"
+msgstr "Prisili svijetli tekst"
+
+#: resources/ui/pages/shell/panel.ui:93
+msgid "Useful with a light shell theme"
+msgstr "Korisno uz svijetlu temu ljuske"
+
+#: resources/ui/pages/shell/panel.ui:99
+msgid "Match theme in overview"
+msgstr "Uskladi s temom u pregledu"
+
+#: resources/ui/pages/shell/panel.ui:126
+msgid "Override background dynamically"
+msgstr "Dinamički nadjačaj pozadinu"
+
+#: resources/ui/pages/shell/panel.ui:127
+msgid "Changes the background when a window is near the panel"
+msgstr "Mijenja pozadinu kada je prozor blizu ploče"
+
+#: resources/ui/pages/shell/panel.ui:134
+msgid "When a window is near"
+msgstr "Kada je prozor u blizini"
+
+#: resources/ui/pages/shell/panel.ui:135
+msgid ""
+"Blur on Window Proximity: Blur only when a window is near the panel and "
+"transparent when it is not.\n"
+"Background on Window Proximity: Solid color background when a window is near "
+"the panel and blur when it is not."
+msgstr ""
+"Zamućenje pri blizini prozora: zamućenje samo kada je prozor blizu ploče, a "
+"prozirnost kada nije.\n"
+"Pozadina pri blizini prozora: jednobojna pozadina kada je prozor blizu "
+"ploče, a zamućenje kada nije."
+
+#: resources/ui/pages/shell/panel.ui:144
+msgid "Gradient background"
+msgstr "Gradijentna pozadina"
+
+#: resources/ui/pages/shell/panel.ui:151
+msgid "Gradient direction"
+msgstr "Smjer gradijenta"
+
+#: resources/ui/pages/shell/panel.ui:161
+msgid "Compatibility"
+msgstr "Kompatibilnost"
+
+#: resources/ui/pages/shell/panel.ui:166
+msgid "Blur original panel with Dash to Panel"
+msgstr "Zamuti izvornu ploču uz Dash to Panel"
+
+#: resources/ui/pages/shell/panel.ui:167
+msgid "When Dash to Panel keeps the original panel"
+msgstr "Kada Dash to Panel zadržava izvornu ploču"
+
+#: resources/ui/pages/shell/panel.ui:188
+msgid "Contrasted"
+msgstr "Kontrastno"
+
+#: resources/ui/pages/shell/panel.ui:195
+msgid "Blur on Window Proximity"
+msgstr "Zamućenje pri blizini prozora"
+
+#: resources/ui/pages/shell/panel.ui:196
+msgid "Background on Window Proximity"
+msgstr "Pozadina pri blizini prozora"
+
+#: resources/ui/pages/shell/panel.ui:202
+msgid "Top"
+msgstr "Gore"
+
+#: resources/ui/pages/shell/panel.ui:203
+msgid "Bottom"
+msgstr "Dolje"
+
+#: resources/ui/pages/shell/popup.ui:24
+msgid "Blur behind dialogs"
+msgstr "Zamuti iza dijaloga"
+
+#: resources/ui/pages/shell/popup.ui:25
+msgid ""
+"Blur the dimmed screen behind system dialogs, like the power off dialog."
+msgstr ""
+"Zamuti zatamnjeni zaslon iza dijaloga sustava, poput dijaloga za "
+"isključivanje."
+
+#: resources/ui/pages/shell/popup.ui:74
+msgid "Blurred popups"
+msgstr "Zamućeni skočni prozori"
+
+#: resources/ui/pages/shell/popup.ui:79 resources/ui/pages/shell/popup.ui:194
+msgid "Menus"
+msgstr "Izbornici"
+
+#: resources/ui/pages/shell/popup.ui:85 resources/ui/pages/shell/popup.ui:201
+msgid "Input method candidates"
+msgstr "Prijedlozi načina unosa"
+
+#: resources/ui/pages/shell/popup.ui:91 resources/ui/pages/shell/popup.ui:208
+msgid "Quick settings"
+msgstr "Brze postavke"
+
+#: resources/ui/pages/shell/popup.ui:97 resources/ui/pages/shell/popup.ui:215
+msgid "Quick settings submenus"
+msgstr "Podizbornici brzih postavki"
+
+#: resources/ui/pages/shell/popup.ui:103 resources/ui/pages/shell/popup.ui:222
+msgid "Screenshot panel"
+msgstr "Ploča za snimanje zaslona"
+
+#: resources/ui/pages/shell/popup.ui:109 resources/ui/pages/shell/popup.ui:229
+msgid "Calendar and notification center"
+msgstr "Kalendar i centar obavijesti"
+
+#: resources/ui/pages/shell/popup.ui:115 resources/ui/pages/shell/popup.ui:236
+msgid "Notifications"
+msgstr "Obavijesti"
+
+#: resources/ui/pages/shell/popup.ui:121 resources/ui/pages/shell/popup.ui:243
+msgid "Window and workspace switchers"
+msgstr "Prebacivači prozora i radnih prostora"
+
+#: resources/ui/pages/shell/popup.ui:127 resources/ui/pages/shell/popup.ui:250
+msgid "Volume and brightness"
+msgstr "Glasnoća i svjetlina"
+
+#: resources/ui/pages/shell/popup.ui:133 resources/ui/pages/shell/popup.ui:257
+msgid "Window resize hints"
+msgstr "Naznake promjene veličine prozora"
+
+#: resources/ui/pages/shell/popup.ui:139 resources/ui/pages/shell/popup.ui:264
+msgid "Dialogs"
+msgstr "Dijalozi"
+
+#: resources/ui/pages/shell/popup.ui:145 resources/ui/pages/shell/popup.ui:271
+msgid "On-screen keyboard"
+msgstr "Zaslonska tipkovnica"
+
+#: resources/ui/pages/shell/popup.ui:172
+msgid "Preserve shell theme"
+msgstr "Zadrži temu ljuske"
+
+#: resources/ui/pages/shell/popup.ui:173
+msgid "Keep your shell theme's colors for popup controls."
+msgstr "Zadrži boje teme ljuske za kontrole skočnih prozora."
+
+#: resources/ui/pages/shell/popup.ui:278
+msgid "Other popup surfaces"
+msgstr "Ostale skočne površine"
+
+#: resources/ui/pages/shell/shell.ui:5
+msgid "Shell"
+msgstr "Ljuska"
+
+#: resources/ui/pages/shell/shell.ui:16
+msgid "Desktop"
+msgstr "Radna površina"
+
+#: resources/ui/pages/shell/shell.ui:21
+#: src/preferences/pages/pipelines/components.js:7
+msgid "Panel"
+msgstr "Ploča"
+
+#: resources/ui/pages/shell/shell.ui:22
+msgid "The top bar, or the panels from Dash to Panel"
+msgstr "Gornja traka ili ploče ekstenzije Dash to Panel"
+
+#: resources/ui/pages/shell/shell.ui:29
+#: src/preferences/pages/pipelines/components.js:11
+msgid "Dock"
+msgstr "Dok"
+
+#: resources/ui/pages/shell/shell.ui:30
+msgid "Dash to Dock, Ubuntu Dock, Dhruva and similar docks"
+msgstr "Dash to Dock, Ubuntu Dock, Dhruva i slični dokovi"
+
+#: resources/ui/pages/shell/shell.ui:37
+#: src/preferences/pages/pipelines/components.js:15
+msgid "Popups"
+msgstr "Skočni prozori"
+
+#: resources/ui/pages/shell/shell.ui:38
+msgid "Menus, quick settings, notifications and dialogs"
+msgstr "Izbornici, brze postavke, obavijesti i dijalozi"
+
+#: resources/ui/pages/shell/shell.ui:46
+#: src/preferences/pages/pipelines/components.js:19
+msgid "Overview"
+msgstr "Pregled"
+
+#: resources/ui/pages/shell/shell.ui:52
+msgid "The wallpaper behind the workspaces"
+msgstr "Pozadinska slika iza radnih prostora"
+
+#: resources/ui/pages/shell/shell.ui:59
+#: src/preferences/pages/pipelines/components.js:23
+msgid "App folders"
+msgstr "Mape aplikacija"
+
+#: resources/ui/pages/shell/shell.ui:60
+msgid "Folders opened from the app grid"
+msgstr "Mape otvorene iz mreže aplikacija"
+
+#: resources/ui/pages/shell/shell.ui:68
+msgid "System"
+msgstr "Sustav"
+
+#: resources/ui/pages/shell/shell.ui:73
+#: src/preferences/pages/pipelines/components.js:27
+msgid "Lock screen"
+msgstr "Zaključani zaslon"
+
+#: resources/ui/pages/shell/shell.ui:74
+msgid "Behind the password prompt"
+msgstr "Iza upita za lozinku"
+
+#: resources/ui/pages/shell/shell.ui:81
+#: src/preferences/pages/pipelines/components.js:31
+msgid "Screenshot"
+msgstr "Snimka zaslona"
+
+#: resources/ui/pages/shell/shell.ui:82
+msgid "Behind the window selector"
+msgstr "Iza odabira prozora"
+
+#: resources/ui/pages/shell/shell.ui:90
+msgid "Extensions"
+msgstr "Ekstenzije"
+
+#: resources/ui/pages/shell/shell.ui:95
+#: src/preferences/pages/pipelines/components.js:35
+msgid "Window List"
+msgstr "Popis prozora"
+
+#: resources/ui/pages/shell/shell.ui:96
+msgid "The taskbar from the Window List extension"
+msgstr "Programska traka ekstenzije Window List"
+
+#: resources/ui/pages/shell/shell.ui:103
+#: src/preferences/pages/pipelines/components.js:39
+msgid "Coverflow Alt-Tab"
+msgstr "Coverflow Alt-Tab"
+
+#: resources/ui/pages/shell/shell.ui:104
+msgid "Behind the window switcher"
+msgstr "Iza prebacivača prozora"
+
+#: resources/ui/widgets/application-row.ui:4
+msgid "Window class or title"
+msgstr "Klasa ili naslov prozora"
+
+#: resources/ui/widgets/application-row.ui:10
+msgid "Pick a Window"
+msgstr "Odaberi prozor"
+
+#: resources/ui/widgets/application-row.ui:21
+#: src/preferences/widgets/effect_row.js:19
+msgid "Remove"
+msgstr "Ukloni"
+
+#: resources/ui/widgets/application-row.ui:30
+msgid "Window selection failed. Make sure the extension is enabled."
+msgstr "Odabir prozora nije uspio. Provjerite je li ekstenzija omogućena."
+
+#: resources/ui/widgets/application-row.ui:34
+msgid "The selected actor is not a window."
+msgstr "Odabrani element nije prozor."
+
+#: resources/ui/widgets/blur-mode-row.ui:4
+msgid "Blur type"
+msgstr "Vrsta zamućenja"
+
+#: resources/ui/widgets/blur-mode-row.ui:5
+msgid "Static blurs only the wallpaper"
+msgstr "Statično zamućuje samo pozadinsku sliku"
+
+#: resources/ui/widgets/blur-mode-row.ui:23
+msgid "Static"
+msgstr "Statično"
+
+#: resources/ui/widgets/blur-mode-row.ui:35
+msgid "Dynamic"
+msgstr "Dinamično"
+
+#: src/preferences/legacy_blur_notice.js:26
+msgid "Rounded-blur is no longer needed"
+msgstr "Rounded-blur više nije potreban"
+
+#: src/preferences/legacy_blur_notice.js:27
+msgid ""
+"Blur my Shell handles rounded corners directly. You can remove the old "
+"library if nothing else uses it."
+msgstr ""
+"Blur my Shell sam obrađuje zaobljene kutove. Staru biblioteku možete "
+"ukloniti ako je ništa drugo ne koristi."
+
+#: src/preferences/legacy_blur_notice.js:31
+msgid "Removal instructions"
+msgstr "Upute za uklanjanje"
+
+#: src/preferences/legacy_blur_notice.js:37
+#: src/preferences/legacy_blur_notice.js:43
+msgid "Dismiss"
+msgstr "Odbaci"
+
+#: src/preferences/legacy_blur_notice.js:58
+msgid "Removing the old blur library"
+msgstr "Uklanjanje stare biblioteke za zamućenje"
+
+#: src/preferences/legacy_blur_notice.js:60
+msgid ""
+"Removal is optional. Keep the library if another extension still needs it."
+msgstr ""
+"Uklanjanje je neobavezno. Zadržite biblioteku ako je drugoj ekstenziji još "
+"potrebna."
+
+#: src/preferences/legacy_blur_notice.js:61
+msgid ""
+"Installed through a package manager? Remove the gnome-rounded-blur package "
+"with the same package manager. Review its proposed changes before confirming."
+msgstr ""
+"Instalirano upraviteljem paketa? Uklonite paket gnome-rounded-blur istim "
+"upraviteljem paketa. Prije potvrde pregledajte predložene promjene."
+
+#: src/preferences/legacy_blur_notice.js:62
+msgid ""
+"Installed with the old Blur my Shell helper? The instructions explain how to "
+"run its uninstaller."
+msgstr ""
+"Instalirano starim pomoćnim programom Blur my Shella? Upute objašnjavaju "
+"kako pokrenuti njegov program za uklanjanje."
+
+#: src/preferences/legacy_blur_notice.js:63
+msgid ""
+"Built from source? Use “sudo ninja -C build uninstall” from the original "
+"build directory, or follow its install log. Do not use the helper to remove "
+"a package-managed installation."
+msgstr ""
+"Izgrađeno iz izvornog koda? Upotrijebite „sudo ninja -C build uninstall” iz "
+"izvornog direktorija izgradnje ili slijedite njegov zapis instalacije. Ne "
+"koristite pomoćni program za uklanjanje instalacije kojom upravlja "
+"upravitelj paketa."
+
+#: src/preferences/legacy_blur_notice.js:64
+msgid ""
+"Log out and back in after removal. Blur my Shell will not uninstall anything "
+"for you."
+msgstr ""
+"Nakon uklanjanja odjavite se i ponovno prijavite. Blur my Shell neće ništa "
+"sam ukloniti."
+
+#: src/preferences/legacy_blur_notice.js:69
+msgid "Close"
+msgstr "Zatvori"
+
+#: src/preferences/legacy_blur_notice.js:70
+msgid "Open instructions"
+msgstr "Otvori upute"
+
+#: src/preferences/menu.js:94
+msgid "Reset all preferences?"
+msgstr "Vrati sve postavke na zadane vrijednosti?"
+
+#: src/preferences/menu.js:95
+msgid "Pipelines and component settings will return to their defaults."
+msgstr ""
+"Nizovi efekata i postavke komponenti vratit će se na zadane vrijednosti."
+
+#: src/preferences/menu.js:97 src/preferences/menu.js:146
+#: src/preferences/pages/pipelines/index.js:122
+msgid "Cancel"
+msgstr "Odustani"
+
+#: src/preferences/menu.js:98
+msgid "Reset"
+msgstr "Vrati na zadano"
+
+#: src/preferences/menu.js:125
+msgid "Preferences exported"
+msgstr "Postavke su izvezene"
+
+#: src/preferences/menu.js:127
+msgid "Could not export the preferences"
+msgstr "Nije moguće izvesti postavke"
+
+#: src/preferences/menu.js:137
+msgid "Could not import this file"
+msgstr "Nije moguće uvesti ovu datoteku"
+
+#: src/preferences/menu.js:143
+msgid "Import preferences?"
+msgstr "Uvesti postavke?"
+
+#: src/preferences/menu.js:144
+msgid ""
+"Your pipelines and component settings will be replaced by the ones in this "
+"file."
+msgstr ""
+"Vaši nizovi efekata i postavke komponenti bit će zamijenjeni onima iz ove "
+"datoteke."
+
+#: src/preferences/menu.js:147
+msgid "Import"
+msgstr "Uvezi"
+
+#: src/preferences/menu.js:153
+msgid "Preferences imported"
+msgstr "Postavke su uvezene"
+
+#: src/preferences/pages/pipelines/components.js:8
+msgid "Panel (Light mode)"
+msgstr "Ploča (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:9
+msgid "Panel (Dark mode)"
+msgstr "Ploča (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:12
+msgid "Dock (Light mode)"
+msgstr "Dok (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:13
+msgid "Dock (Dark mode)"
+msgstr "Dok (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:16
+msgid "Popups (Light mode)"
+msgstr "Skočni prozori (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:17
+msgid "Popups (Dark mode)"
+msgstr "Skočni prozori (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:20
+msgid "Overview (Light mode)"
+msgstr "Pregled (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:21
+msgid "Overview (Dark mode)"
+msgstr "Pregled (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:24
+msgid "App folders (Light mode)"
+msgstr "Mape aplikacija (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:25
+msgid "App folders (Dark mode)"
+msgstr "Mape aplikacija (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:28
+msgid "Lock screen (Light mode)"
+msgstr "Zaključani zaslon (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:29
+msgid "Lock screen (Dark mode)"
+msgstr "Zaključani zaslon (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:32
+msgid "Screenshot (Light mode)"
+msgstr "Snimka zaslona (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:33
+msgid "Screenshot (Dark mode)"
+msgstr "Snimka zaslona (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:36
+msgid "Window List (Light mode)"
+msgstr "Popis prozora (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:37
+msgid "Window List (Dark mode)"
+msgstr "Popis prozora (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:40
+msgid "Coverflow Alt-Tab (Light mode)"
+msgstr "Coverflow Alt-Tab (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:41
+msgid "Coverflow Alt-Tab (Dark mode)"
+msgstr "Coverflow Alt-Tab (tamni način)"
+
+#: src/preferences/pages/pipelines/components.js:44
+msgid "Applications (Light mode)"
+msgstr "Aplikacije (svijetli način)"
+
+#: src/preferences/pages/pipelines/components.js:45
+msgid "Applications (Dark mode)"
+msgstr "Aplikacije (tamni način)"
+
+#: src/preferences/pages/pipelines/index.js:79
+msgid "New pipeline"
+msgstr "Novi niz efekata"
+
+#: src/preferences/pages/pipelines/index.js:117
+#, javascript-format
+msgid "Delete “%s”?"
+msgstr "Izbrisati „%s”?"
+
+#: src/preferences/pages/pipelines/index.js:118
+msgid "Delete this pipeline?"
+msgstr "Izbrisati ovaj niz efekata?"
+
+#: src/preferences/pages/pipelines/index.js:119
+#, javascript-format
+msgid "It is used by %s, which will switch to the default pipeline."
+msgstr "Koristi ga %s; umjesto njega koristit će se zadani niz efekata."
+
+#: src/preferences/pages/pipelines/index.js:147
+#, javascript-format
+msgid "\"%s\" deleted"
+msgstr "„%s” je izbrisan"
+
+#: src/preferences/pages/pipelines/index.js:148
+msgid "Pipeline deleted"
+msgstr "Niz efekata je izbrisan"
+
+#: src/preferences/pages/pipelines/index.js:151
+msgid "Undo"
+msgstr "Poništi"
+
+#: src/preferences/pages/pipelines/pipeline_row.js:74
+msgid "Unknown effect"
+msgstr "Nepoznati efekt"
+
+#: src/preferences/widgets/effect_row.js:16
+msgid "Move Up"
+msgstr "Pomakni gore"
+
+#: src/preferences/widgets/effect_row.js:17
+msgid "Move Down"
+msgstr "Pomakni dolje"
+
+#: src/preferences/widgets/effect_row.js:49
+msgid "Effect Menu"
+msgstr "Izbornik efekta"
+
+#: src/preferences/widgets/effect_row.js:179
+msgid "Choose…"
+msgstr "Odaberi…"
+
+#: src/preferences/widgets/effect_row.js:185
+msgid "Select"
+msgstr "Odaberi"
+
+#: src/preferences/widgets/effect_row.js:189
+msgid "Images"
+msgstr "Slike"
+
+#: src/preferences/widgets/effect_row.js:197
+msgid "Selected image is not a local file"
+msgstr "Odabrana slika nije lokalna datoteka"
+
+#: src/preferences/widgets/pipeline_choose_row.js:28
+msgid "Create new pipeline"
+msgstr "Stvori novi niz efekata"
+
+#~ msgid "Hidetopbar extension"
+#~ msgstr "Ekstenzija Hidetopbar"
+
+#~ msgid "Keeps the blur visible in the overview, best with static blur"
+#~ msgstr ""
+#~ "Zadržava zamućenje vidljivim u pregledu; najbolje radi sa statičnim "
+#~ "zamućenjem"
+
+#~ msgid ""
+#~ "Makes the focused window opaque and the other ones blurred, helping with "
+#~ "legibility."
+#~ msgstr ""
+#~ "Čini fokusirani prozor neprozirnim, a ostale zamućenima, što pomaže "
+#~ "čitljivosti."
+
+#~ msgid ""
+#~ "Forces the blur to be properly shown on all workspaces on overview.\n"
+#~ "This may cause some latency or performance issues."
+#~ msgstr ""
+#~ "Forsira valjani prikaz zamućenja na svim radnim površinama pregleda.\n"
+#~ "Ovo može uzrokovati tromost i umanjenje performansi."
+
+#~ msgid ""
+#~ "The opacity of the window on top of the blur effect, a higher value will "
+#~ "be more legible."
+#~ msgstr ""
+#~ "Neprozirnost prozora na vrhu efekta zamućenja, veća vrijednost bolja "
+#~ "čitljivost."
+
+#~ msgid "Blur effects"
+#~ msgstr "Efekt zamućenja"
+
+#~ msgid "Texture effects"
+#~ msgstr "Efekt teksture"
+
+#~ msgid "Enable all by default"
+#~ msgstr "Omogući sve po zadanim postavkama"
+
+#~ msgid "Adds blur behind all windows by default."
+#~ msgstr "Dodaje zamućenje iza svih prozora po zadanim postavkama."
+
+#~ msgid "Whitelist"
+#~ msgstr "Popis dopuštenih"
+
+#~ msgid "Blacklist"
+#~ msgstr "Popis nedopuštenih"
+
+#~ msgid "Window Name"
+#~ msgstr "Naziv prozora"
+
+#~ msgid "Select window"
+#~ msgstr "Odaberi prozor"
+
+#~ msgid "Pick a window or select it by its classname."
+#~ msgstr "Odaberite prozor ili ga odaberite prema nazivu klase."
+
+#~ msgid "Applications blur"
+#~ msgstr "Zamućenje aplikacija"
+
+#~ msgid "Dash"
+#~ msgstr "Crtica"
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "The intensity of the blur."
+#~ msgstr "Intenzitet zamućenja."
+
+#~ msgid "Dash to Dock blur"
+#~ msgstr "Prevuci na DOck zamućenje"
+
+#~ msgid ""
+#~ "The color to blend in. The blending amount is controled by the opacity of "
+#~ "the color."
+#~ msgstr ""
+#~ "Boja za stapanje. Intenzitet zamućenja određen je neprozirnošću boje."
+
+#~ msgid ""
+#~ "An effect that downscales the image and put it on the top-left corner."
+#~ msgstr "Efekt koji umanjuje sliku i postavlja ju u gornji likjevi kut."
+
+#~ msgid "Converts the image from RGBA colorspace to HSLA."
+#~ msgstr "Pretvori sliku iz RGBA u HSLA format zapisa."
+
+#~ msgid "Converts the image from HSLA colorspace to RGBA."
+#~ msgstr "Pretvara sliku iz HSLA u RGBA format zapisa."
+
+#~ msgid "Shape effects"
+#~ msgstr "Efekt oblika"
+
+#~ msgid "Native gaussian blur"
+#~ msgstr "Prirodno gaussian zamućenje"
+
+#~ msgid ""
+#~ "An optimized blur effect that smoothly blends pixels within a given "
+#~ "radius."
+#~ msgstr ""
+#~ "Optimizirani efekt zamućenja kao kombinacija piksela unutar zadanog "
+#~ "polumjera."
+
+#~ msgid "Gaussian blur (advanced effect)"
+#~ msgstr "Gaussian zamućenje (napredni efekt)"
+
+#~ msgid ""
+#~ "A blur effect that smoothly blends pixels within a given radius. This "
+#~ "effect is more precise, but way less optimized."
+#~ msgstr ""
+#~ "Efekt zamućenja s glatkim stapanjem piksela unutar zadanog polumjera. "
+#~ "Ovaj efekt je precizniji ali je manje optimiziran."
+
+#~ msgid ""
+#~ "The intensity of the blur effect. The bigger it is, the slower it will be."
+#~ msgstr ""
+#~ "Intenzitet efekta zamućenja. Što je intenzitet veći to je efekt sporiji."
+
+#~ msgid "Monte Carlo blur"
+#~ msgstr "Monte Carlo Zamućenje"
+
+#~ msgid ""
+#~ "A blur effect that mimics a random walk, by picking pixels further and "
+#~ "further away from its origin and mixing them all together."
+#~ msgstr ""
+#~ "Efekt zamućenja s oponašanjem nasumičnog prolaska, odabirom za stapanje "
+#~ "onih piksela koji su više udaljeni od ishodišta."
+
+#~ msgid ""
+#~ "The maximum travel distance for each step in the random walk. A higher "
+#~ "value will make the blur more randomized."
+#~ msgstr ""
+#~ "Najvaća udaljenost za svaki korak u nasumičnom prolazu. Veća vrijednost "
+#~ "učinit će efekt zamućenja više nasumičnim."
+
+#~ msgid "Iterations"
+#~ msgstr "Ponavljanja"
+
+#~ msgid ""
+#~ "The number of iterations. The more there are, the smoother the blur is."
+#~ msgstr ""
+#~ "Broj ponavljanja. Što je broj ponavljanja veći učinak zamućrenja je "
+#~ "glatkiji."
+
+#~ msgid "Use base pixel"
+#~ msgstr "Koristi osnovni piksel"
+
+#~ msgid ""
+#~ "Whether or not the original pixel is counted for the blur. If it is, the "
+#~ "image will be more legible."
+#~ msgstr ""
+#~ "Hoće li se, ili ne, izvorni piksel u obzir prilikom zamućenja. Ako se "
+#~ "uzme slika će biti čitljivija."
+
+#~ msgid ""
+#~ "An effect that adds a random noise. Prefer the Monte Carlo blur for a "
+#~ "more organic effect if needed."
+#~ msgstr ""
+#~ "Efekt koji dodaje nasumični šum. Odaberite Monte Carlo zamućenje za "
+#~ "organskiji učinak ako je potrebno."
+
+#~ msgid "Corner"
+#~ msgstr "Kutak"
+
+#~ msgid ""
+#~ "An effect that draws corners. Add it last not to have the other effects "
+#~ "perturb the corners."
+#~ msgstr ""
+#~ "Efekt koji crta kutove, Dodajte ga na kraju kako drugi efekti ne bi "
+#~ "poništili kutove."
+
+#~ msgid ""
+#~ "The radius of the corner. GNOME apps use a radius of 12 px by default."
+#~ msgstr ""
+#~ "Radijus kuta. GNOME aplikacije imaju zadanu vrijednost radijusa 12 px."
+
+#~ msgid "Top corners"
+#~ msgstr "Gornji kutovi"
+
+#~ msgid "Whether or not to round the top corners."
+#~ msgstr "Hoće li ili neće gornji kutovi biti zaobljeni."
+
+#~ msgid "Bottom corners"
+#~ msgstr "Donji kutovi"
+
+#~ msgid "Whether or not to round the bottom corners."
+#~ msgstr "Hoće li ili ne donji kutovi biti zaobljeni."
+
+#~ msgid ""
+#~ "Adds blur to the applications.\n"
+#~ "To get the best results possible, although with reduced performances, you "
+#~ "can choose the option “No artifact” in the “Other → Hack level” tab."
+#~ msgstr ""
+#~ "Dodaj zamućenje na aplikacije.\n"
+#~ "Kako bi dobili najbolje rezultate, iako sa smanjenim performansama, "
+#~ "možete odaprati opciju \"Bez artefakta\" u tabu \"Ostalo → Hack razina\"."
+
+#~ msgid "A list of windows to blur."
+#~ msgstr "Popis prozora za zamućenje."
+
+#~ msgid "A list of windows not to blur."
+#~ msgstr "Popis prozora koji neće biti zamućeni."

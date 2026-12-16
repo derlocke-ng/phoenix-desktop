@@ -1,0 +1,47 @@
+---
+# Builds phoenix-desktop's own base (tools/base.sh) and compares its packages with the Bluefin images phoenix-desktop is
+# built on today. Nothing is published yet: docs/own-base.md says what comes next.
+name: Build the own base
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["bluefin/**", "tools/**", ".github/workflows/base.yml"]
+  schedule:
+    - cron: "30 10 * * 3" # Wednesdays, after the images
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  base:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { flavor: "", name: phoenix-base }
+          - { flavor: dx, name: phoenix-base-dx }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Make room on the runner
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "v3.1.4"
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # only for GitHub's limit on downloads without a login
+        run: tools/base.sh build "${{ matrix.flavor }}"
+      - name: Compare with Bluefin
+        shell: bash # with pipefail: without it, tee's success hid a comparison that failed
+        run: tools/base.sh compare "${{ matrix.flavor }}" | tee -a "${GITHUB_STEP_SUMMARY}"

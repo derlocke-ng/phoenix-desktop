@@ -34,7 +34,8 @@ tools/base.sh build dx
 tools/base.sh compare dx
 ```
 
-`compare` lists the packages that only one of the two images has and those in another version. It fails when one of Bluefin's is missing.
+`compare` lists the packages that only one of the two images has and those in another version. It fails when more than 2 % of Bluefin's
+packages are missing. A few come and go, because Universal Blue changes the image below both between their build and ours.
 
 ## Take over a newer Bluefin Classic
 

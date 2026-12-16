@@ -43,4 +43,5 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }} # only for GitHub's limit on downloads without a login
         run: tools/base.sh build "${{ matrix.flavor }}"
       - name: Compare with Bluefin
+        shell: bash # with pipefail: without it, tee's success hid a comparison that failed
         run: tools/base.sh compare "${{ matrix.flavor }}" | tee -a "${GITHUB_STEP_SUMMARY}"

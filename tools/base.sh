@@ -71,8 +71,10 @@ print("only in theirs (%d): %s" % (len(missing), " ".join(missing) or "none"))
 print("only in ours (%d): %s" % (len(more), " ".join(more) or "none"))
 print("another version (%d):" % len(other))
 for n in other[:60]: print("  %s: theirs %s, ours %s" % (n, t[n], o[n]))
-# a package of theirs that is missing here means our base is not theirs: the build fails
-sys.exit(1 if missing else 0)
+# a few come and go between their build and ours, when Universal Blue changes what lies below both (15 December 2026: 12 wallpaper,
+# font and KDE packages). Many missing ones mean that a step of the build did nothing: that fails
+if len(missing) > len(t) * 0.02:
+    sys.exit("more than 2 %% of %s's packages are missing: this is not the same system" % theirs)
 PY
     ;;
 *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;

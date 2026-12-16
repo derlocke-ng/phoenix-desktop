@@ -94,6 +94,7 @@ jobs:
       - name: The upgrade from the published image, and the way back
         run: |
           set -o pipefail
+          sudo apt-get update -q > /dev/null
           sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf > /dev/null
           podman save --format oci-archive "localhost/${IMAGE_NAME}:stable" | sudo podman load -q
           sudo tests/upgrade.sh "${IMAGE_REGISTRY}/${IMAGE_NAME}:stable" "localhost/${IMAGE_NAME}:stable" | tee /tmp/upgrade.txt

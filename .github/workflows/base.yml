@@ -163,6 +163,7 @@ jobs:
       - name: The upgrade from the published image, and the way back
         run: |
           set -o pipefail
+          sudo apt-get update -q > /dev/null
           sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf > /dev/null
           old="$IMAGE_REGISTRY/${{ matrix.name }}:stable"
           skopeo inspect "docker://$old" >/dev/null 2>&1 || old="ghcr.io/ublue-os/bluefin${{ matrix.flavor && '-' }}${{ matrix.flavor }}:stable"

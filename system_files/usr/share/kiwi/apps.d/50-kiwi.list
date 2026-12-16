@@ -1,5 +1,6 @@
-# Kiwi apps this image sets up once, through kiwi-updater (docs/kiwi-apps.md): NAME, one a line.
+# Kiwi apps this image sets up once, through kiwi-updater (docs/kiwi-apps.md): one a line, with `system` behind it when the
+# app has a half that root installs.
 # One that a person removes stays removed. More lists can lie beside this one, or in /etc/kiwi/apps.d.
 kiwi-agent
-kiwi-killswitch
+kiwi-killswitch system
 fullscreen-avoider-ng

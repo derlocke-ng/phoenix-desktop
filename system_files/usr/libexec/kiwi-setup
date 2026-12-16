@@ -10,19 +10,19 @@
 # nothing, so what a person removes or changes stays as they left it.
 set -euo pipefail
 src=/usr/share/kiwi/kiwi-updater
-wanted() { cat /usr/share/kiwi/apps.d/*.list /etc/kiwi/apps.d/*.list 2>/dev/null | sed 's/#.*//' | tr -s '[:space:]' '\n' | grep -E '^[a-z0-9][a-z0-9-]*$' | sort -u; }
+# the apps of the lists, one a line; `wanted system`: those with a root half
+wanted() { cat /usr/share/kiwi/apps.d/*.list /etc/kiwi/apps.d/*.list 2>/dev/null | sed 's/#.*//' | awk -v half="${1:-}" '
+    $1 ~ /^[a-z0-9][a-z0-9-]*$/ && (half == "" || $2 == half) { print $1 }' | sort -u; }
 
 case "${1:-}" in
 system)
     mark=/var/lib/kiwi-setup/done
     [ ! -e "$mark" ] || exit 0
+    # (/usr/local is /var/usrlocal here, and a system just installed has nothing in it: kiwi-updater's installer expects bin)
+    mkdir -p /usr/local/bin /usr/local/lib /usr/local/libexec /usr/local/share
     [ -x /usr/local/bin/kiwi ] || bash "$src/install.sh" install --with-system=auto
-    # (an app without a root half says so and is left to the person's part)
     failed=0
-    for app in $(wanted); do
-        scopes=$(/usr/local/bin/kiwi info "$app" 2>/dev/null | sed -n 's/^ *[Ss]copes\{0,1\}: *//p' | head -n 1)
-        case "$scopes" in *system*) /usr/local/bin/kiwi install --system "$app" < /dev/null || failed=1 ;; esac
-    done
+    for app in $(wanted system); do /usr/local/bin/kiwi install --system "$app" < /dev/null || failed=1; done
     [ "$failed" = 0 ] || exit 1
     mkdir -p "${mark%/*}" && touch "$mark"
     ;;

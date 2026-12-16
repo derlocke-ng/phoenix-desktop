@@ -25,7 +25,8 @@ Network…*.
 
 ## More apps, or fewer
 
-The list is `/usr/share/kiwi/apps.d/50-kiwi.list`. Another list in `/etc/kiwi/apps.d/` adds to it, before the first start. Afterwards use
+The list is `/usr/share/kiwi/apps.d/50-kiwi.list`, one app a line, with `system` behind one that root installs a part of. Another list in
+`/etc/kiwi/apps.d/` adds to it, before the first start. Afterwards use
 **Kiwi Apps**.
 
 To see what happened:

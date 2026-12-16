@@ -4,7 +4,18 @@ phoenix-desktop is built on Universal Blue's Bluefin images. Since December 2026
 Fedora one is called Bluefin Classic: it is still built every week, but gets no new features. So that phoenix-desktop does not depend on
 it, this repository holds everything that makes Bluefin Classic, and builds the same base from it.
 
-**Status: the base is built and compared every week. The images you install are still built on Bluefin, and the base is not published.**
+**Status: the base is built, compared, signed and published every week, as `ghcr.io/derlocke-ng/phoenix-base` and `phoenix-base-dx`. The
+phoenix-desktop images you install are still built on Bluefin.**
+
+## It keeps following Bluefin
+
+Every Wednesday the build takes Bluefin Classic's newest commit: their fixes, their additions, and the Fedora image and the kernel they
+have chosen that week. When both base images have been built, compared and published from it, the commit is kept here in `bluefin/`.
+
+When the newest commit does not build, the one kept here is built instead, and the run says so. The same happens when Bluefin Classic ends
+one day: everything that is needed is in this repository.
+
+What is ours does not go into `bluefin/`. It goes into `base/` or into phoenix-desktop's own `build/`, so it is never in the way of theirs.
 
 ## What is where
 
@@ -35,6 +46,9 @@ tools/base.sh build dx
 tools/base.sh compare dx
 ```
 
+`tools/base.sh chunk dx`, as root, cuts the finished image into layers by package. An update then brings only the layers whose packages
+changed.
+
 `compare` lists the packages that only one of the two images has and those in another version. It fails when more than 2 % of Bluefin's
 packages are missing. A few come and go, because Universal Blue changes the image below both between their build and ours.
 
@@ -59,12 +73,11 @@ change or reuse a number that is in the list.
 
 ## What comes next
 
-1. The base is published as `ghcr.io/derlocke-ng/phoenix-base` and `phoenix-base-dx`, signed as the other images are.
-2. Logging in, and a disk that a Tang server unlocks at boot, are tried on it in a virtual machine. Installing it on an empty disk and
-   starting it with Secure Boot on worked there on 16 December 2026. No real computer has run it yet.
-3. phoenix-desktop is built on it, and its own build ends with the step for the numbers above, too. Computers keep their image address and
+1. The base is tried on a real computer. In a virtual machine it was installed on an empty and on an encrypted disk, a Tang server unlocked
+   the disk at boot, and a person logged in to GNOME (16 December 2026).
+2. phoenix-desktop is built on it, and its own build ends with the step for the numbers above, too. Computers keep their image address and
    notice nothing but the update.
-4. Universal Blue's `silverblue-main` is replaced by Fedora's own image, if it ends one day.
+3. Universal Blue's `silverblue-main` is replaced by Fedora's own image, if it ends one day.
 
 ## Licences
 

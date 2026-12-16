@@ -2,6 +2,8 @@
 # Builds phoenix-desktop's own base: what ghcr.io/ublue-os/bluefin and bluefin-dx are, out of bluefin/ (tools/bluefin.sh).
 #
 #   tools/base.sh build [dx]      localhost/phoenix-base:stable, or phoenix-base-dx
+#   tools/base.sh chunk [dx]      the same image cut into layers by package (tag chunked): an update then brings only the
+#                                 layers whose packages changed, and not one of several GB. PREVIOUS=IMAGE keeps its cut
 #   tools/base.sh compare [dx]    its packages next to those of the image Universal Blue publishes
 #
 # The kernel is Fedora's, with Universal Blue's modules, and never signed here: Secure Boot and anti-cheat programs know
@@ -59,6 +61,19 @@ build)
         "${secret[@]}" --tag "localhost/$name:built" --file bluefin/Containerfile bluefin
     podman build --build-arg "BUILT=localhost/$name:built" "${labels[@]}" --tag "localhost/$name:stable" --file base/Containerfile base
     ;;
+chunk)
+    # rpm-ostree's own tool, the one in the image itself. It needs the containers' storage and room for one more copy
+    root=$(podman info --format '{{.Store.GraphRoot}}')
+    previous=(); [ -z "${PREVIOUS:-}" ] || previous=(--previous-build "docker://$PREVIOUS")
+    podman run --rm --privileged --security-opt label=disable -v "$root:/var/lib/containers/storage" -v /var/tmp:/var/tmp \
+        --entrypoint rpm-ostree "localhost/$name:stable" compose build-chunked-oci --bootc --format-version=2 --max-layers 96 \
+        "${previous[@]}" --from "localhost/$name:stable" --output "containers-storage:localhost/$name:chunked"
+    podman inspect "localhost/$name:chunked" --format '{{len .RootFS.Layers}} layers'
+    # nothing may be lost on the way: the same packages, the same numbers, and an image bootc takes
+    list() { podman run --rm --network none --entrypoint bash "localhost/$name:$1" -c 'rpm -qa | sort; cat /usr/lib/passwd /usr/lib/group'; }
+    cmp <(list stable) <(list chunked) || { echo "base.sh: the cut image is not the same system" >&2; exit 1; }
+    podman run --rm --network none --entrypoint bootc "localhost/$name:chunked" container lint
+    ;;
 compare)
     work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
     podman run --rm --network none --entrypoint rpm "localhost/$name:stable" -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' | sort -u > "$work/ours"
@@ -86,5 +101,5 @@ if len(missing) > len(t) * 0.02:
     sys.exit("more than 2 %% of %s's packages are missing: this is not the same system" % theirs)
 PY
     ;;
-*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+*) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

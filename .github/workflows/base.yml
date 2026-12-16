@@ -1,34 +1,75 @@
 ---
-# Builds phoenix-desktop's own base (tools/base.sh) and compares its packages with the Bluefin images phoenix-desktop is
-# built on today. Nothing is published yet: docs/own-base.md says what comes next.
+# phoenix-desktop's own base (docs/own-base.md): takes Bluefin Classic's newest state over, builds phoenix-base and
+# phoenix-base-dx from it, compares them with Bluefin's, cuts them into layers by package, and on main publishes and signs them.
+#
+#   pull request            build, compare and cut what the pull request holds; nothing is published
+#   push to main, weekly    the same with Bluefin's newest commit, then push, sign, check the signature, move the stable tag,
+#                           and keep that commit here (bluefin/)
+#
+# When Bluefin's newest commit does not build, the one kept here does: the base goes on, with a warning. When Bluefin is no
+# longer there, the same.
 name: Build the own base
 
 on:
   pull_request:
     branches: [main]
     paths: ["bluefin/**", "base/**", "tools/**", "tests/check-numbers.py", ".github/workflows/base.yml"]
+  push:
+    branches: [main]
+    paths: ["base/**", "tools/base.sh", ".github/workflows/base.yml"]
   schedule:
-    - cron: "30 10 * * 3" # Wednesdays, after the images
+    - cron: "30 2 * * 3" # Wednesdays 02:30 UTC: after Bluefin's weekly build (Tuesdays), before the phoenix-desktop images
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+env:
+  IMAGE_REGISTRY: ghcr.io/derlocke-ng
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
 jobs:
+  newest:
+    name: Bluefin's newest commit
+    runs-on: ubuntu-26.04
+    outputs:
+      commit: ${{ steps.look.outputs.commit }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Look
+        id: look
+        run: |
+          ours=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
+          new=$ours
+          if [ "$PUBLISH" = true ]; then
+            new=$(git ls-remote https://github.com/ublue-os/bluefin HEAD | cut -f1) || true
+            [ -n "$new" ] || { echo "::warning::ublue-os/bluefin does not answer: the base is built from the commit kept here"; new=$ours; }
+          fi
+          echo "ours $ours, to build $new"
+          echo "commit=$new" >> "$GITHUB_OUTPUT"
+
   base:
     name: Build ${{ matrix.name }}
+    needs: newest
     runs-on: ubuntu-26.04
-    timeout-minutes: 150
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
         include:
           - { flavor: "", name: phoenix-base }
           - { flavor: dx, name: phoenix-base-dx }
+    outputs: # (one per image: jobs of a matrix overwrite each other's)
+      base: ${{ steps.build.outputs.base }}
+      dx: ${{ steps.build.outputs.dx }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -40,10 +81,103 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: "v3.1.4"
+
+      # as root: cutting the image needs the containers' storage of the same user, with every owner in it
       - name: Build
+        id: build
         env:
           GITHUB_TOKEN: ${{ github.token }} # only for GitHub's limit on downloads without a login
-        run: tools/base.sh build "${{ matrix.flavor }}"
+          NEWEST: ${{ needs.newest.outputs.commit }}
+          FLAVOR: ${{ matrix.flavor }}
+        run: |
+          build() { sudo --preserve-env=GITHUB_TOKEN env "PATH=$PATH" tools/base.sh build "$FLAVOR"; }
+          ours=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
+          took=$ours
+          if [ "$NEWEST" != "$ours" ]; then
+            if tools/bluefin.sh update "$NEWEST" && build; then
+              took=$NEWEST
+            else
+              echo "::warning::Bluefin at ${NEWEST:0:12} does not build here: built from ${ours:0:12}, the commit kept here"
+              git checkout -q -- bluefin && git clean -fdq bluefin
+              build
+            fi
+          else
+            build
+          fi
+          echo "${FLAVOR:-base}=$took" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.name }}: Bluefin at \`${took:0:12}\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Compare with Bluefin
         shell: bash # with pipefail: without it, tee's success hid a comparison that failed
-        run: tools/base.sh compare "${{ matrix.flavor }}" | tee -a "${GITHUB_STEP_SUMMARY}"
+        run: sudo env "PATH=$PATH" tools/base.sh compare "${{ matrix.flavor }}" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Cut into layers
+        run: |
+          df -h / | tail -1
+          previous=""
+          if skopeo inspect "docker://$IMAGE_REGISTRY/${{ matrix.name }}:stable" >/dev/null 2>&1; then
+            previous="$IMAGE_REGISTRY/${{ matrix.name }}:stable"
+          fi
+          sudo env "PATH=$PATH" "PREVIOUS=$previous" tools/base.sh chunk "${{ matrix.flavor }}"
+          df -h / | tail -1
+
+      - name: Log in to ghcr.io
+        if: env.PUBLISH == 'true'
+        run: echo "$TOKEN" | sudo podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin && echo "$TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin && echo "$TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The dated tag goes first. `stable` only moves after the image is signed and its signature has been checked
+      - name: Push the dated tag
+        id: push
+        if: env.PUBLISH == 'true'
+        run: |
+          day=$(date -u +%Y%m%d)
+          sudo podman push --digestfile=/tmp/digest "localhost/${{ matrix.name }}:chunked" "$IMAGE_REGISTRY/${{ matrix.name }}:stable-$day"
+          echo "digest=$(sudo cat /tmp/digest)" >> "$GITHUB_OUTPUT"
+
+      - name: Sign, and check the signature
+        if: env.PUBLISH == 'true'
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          IMAGE: ghcr.io/derlocke-ng/${{ matrix.name }}@${{ steps.push.outputs.digest }}
+        run: |
+          [ -n "$COSIGN_PRIVATE_KEY" ] || { echo "::error::The repository secret COSIGN_PRIVATE_KEY is missing (docs/development.md)"; exit 1; }
+          cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY "$IMAGE"
+          cosign verify --key cosign.pub "$IMAGE" >/dev/null
+          echo "signed, and the signature belongs to cosign.pub"
+
+      - name: Move the stable tag
+        if: env.PUBLISH == 'true'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          image="$IMAGE_REGISTRY/${{ matrix.name }}"
+          skopeo copy --preserve-digests "docker://$image@$DIGEST" "docker://$image:stable"
+          test "$(skopeo inspect --format '{{.Digest}}' "docker://$image:stable")" = "$DIGEST"
+
+  keep:
+    name: Keep Bluefin's commit here
+    needs: [newest, base]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Keep it
+        env:
+          NEWEST: ${{ needs.newest.outputs.commit }}
+          BASE: ${{ needs.base.outputs.base }}
+          DX: ${{ needs.base.outputs.dx }}
+        run: |
+          # (both images were built and published from it: else it is not kept)
+          ours=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
+          [ "$BASE" = "$NEWEST" ] && [ "$DX" = "$NEWEST" ] && [ "$NEWEST" != "$ours" ] || { echo "nothing new to keep"; exit 0; }
+          tools/bluefin.sh update "$NEWEST"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A bluefin
+          git commit -q -m "bluefin/: Bluefin at ${NEWEST:0:12}" -m "Both base images were built, compared and published from it."
+          git push

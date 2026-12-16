@@ -12,6 +12,7 @@ it, this repository holds everything that makes Bluefin Classic, and builds the 
 |---|---|
 | `bluefin/` | Bluefin Classic's build at one commit: its Containerfile, scripts and files, with the GNOME extensions its submodules name. Never edited by hand |
 | `bluefin/UPSTREAM` | the commit of every part |
+| `base/` | the last step, ours: the users and groups that packages made go from `/etc` to the image's own lists, and what the build left in `/run` goes, as Universal Blue does it while it publishes |
 | `tools/bluefin.sh` | takes over a newer commit, or lists what is newer |
 | `tools/base.sh` | builds `phoenix-base` and `phoenix-base-dx`, and compares their packages with Bluefin's |
 
@@ -51,8 +52,10 @@ commit it: it is code that runs when your system is built.
 
 1. The base is published as `ghcr.io/derlocke-ng/phoenix-base` and `phoenix-base-dx`, signed as the other images are.
 2. An image on that base is started in a virtual machine.
-3. phoenix-desktop is built on it. Computers keep their image address and notice nothing but the update.
-4. Universal Blue's `silverblue-main` is replaced by Fedora's own image, if it ends one day.
+3. The numbers of users and groups are taken from the image before, so that a package that comes or goes does not change who owns the files
+   in `/var`. Universal Blue's publishing step does that for Bluefin.
+4. phoenix-desktop is built on it. Computers keep their image address and notice nothing but the update.
+5. Universal Blue's `silverblue-main` is replaced by Fedora's own image, if it ends one day.
 
 ## Licences
 

@@ -13,6 +13,14 @@ flavor=${2:-}
 case "$flavor" in "") ;; dx) ;; *) echo "base.sh: nothing or dx, not $flavor" >&2; exit 2 ;; esac
 name=phoenix-base${flavor:+-$flavor} theirs=bluefin${flavor:+-$flavor}
 
+# cosign: the one here, or the project's own image at a fixed digest (the one bluefin/Containerfile uses)
+if ! command -v cosign >/dev/null; then
+    cosign() {
+        podman run --rm -v "$PWD/bluefin/cosign.pub:/cosign.pub:ro,z" \
+            "$(sed -n 's/^FROM \(ghcr.io\/sigstore\/cosign\/cosign:[^ ]*\) AS cosign$/\1/p' bluefin/Containerfile)" \
+            "${@/#bluefin\/cosign.pub//cosign.pub}"
+    }
+fi
 try() { local n; for n in 1 2 3; do "$@" && return 0; sleep $((n * 5)); done; return 1; }
 pinned() { # NAME: the digest bluefin/image-versions.yml pins
     awk -v n="$1" '$1 == "-" && $2 == "name:" {on = ($3 == n)} on && $1 == "digest:" {print $2; exit}' bluefin/image-versions.yml

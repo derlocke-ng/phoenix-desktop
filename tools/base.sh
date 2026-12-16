@@ -44,19 +44,20 @@ build)
     from=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
     echo "$name $version: Fedora $fedora, kernel $kernel, Bluefin's build at ${from:0:12}"
     secret=(); [ -z "${GITHUB_TOKEN:-}" ] || secret=(--secret id=GITHUB_TOKEN,env=GITHUB_TOKEN)
+    labels=(--label "org.opencontainers.image.title=$name" --label "org.opencontainers.image.version=$version"
+        --label "org.opencontainers.image.description=The base of phoenix-desktop, built from the sources of Universal Blue's Bluefin Classic"
+        --label org.opencontainers.image.source=https://github.com/derlocke-ng/phoenix-desktop
+        --label org.opencontainers.image.vendor=derlocke-ng --label org.opencontainers.image.licenses=Apache-2.0
+        --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        --label "ostree.linux=$kernel" --label containers.bootc=1)
     podman build \
         --build-arg "IMAGE_FLAVOR=$flavor" --build-arg AKMODS_FLAVOR=coreos-stable --build-arg BASE_IMAGE_NAME=silverblue \
         --build-arg "BASE_IMAGE_SHA=$base" --build-arg "WALLPAPERS_IMAGE_SHA=$wallpapers" --build-arg "BREW_IMAGE_SHA=$brew" \
         --build-arg "FEDORA_MAJOR_VERSION=$fedora" --build-arg "IMAGE_NAME=$name" --build-arg IMAGE_VENDOR=derlocke-ng \
         --build-arg "KERNEL=$kernel" --build-arg "VERSION=$version" --build-arg UBLUE_IMAGE_TAG=stable \
         --build-arg "SHA_HEAD_SHORT=$(git rev-parse --short HEAD)" \
-        --label "org.opencontainers.image.title=$name" --label "org.opencontainers.image.version=$version" \
-        --label "org.opencontainers.image.description=The base of phoenix-desktop, built from the sources of Universal Blue's Bluefin Classic" \
-        --label org.opencontainers.image.source=https://github.com/derlocke-ng/phoenix-desktop \
-        --label org.opencontainers.image.vendor=derlocke-ng --label org.opencontainers.image.licenses=Apache-2.0 \
-        --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-        --label "ostree.linux=$kernel" --label containers.bootc=1 \
-        "${secret[@]}" --tag "localhost/$name:stable" --file bluefin/Containerfile bluefin
+        "${secret[@]}" --tag "localhost/$name:built" --file bluefin/Containerfile bluefin
+    podman build --build-arg "BUILT=localhost/$name:built" "${labels[@]}" --tag "localhost/$name:stable" --file base/Containerfile base
     ;;
 compare)
     work=$(mktemp -d); trap 'rm -rf "$work"' EXIT

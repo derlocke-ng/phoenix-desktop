@@ -18,5 +18,8 @@ for f in group passwd; do
 done
 rm -f /etc/group- /etc/passwd- /etc/shadow- /etc/gshadow-
 
+# and they have the same numbers in every build: files in a computer's /var know their owner by number only
+python3 /ctx/numbers.py /ctx/numbers
+
 # /run and /tmp are made anew at every start: what the build left there is never seen (podman's own mounts stay)
 find /run /tmp -mindepth 1 -maxdepth 1 ! -name secrets ! -name .containerenv -exec rm -rf {} + 2>/dev/null || true

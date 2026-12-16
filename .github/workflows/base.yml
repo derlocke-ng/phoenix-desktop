@@ -19,6 +19,7 @@ on:
     paths: ["base/**", "tools/base.sh", ".github/workflows/base.yml"]
   schedule:
     - cron: "30 2 * * 3" # Wednesdays 02:30 UTC: after Bluefin's weekly build (Tuesdays), before the phoenix-desktop images
+    - cron: "15 4 1 * *" # the first of the month: the drill without Universal Blue's servers
   workflow_dispatch:
 
 concurrency:
@@ -33,8 +34,39 @@ env:
   PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
 jobs:
+  # The base has to go on when Universal Blue does not: built here without any of their servers (base/alone.py), and never published.
+  # It fails while they are still there, when their recipes have changed so that it would not work
+  drill:
+    name: Without Universal Blue
+    if: github.event_name != 'schedule' || github.event.schedule == '15 4 1 * *'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Make room on the runner
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "v3.1.4"
+      - name: Build without their servers
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # two images the recipe copies files from: ours, or theirs while there is no copy yet
+          if ! skopeo list-tags docker://ghcr.io/derlocke-ng/phoenix-mirror >/dev/null 2>&1; then
+            echo "::warning::ghcr.io/derlocke-ng/phoenix-mirror cannot be read: wallpapers and brew come from Universal Blue this time"
+            export MIRROR_WALLPAPERS=ghcr.io/ublue-os/bluefin-wallpapers-gnome MIRROR_BREW=ghcr.io/ublue-os/brew
+          fi
+          UBLUE=gone tools/base.sh build dx
+      - name: What it has and what it lacks
+        shell: bash
+        run: tools/base.sh compare dx | tee -a "${GITHUB_STEP_SUMMARY}"
+
   newest:
     name: The recipes' newest commits
+    if: github.event.schedule != '15 4 1 * *'
     runs-on: ubuntu-26.04
     outputs:
       commits: ${{ steps.look.outputs.commits }}
@@ -141,6 +173,10 @@ jobs:
           day=$(date -u +%Y%m%d)
           sudo podman push --digestfile=/tmp/digest "localhost/${{ matrix.name }}:chunked" "$IMAGE_REGISTRY/${{ matrix.name }}:stable-$day"
           echo "digest=$(sudo cat /tmp/digest)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep copies of what the recipe takes from Universal Blue's images
+        if: env.PUBLISH == 'true' && matrix.flavor == ''
+        run: tools/base.sh mirror || echo "::warning::the copies could not be renewed"
 
       - name: Sign, and check the signature
         if: env.PUBLISH == 'true'

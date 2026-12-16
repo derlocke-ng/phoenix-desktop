@@ -1,0 +1,10 @@
+# taken over by tools/bluefin.sh; not edited by hand
+https://github.com/ublue-os/bluefin a014a2e332d2d9fc4e4382f59e2049a93fe26946 2026-12-16
+https://github.com/ubuntu/gnome-shell-extension-appindicator.git 52da5222a17f7a862e8a47d2bc523f29abf59964 system_files/shared/usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com
+https://github.com/aunetx/blur-my-shell.git dbb03b624c20a85a52f20dcebbccaf3a65a8ac27 system_files/shared/usr/share/gnome-shell/extensions/blur-my-shell@aunetx
+https://github.com/micheleg/dash-to-dock.git 2dfae3474d6984b566ef0c3dab1524a675bbba48 system_files/shared/usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
+https://github.com/AlexanderVanhee/gradia-capture.git 0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9 system_files/shared/usr/share/gnome-shell/extensions/gradia-integration@alexandervanhee.github.io
+https://github.com/GSConnect/gnome-shell-extension-gsconnect.git 61cc76b966f95a19d396fe0fc42a755fcb902bd4 system_files/shared/usr/share/gnome-shell/extensions/gsconnect@andyholmes.github.io
+https://github.com/ublue-os/Logomenu.git b432f5de60c4478bc83d316ecc564c6cfc7886d4 system_files/shared/usr/share/gnome-shell/extensions/logomenu@aryan_k
+https://github.com/bazaar-org/bazaar-companion.git 0d3af1137b1b2407499c72d1e7aecc528eebccf5 system_files/shared/usr/share/gnome-shell/extensions/tmp/bazaar-integration@kolunmi.github.io
+https://github.com/eonpatapon/gnome-shell-extension-caffeine.git 0c35fdf997d2ffaa34f90b2cae7695b9014bc59c system_files/shared/usr/share/gnome-shell/extensions/tmp/caffeine

@@ -99,6 +99,7 @@ for Secure Boot, made with the repository secret `KMOD_SIGNING_KEY`;
 |---|---|
 | [Opening the disk at boot](docs/unlock-at-boot.md) | what the boot image carries, how a disk is bound, how to check it, limits |
 | [The TrackPoint on a ThinkPad T14 or P14s (AMD)](docs/thinkpad-amd.md) | the two `-t14amd` images: what they change, Secure Boot, how to check it, limits |
+| [A base of its own](docs/own-base.md) | Bluefin Classic's build in this repository, and the base built from it |
 | [Development](docs/development.md) | the build steps, the checks, CI, the signing keys, publishing |
 
 The same pages are on [kiwi-network.eu](https://kiwi-network.eu/docs/).

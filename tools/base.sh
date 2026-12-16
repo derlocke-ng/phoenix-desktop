@@ -1,0 +1,79 @@
+#!/usr/bin/bash
+# Builds phoenix-desktop's own base: what ghcr.io/ublue-os/bluefin and bluefin-dx are, out of bluefin/ (tools/bluefin.sh).
+#
+#   tools/base.sh build [dx]      localhost/phoenix-base:stable, or phoenix-base-dx
+#   tools/base.sh compare [dx]    its packages next to those of the image Universal Blue publishes
+#
+# The kernel is Fedora's, with Universal Blue's modules, and never signed here: Secure Boot and anti-cheat programs know
+# their keys, not ours (docs/own-base.md).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ublue=ghcr.io/ublue-os
+flavor=${2:-}
+case "$flavor" in "") ;; dx) ;; *) echo "base.sh: nothing or dx, not $flavor" >&2; exit 2 ;; esac
+name=phoenix-base${flavor:+-$flavor} theirs=bluefin${flavor:+-$flavor}
+
+try() { local n; for n in 1 2 3; do "$@" && return 0; sleep $((n * 5)); done; return 1; }
+pinned() { # NAME: the digest bluefin/image-versions.yml pins
+    awk -v n="$1" '$1 == "-" && $2 == "name:" {on = ($3 == n)} on && $1 == "digest:" {print $2; exit}' bluefin/image-versions.yml
+}
+signed() { # IMAGE: signed with Universal Blue's key, or nothing is built from it
+    try cosign verify --key bluefin/cosign.pub "$1" >/dev/null || { echo "base.sh: $1 is not signed by Universal Blue" >&2; exit 1; }
+    echo "signed by Universal Blue: $1"
+}
+
+case "${1:-}" in
+build)
+    fedora=$(sed -n 's/^ *- name: silverblue-main-\([0-9]*\)$/\1/p' bluefin/image-versions.yml | sort -n | tail -1)
+    base=$(pinned "silverblue-main-$fedora") wallpapers=$(pinned bluefin-wallpapers-gnome) brew=$(pinned brew)
+    [ -n "$fedora" ] && [ -n "$base" ] && [ -n "$wallpapers" ] && [ -n "$brew" ] || { echo "base.sh: image-versions.yml has another form now" >&2; exit 1; }
+    kernel=$(try skopeo inspect "docker://$ublue/akmods:coreos-stable-$fedora" | jq -r '.Labels["ostree.linux"]')
+    signed "$ublue/silverblue-main:$fedora@$base"
+    signed "$ublue/akmods:coreos-stable-$fedora-$kernel"
+    signed "$ublue/akmods-zfs:coreos-stable-$fedora-$kernel"
+    signed "$ublue/bluefin-wallpapers-gnome:latest@$wallpapers"
+    version=$fedora.$(date -u +%Y%m%d)
+    from=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
+    echo "$name $version: Fedora $fedora, kernel $kernel, Bluefin's build at ${from:0:12}"
+    secret=(); [ -z "${GITHUB_TOKEN:-}" ] || secret=(--secret id=GITHUB_TOKEN,env=GITHUB_TOKEN)
+    podman build \
+        --build-arg "IMAGE_FLAVOR=$flavor" --build-arg AKMODS_FLAVOR=coreos-stable --build-arg BASE_IMAGE_NAME=silverblue \
+        --build-arg "BASE_IMAGE_SHA=$base" --build-arg "WALLPAPERS_IMAGE_SHA=$wallpapers" --build-arg "BREW_IMAGE_SHA=$brew" \
+        --build-arg "FEDORA_MAJOR_VERSION=$fedora" --build-arg "IMAGE_NAME=$name" --build-arg IMAGE_VENDOR=derlocke-ng \
+        --build-arg "KERNEL=$kernel" --build-arg "VERSION=$version" --build-arg UBLUE_IMAGE_TAG=stable \
+        --build-arg "SHA_HEAD_SHORT=$(git rev-parse --short HEAD)" \
+        --label "org.opencontainers.image.title=$name" --label "org.opencontainers.image.version=$version" \
+        --label "org.opencontainers.image.description=The base of phoenix-desktop, built from the sources of Universal Blue's Bluefin Classic" \
+        --label org.opencontainers.image.source=https://github.com/derlocke-ng/phoenix-desktop \
+        --label org.opencontainers.image.vendor=derlocke-ng --label org.opencontainers.image.licenses=Apache-2.0 \
+        --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        --label "ostree.linux=$kernel" --label containers.bootc=1 \
+        "${secret[@]}" --tag "localhost/$name:stable" --file bluefin/Containerfile bluefin
+    ;;
+compare)
+    work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    podman run --rm --network none --entrypoint rpm "localhost/$name:stable" -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' | sort -u > "$work/ours"
+    # (their image carries its package list in a label: nothing of it has to be pulled)
+    try skopeo inspect "docker://$ublue/$theirs:stable" > "$work/theirs.json"
+    python3 - "$work" "$theirs" <<'PY'
+import json, sys
+work, theirs = sys.argv[1:]
+d = json.load(open(work + "/theirs.json"))
+info = json.loads(d["Labels"]["dev.hhd.rechunk.info"])
+t = {k: v for k, v in info["packages"].items()}
+o = {}
+for line in open(work + "/ours"):
+    n, v = line.split(" ", 1); o.setdefault(n, v.strip())
+missing, more = sorted(set(t) - set(o)), sorted(set(o) - set(t) - {"gpg-pubkey"})
+other = sorted(n for n in set(t) & set(o) if t[n].split(":")[-1] != o[n])
+print("%s %s has %d packages, ours %d" % (theirs, info.get("uniq"), len(t), len(o)))
+print("only in theirs (%d): %s" % (len(missing), " ".join(missing) or "none"))
+print("only in ours (%d): %s" % (len(more), " ".join(more) or "none"))
+print("another version (%d):" % len(other))
+for n in other[:60]: print("  %s: theirs %s, ours %s" % (n, t[n], o[n]))
+# a package of theirs that is missing here means our base is not theirs: the build fails
+sys.exit(1 if missing else 0)
+PY
+    ;;
+*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

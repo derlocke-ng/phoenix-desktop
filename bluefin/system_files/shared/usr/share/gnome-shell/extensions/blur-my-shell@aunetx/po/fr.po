@@ -1,0 +1,2054 @@
+# French translations for Blur my Shell.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# AurÃ©lien Hamy <me@aunetx.dev>, 2022.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-29 16:39+0100\n"
+"PO-Revision-Date: 2026-11-30 14:51+0000\n"
+"Last-Translator: Aurélien Hamy <aunetx@users.noreply.hosted.weblate.org>\n"
+"Language-Team: French <https://hosted.weblate.org/projects/blur-my-shell/"
+"blur-my-shell/fr/>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Weblate 2026.12.dev0\n"
+"X-Poedit-Basepath: ../resources/ui\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: src/effects/blur/info.js:7
+msgid "Dual Kawase blur"
+msgstr "Flou Kawase double"
+
+#: src/effects/blur/info.js:8
+msgid "A fast, high-quality blur."
+msgstr "Un flou performant et de haute qualité."
+
+#: src/effects/blur/info.js:11
+msgid "Radius"
+msgstr "Rayon"
+
+#: src/effects/blur/info.js:12
+msgid "The intensity of the blur effect."
+msgstr "L'intensité du flou."
+
+#: src/effects/blur/info.js:21 src/effects/wave/info.js:77
+msgid "Brightness"
+msgstr "Luminosité"
+
+#: src/effects/blur/info.js:22
+msgid ""
+"The brightness of the blur effect, a high value might make the text harder "
+"to read."
+msgstr ""
+"La luminosité de l'effet de flou, une valeur importante pourrait rendre le "
+"texte difficile à lire."
+
+#: src/effects/color/info.js:10 src/effects/color/info.js:15
+#: src/effects/color/info.js:41 src/effects/effect_groups.js:11
+msgid "Color"
+msgstr "Couleur"
+
+#: src/effects/color/info.js:11
+msgid "An effect that blends a color into the pipeline."
+msgstr "Un effet qui mixe une couleur dans la pipeline."
+
+#: src/effects/color/info.js:16
+msgid ""
+"The color to blend in. The blending amount is controlled by the opacity of "
+"the color."
+msgstr ""
+"La couleur à mixer. La valeur de mixage est contrôlée par l'opacité de la "
+"couleur."
+
+#: src/effects/color/info.js:21
+msgid "Blend mode"
+msgstr "Mode de mixage"
+
+#: src/effects/color/info.js:22
+msgid "How the color is blended in."
+msgstr "Comment les couleurs sont mixées."
+
+#: src/effects/color/info.js:25
+msgid "Normal"
+msgstr "Normal"
+
+#: src/effects/color/info.js:26
+msgid "Multiply"
+msgstr "Multiplication"
+
+#: src/effects/color/info.js:27
+msgid "Screen"
+msgstr "Écran"
+
+#: src/effects/color/info.js:28
+msgid "Overlay"
+msgstr "Superposition"
+
+#: src/effects/color/info.js:29
+msgid "Darken"
+msgstr "Assombrissement"
+
+#: src/effects/color/info.js:30
+msgid "Lighten"
+msgstr "Éclaircissement"
+
+#: src/effects/color/info.js:31
+msgid "Plus darker"
+msgstr "Assombrissement plus"
+
+#: src/effects/color/info.js:32
+msgid "Plus lighter"
+msgstr "Éclaircissement plus"
+
+#: src/effects/color/info.js:33
+msgid "Color dodge"
+msgstr "Densité -"
+
+#: src/effects/color/info.js:34
+msgid "Color burn"
+msgstr "Densité +"
+
+#: src/effects/color/info.js:35
+msgid "Hard light"
+msgstr "Lumière dure"
+
+#: src/effects/color/info.js:36
+msgid "Soft light"
+msgstr "Lumière douce"
+
+#: src/effects/color/info.js:37
+msgid "Difference"
+msgstr "Différence"
+
+#: src/effects/color/info.js:38
+msgid "Exclusion"
+msgstr "Exclusion"
+
+#: src/effects/color/info.js:39
+msgid "Hue"
+msgstr "Teinte"
+
+#: src/effects/color/info.js:40 src/effects/color/info.js:93
+#: src/effects/wave/info.js:67
+msgid "Saturation"
+msgstr "Saturation"
+
+#: src/effects/color/info.js:42 src/effects/color/info.js:49
+msgid "Luminosity"
+msgstr "Luminosité"
+
+#: src/effects/color/info.js:50
+msgid "An effect that affects the luminosity of the image."
+msgstr "Un effet qui affecte la luminosité de l'image."
+
+#: src/effects/color/info.js:53
+msgid "Shift brightness"
+msgstr "Décaler la luminosité"
+
+#: src/effects/color/info.js:54
+msgid "The brightness to add or remove from the image."
+msgstr "La luminosité à ajouter ou enlever à l'image."
+
+#: src/effects/color/info.js:63
+msgid "Brightness multiplier"
+msgstr "Multiplicateur de luminosité"
+
+#: src/effects/color/info.js:64
+msgid ""
+"Multiplies image brightness; 0 is black and 1 leaves brightness unchanged."
+msgstr ""
+"Multiplie la luminosité de l'image ; 0 est noir et 1 laisse la luminosité "
+"inchangée."
+
+#: src/effects/color/info.js:73
+msgid "Contrast"
+msgstr "Contraste"
+
+#: src/effects/color/info.js:74
+msgid "Adjusts image contrast around the selected contrast center."
+msgstr "Ajuste le contraste autour du point de référence sélectionné."
+
+#: src/effects/color/info.js:83
+msgid "Contrast center"
+msgstr "Centre du contraste"
+
+#: src/effects/color/info.js:84
+msgid "The center of the contrast to use."
+msgstr "Le centre du contraste à utiliser."
+
+#: src/effects/color/info.js:94
+msgid ""
+"Multiplies image saturation; 0 removes all color and 1 leaves saturation "
+"unchanged."
+msgstr ""
+"Multiplie la saturation ; 0 supprime toute couleur et 1 laisse la saturation "
+"inchangée."
+
+#: src/effects/color/info.js:106
+msgid "RGB to HSL (advanced effect)"
+msgstr "RGB vers HSL (effet avancé)"
+
+#: src/effects/color/info.js:107
+msgid "Converts the image from RGBA color space to HSLA."
+msgstr "Convertit l’image de l’espace de couleur RGBA vers HSLA."
+
+#: src/effects/color/info.js:112
+msgid "HSL to RGB (advanced effect)"
+msgstr "HSL vers RGB (effet avancé)"
+
+#: src/effects/color/info.js:113
+msgid "Converts the image from HSLA color space to RGBA."
+msgstr "Convertit l’image de l’espace de couleur HSLA vers RGBA."
+
+#: src/effects/effect_groups.js:4 resources/ui/pages/applications.ui:12
+#: resources/ui/pages/shell/app-folders.ui:8
+#: resources/ui/pages/shell/component.ui:8 resources/ui/pages/shell/dash.ui:8
+#: resources/ui/pages/shell/overview.ui:8 resources/ui/pages/shell/panel.ui:8
+#: resources/ui/pages/shell/popup.ui:8
+msgid "Blur"
+msgstr "Flou"
+
+#: src/effects/effect_groups.js:18
+msgid "Texture"
+msgstr "Texture"
+
+#: src/effects/effect_groups.js:27
+msgid "Advanced"
+msgstr "Avancé"
+
+#: src/effects/effect_groups.js:28
+msgid "Building blocks that are mostly useful combined with other effects."
+msgstr ""
+"Construis des blocs qui sont essentiellement utiles lorsqu'ils sont combinés "
+"avec d'autres effets."
+
+#: src/effects/refraction/info.js:7
+msgid "Liquid Glass"
+msgstr "Verre liquide"
+
+#: src/effects/refraction/info.js:8
+msgid ""
+"A glossy translucent material with edge refraction, rim lighting, tint, and "
+"inner shadow."
+msgstr ""
+"Un matériau translucide brillant avec réfraction et éclairage sur les "
+"rebords, teinte et ombre intérieure."
+
+#: src/effects/refraction/info.js:11
+msgid "Refraction scale"
+msgstr "Échelle de réfraction"
+
+#: src/effects/refraction/info.js:12
+msgid "How strongly the glass bends the sampled blur texture."
+msgstr "À quel point le verre réfracte la texture floutée."
+
+#: src/effects/refraction/info.js:21
+msgid "Blur radius"
+msgstr "Rayon du flou"
+
+#: src/effects/refraction/info.js:22
+msgid "Blurs the sampled backdrop before the liquid-glass shader is applied."
+msgstr "Floute le fond avant l'application de l'effet de verre liquide."
+
+#: src/effects/refraction/info.js:31
+msgid "Bezel width"
+msgstr "Largeur de biseau"
+
+#: src/effects/refraction/info.js:32
+msgid "How far the liquid-glass lens reaches inward from the edge."
+msgstr "Jusqu'où la lentille de verre liquide atteint l'intérieur du bord."
+
+#: src/effects/refraction/info.js:41
+msgid "Rim spread"
+msgstr "Étalement des bordures"
+
+#: src/effects/refraction/info.js:42
+msgid "How far the refraction eases inward from the glass edge."
+msgstr "Jusqu'où la réfraction s'étend à l'intérieur du rebord."
+
+#: src/effects/refraction/info.js:51
+msgid "Glass thickness"
+msgstr "Épaisseur de verre"
+
+#: src/effects/refraction/info.js:52
+msgid "Depth used by the refraction edge profile."
+msgstr "Profondeur utilisée par le bord de réfraction."
+
+#: src/effects/refraction/info.js:61
+msgid "Refraction style"
+msgstr "Style de réfraction"
+
+#: src/effects/refraction/info.js:62
+msgid ""
+"Shape of the bend near the edge. Low values bend softly, higher values bend "
+"more sharply right at the edge."
+msgstr ""
+"Forme de la courbure près du bord. Les valeurs faibles s'incurvent "
+"doucement, tandis que les valeurs plus élevées s'incurvent plus nettement "
+"juste au bord."
+
+#: src/effects/refraction/info.js:71
+msgid "Fresnel glare"
+msgstr "effet Fresnel"
+
+#: src/effects/refraction/info.js:72
+msgid "Strength of the directional fresnel glare from the glass edge."
+msgstr "Intensité de l'effet Fresnel directionnel sur les bords du verre."
+
+#: src/effects/refraction/info.js:81
+msgid "Fresnel glare angle"
+msgstr "angle de l'effet Fresnel"
+
+#: src/effects/refraction/info.js:82
+msgid ""
+"Light direction of the fresnel glare, in degrees (0 is from above, positive "
+"rotates clockwise)."
+msgstr ""
+"Direction de la lumière pour l'effet de Fresnel, en degrés (0 correspond au-"
+"dessus, les valeurs positives tournent dans le sens horaire)."
+
+#: src/effects/refraction/info.js:91
+msgid "Fresnel glare width"
+msgstr "largeur de l'effet Fresnel"
+
+#: src/effects/refraction/info.js:92
+msgid "Thickness multiplier of the fresnel glare ring along the glass edge."
+msgstr ""
+"Multiplicateur d'épaisseur de l'anneau de l'effet Fresnel le long du bord du "
+"verre."
+
+#: src/effects/refraction/info.js:101
+msgid "Specular glare strength"
+msgstr "Intensité du reflet spéculaire"
+
+#: src/effects/refraction/info.js:102
+msgid ""
+"Strength of the specular glare showing the light direction (0 disables it)."
+msgstr ""
+"Intensité du reflet spéculaire montrant la direction de la lumière (0 pour "
+"désactiver)."
+
+#: src/effects/refraction/info.js:111
+msgid "Tint strength"
+msgstr "Force de la teinte"
+
+#: src/effects/refraction/info.js:112
+msgid "Amount of subtle milky glass tint over the blurred texture."
+msgstr ""
+"Quantité d'un effet de teinte blanc laiteux subtile au dessus des textures "
+"floutées."
+
+#: src/effects/refraction/info.js:121
+msgid "Tint color"
+msgstr "Teinte de la couleur"
+
+#: src/effects/refraction/info.js:122
+msgid "Color blended over the blurred texture, weighted by the tint strength."
+msgstr ""
+"Couleurs mélangées sur des textures floutées, controlées par la force de la "
+"teinte."
+
+#: src/effects/refraction/info.js:127
+msgid "Backdrop zoom"
+msgstr "Zoom sur le fond"
+
+#: src/effects/refraction/info.js:128
+msgid "Zoom level of the backdrop visible through the glass."
+msgstr "Niveau de zoom du fond visible à travers le verre."
+
+#: src/effects/refraction/info.js:137
+msgid "Inner shadow"
+msgstr "Ombre intérieure"
+
+#: src/effects/refraction/info.js:138
+msgid "Darkens the lower and inner edge for a deeper glass surface."
+msgstr ""
+"Assombrie le bas et l'intérieur des angle pour un effet de verre plus "
+"profond."
+
+#: src/effects/refraction/info.js:147
+msgid "Chromatic dispersion"
+msgstr "Dispersion chromatique"
+
+#: src/effects/refraction/info.js:148
+msgid "Physical per-channel refraction dispersion at the glass edge."
+msgstr "Dispersion par réfraction physique pour chaque canal au bord du verre."
+
+#: src/effects/refraction/info.js:157
+msgid "Edge behavior"
+msgstr "Comportement de la bordure"
+
+#: src/effects/refraction/info.js:158
+msgid "How texture coordinates outside the actor are sampled."
+msgstr ""
+"Comment les coordonnées de texture à l'extérieur de l'acteur sont "
+"échantillonnées."
+
+#: src/effects/refraction/info.js:161
+msgid "Clamp"
+msgstr "Limiter"
+
+#: src/effects/refraction/info.js:162
+msgid "Mirror"
+msgstr "Miroir"
+
+#: src/effects/texture/info.js:11
+msgid "Pixelize"
+msgstr "Pixellisation"
+
+#: src/effects/texture/info.js:12
+msgid "An effect that pixelizes the image."
+msgstr "Un effet qui pixelise l'image."
+
+#: src/effects/texture/info.js:15 src/effects/texture/info.js:40
+#: src/effects/texture/info.js:65
+msgid "Factor"
+msgstr "Facteur"
+
+#: src/effects/texture/info.js:16 src/effects/texture/info.js:41
+msgid "How much to scale down the image."
+msgstr "Par combien la résolution de l'image sera réduite."
+
+#: src/effects/texture/info.js:23 src/effects/texture/info.js:48
+msgid "Downsampling mode"
+msgstr "Mode de sous-échantillonnage"
+
+#: src/effects/texture/info.js:24 src/effects/texture/info.js:49
+msgid "The downsampling method that is used."
+msgstr "La méthode de sous-échantillonnage utilisée."
+
+#: src/effects/texture/info.js:27 src/effects/texture/info.js:52
+msgid "Boxcar"
+msgstr "Boxcar"
+
+#: src/effects/texture/info.js:28 src/effects/texture/info.js:53
+msgid "Triangular"
+msgstr "Triangulaire"
+
+#: src/effects/texture/info.js:29 src/effects/texture/info.js:54
+msgid "Dirac"
+msgstr "Dirac"
+
+#: src/effects/texture/info.js:36
+msgid "Downscale (advanced effect)"
+msgstr "Échelle inférieure (effet avancé)"
+
+#: src/effects/texture/info.js:37
+msgid "An effect that downscales the image and puts it in the top-left corner."
+msgstr ""
+"Un effet qui réduit l'échelle de l'image et la place dans le coin supérieur "
+"gauche."
+
+#: src/effects/texture/info.js:61
+msgid "Upscale (advanced effect)"
+msgstr "Échelle supérieure (effet avancé)"
+
+#: src/effects/texture/info.js:62
+msgid "An effect that upscales the image from the top-left corner."
+msgstr ""
+"Un effet qui met l’image à l’échelle supérieure depuis l’angle supérieur "
+"gauche."
+
+#: src/effects/texture/info.js:66
+msgid "How much to scale up the image."
+msgstr "Facteur de mise à l’échelle de l’image."
+
+#: src/effects/texture/info.js:76
+msgid "Derivative"
+msgstr "Dérivée"
+
+#: src/effects/texture/info.js:77
+msgid "Apply a spatial derivative, or a laplacian."
+msgstr "Appliquer une dérivée spatiale ou un laplacien."
+
+#: src/effects/texture/info.js:80
+msgid "Operation"
+msgstr "Opération"
+
+#: src/effects/texture/info.js:81
+msgid "The mathematical operation to apply."
+msgstr "L’opération mathématique à appliquer."
+
+#: src/effects/texture/info.js:84
+msgid "1-step derivative"
+msgstr "Dérivée en 1 étape"
+
+#: src/effects/texture/info.js:85
+msgid "2-step derivative"
+msgstr "Dérivée en 2 étapes"
+
+#: src/effects/texture/info.js:86
+msgid "Laplacian"
+msgstr "Laplacien"
+
+#: src/effects/texture/info.js:93 src/effects/texture/info.js:97
+msgid "Noise"
+msgstr "Bruit"
+
+#: src/effects/texture/info.js:94
+msgid "An effect that adds random grain to the image."
+msgstr "Un effet qui ajoute aléatoirement du grain à l'image."
+
+#: src/effects/texture/info.js:98
+msgid "The amount of noise to add."
+msgstr "La quantité de bruit à ajouter."
+
+#: src/effects/texture/info.js:107
+msgid "Lightness"
+msgstr "Luminosité"
+
+#: src/effects/texture/info.js:108
+msgid ""
+"The luminosity of the noise. A setting of '1.0' will make the effect "
+"transparent."
+msgstr ""
+"La luminosité du bruit. Un paramètre de « 1.0 » sera équivalent à un effet "
+"transparent."
+
+#: src/effects/wave/info.js:7
+msgid "Vapor Wave"
+msgstr "Vague de vapeur"
+
+#: src/effects/wave/info.js:8
+msgid ""
+"A flowing wave displacement for a lively and dynamic feel with natural "
+"movement."
+msgstr ""
+"Une vague qui se déplace pour un rendu plus vivant et dynamique avec des "
+"mouvements naturels."
+
+#: src/effects/wave/info.js:11
+msgid "Wave frequency"
+msgstr "Fréquence de l'onde"
+
+#: src/effects/wave/info.js:12
+msgid "How tightly packed the ripples are."
+msgstr "A quel point les ondulations sont resserrés."
+
+#: src/effects/wave/info.js:21
+msgid "Wave amplitude"
+msgstr "Amplitude de l'onde"
+
+#: src/effects/wave/info.js:22
+msgid "How strongly the image gets displaced by the waves."
+msgstr "Intensité du déplacement de l'image causé par les vagues."
+
+#: src/effects/wave/info.js:31
+msgid "Wave octaves"
+msgstr "Octaves de l'onde"
+
+#: src/effects/wave/info.js:32
+msgid ""
+"Detail level of the wave shape. Higher adds more detail at the cost of "
+"performance."
+msgstr ""
+"Niveau de détail de la forme de l'onde. Les valeurs élevées ajoutent plus de "
+"détails au prix de moins bonnes performances."
+
+#: src/effects/wave/info.js:39
+msgid "Vapor octaves"
+msgstr "Octaves de la vapeur"
+
+#: src/effects/wave/info.js:40
+msgid ""
+"Detail level of the misty texture. Higher adds more detail at the cost of "
+"performance."
+msgstr ""
+"Niveau de détail de la texture brumeuse. Une valeur élevée augmente le "
+"niveau de détails au prix de moins bonnes performances."
+
+#: src/effects/wave/info.js:47
+msgid "Vapor speed"
+msgstr "Vitesse de la vapeur"
+
+#: src/effects/wave/info.js:48
+msgid "How quickly the misty vapor texture drifts over time."
+msgstr ""
+"A quelle vitesse la texture brumeuse de la vapeur dérive au cours du temps."
+
+#: src/effects/wave/info.js:57
+msgid "Texture grain"
+msgstr "Grain de texture"
+
+#: src/effects/wave/info.js:58
+msgid "Adds a fine sandblasted texture to the image."
+msgstr "Ajoute une texture finement sablée à l'image."
+
+#: src/effects/wave/info.js:68
+msgid "The saturation of the effect."
+msgstr "Saturation de l'effet."
+
+#: src/effects/wave/info.js:78
+msgid "The brightness of the effect."
+msgstr "La luminosité de l'effet."
+
+#: src/effects/wave/info.js:87
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/effects/wave/info.js:88
+msgid "Magnifies the backdrop toward the surface's center."
+msgstr "Amplifie le fond vers le centre de la surface."
+
+#: src/effects/wave/info.js:97
+msgid "Dispersion"
+msgstr "Dispersion"
+
+#: src/effects/wave/info.js:98
+msgid "Chromatic aberration strength for a glitchy feel."
+msgstr "Intensité de l'aberration chromatique pour un effet \"glitch\"."
+
+#: src/effects/wave/info.js:107
+msgid "Enable flow animation"
+msgstr "Active l'animation de courant"
+
+#: src/effects/wave/info.js:108
+msgid "Whether the wave noise continuously flows over time."
+msgstr "Est-ce que le bruit de type vague coule continuellement dans le temps."
+
+#: src/effects/wave/info.js:112
+msgid "Flow animation speed"
+msgstr "Vitesse d'animation du courant"
+
+#: src/effects/wave/info.js:113
+msgid "The base speed at which the wave pattern flows."
+msgstr "Vitesse de base à laquelle le motif de vague coule."
+
+#: src/effects/wave/info.js:122
+msgid "Resize ease duration"
+msgstr "Redimensionne la durée de l'adoucissement"
+
+#: src/effects/wave/info.js:123
+msgid ""
+"How long the effect takes to adjust when a window changes size "
+"(milliseconds)."
+msgstr ""
+"Combien de temps prend l'effet pour s'ajuster lorsque la taille de la "
+"fenêtre change (milliseconde)."
+
+#: resources/ui/menu.ui:6
+msgid "Debug Logging"
+msgstr "Registre de debug"
+
+#: resources/ui/menu.ui:10
+msgid "Disable on Power Saver"
+msgstr "Désactiver en économie d'énergie"
+
+#: resources/ui/menu.ui:14
+msgid "Reset Preferences…"
+msgstr "Réinitialiser les préférences…"
+
+#: resources/ui/menu.ui:20
+msgid "Project page"
+msgstr "Page du projet"
+
+#: resources/ui/menu.ui:24
+msgid "Report a Bug"
+msgstr "Signaler un problème"
+
+#: resources/ui/menu.ui:28
+msgid "License"
+msgstr "Licence"
+
+#: resources/ui/menu.ui:38
+msgid "Main Menu"
+msgstr "Menu Principal"
+
+#: resources/ui/pages/applications.ui:5
+#: src/preferences/pages/pipelines/components.js:16
+msgid "Applications"
+msgstr "Applications"
+
+#: resources/ui/pages/applications.ui:36
+#: resources/ui/pages/shell/overview.ui:26 resources/ui/pages/shell/panel.ui:39
+msgid "Appearance"
+msgstr "Apparence"
+
+#: resources/ui/pages/applications.ui:41
+msgid "Opacity"
+msgstr "Opacité"
+
+#: resources/ui/pages/applications.ui:42
+msgid "Higher values are easier to read"
+msgstr "Des valeurs plus élevées sont plus faciles à lire"
+
+#: resources/ui/pages/applications.ui:62
+msgid "Opaque focused window"
+msgstr "Fenêtre ciblée opaque"
+
+#: resources/ui/pages/applications.ui:68 resources/ui/pages/shell/panel.ui:44
+#: resources/ui/pages/shell/popup.ui:61
+msgid "Corner radius"
+msgstr "Rayon des coins"
+
+#: resources/ui/pages/applications.ui:75 resources/ui/pages/shell/panel.ui:51
+#: resources/ui/pages/shell/popup.ui:66
+msgid "Rounded corners"
+msgstr "Coins arrondis"
+
+#: resources/ui/pages/applications.ui:82
+msgid "Round maximized and fullscreen windows"
+msgstr "Arrondi de fenêtre maximiser et écran entier"
+
+#: resources/ui/pages/applications.ui:90
+msgid "Behavior"
+msgstr "Comportement"
+
+#: resources/ui/pages/applications.ui:95
+msgid "Blur on overview"
+msgstr "Floute dans l'aperçu"
+
+#: resources/ui/pages/applications.ui:96
+msgid "Shows the blur on every workspace, at some performance cost"
+msgstr ""
+"Montre le flou sur chaque espace de travail, en contrepartie d'un certain "
+"coût en performance"
+
+#: resources/ui/pages/applications.ui:102
+msgid "Unblur when Fullscreen"
+msgstr "Supprimer le flou en plein écran"
+
+#: resources/ui/pages/applications.ui:108
+msgid "Blur all windows"
+msgstr "Floute toutes les fenêtres"
+
+#: resources/ui/pages/applications.ui:109
+msgid "When off, only the windows listed below are blurred."
+msgstr "Quand éteint, seulement les fenêtres listées sont floutées."
+
+#: resources/ui/pages/applications.ui:117
+msgid "Blurred windows"
+msgstr "Fenêtres floutées"
+
+#: resources/ui/pages/applications.ui:118
+#: resources/ui/pages/applications.ui:140
+msgid ""
+"Use * to match any characters, like Firefox* or *Code*, and ? to match a "
+"single one."
+msgstr ""
+"Utilisé * pour concorder avec n'importe quel caractère, comme Firefox* ou "
+"Code*, et ? pour concorder avec un seul."
+
+#: resources/ui/pages/applications.ui:126
+#: resources/ui/pages/applications.ui:148
+msgid "Add Window"
+msgstr "Ajouter une fenêtre"
+
+#: resources/ui/pages/applications.ui:139
+msgid "Excluded windows"
+msgstr "Fenêtres exclues"
+
+#: resources/ui/pages/applications.ui:162 resources/ui/pages/shell/panel.ui:150
+#: resources/ui/pages/shell/popup.ui:160
+msgid "All"
+msgstr "Tout"
+
+#: resources/ui/pages/applications.ui:163 resources/ui/pages/shell/panel.ui:151
+#: resources/ui/pages/shell/popup.ui:161
+msgid "Top only"
+msgstr "Haut seulement"
+
+#: resources/ui/pages/applications.ui:164 resources/ui/pages/shell/panel.ui:152
+#: resources/ui/pages/shell/popup.ui:162
+msgid "Bottom only"
+msgstr "Bas seulement"
+
+#: resources/ui/pages/applications.ui:165 resources/ui/pages/shell/panel.ui:153
+#: resources/ui/pages/shell/popup.ui:163
+msgid "None"
+msgstr "Aucun"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:11
+#: src/preferences/pages/pipelines/pipeline_row.js:61
+msgid "Pipeline Menu"
+msgstr "Menu pipeline"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:24
+msgid "Name"
+msgstr "Nom"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:30
+msgid "Pipeline ID"
+msgstr "ID pipeline"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:36
+msgid "Copy"
+msgstr "Copier"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:49
+msgid "Effects"
+msgstr "Effets"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:56
+#: src/preferences/pages/pipelines/effect_chooser.js:13
+msgid "Add Effect"
+msgstr "Ajouter un effet"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:73
+#: src/preferences/pages/pipelines/pipeline_row.js:75
+msgid "No effects yet"
+msgstr "Pas d'effets maintenant"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:94
+#: src/preferences/pages/pipelines/pipeline_row.js:42
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+#: resources/ui/pages/pipelines/pipeline-page.ui:98
+#: src/preferences/pages/pipelines/index.js:122
+#: src/preferences/pages/pipelines/pipeline_row.js:43
+msgid "Delete"
+msgstr "Supprimer"
+
+#: resources/ui/pages/pipelines/pipelines.ui:5
+msgid "Pipelines"
+msgstr "Pipelines"
+
+#: resources/ui/pages/pipelines/pipelines.ui:10
+msgid "Pipelines are sets of effects that components share."
+msgstr "Les pipelines sont des ensembles d'effets que les composants partages."
+
+#: resources/ui/pages/pipelines/pipelines.ui:17
+msgid "New Pipeline"
+msgstr "Nouveau Pipeline"
+
+#: resources/ui/pages/shell/app-folders.ui:24
+msgid "Application folder dialogs style"
+msgstr "Style des dossiers dans le menu des applications"
+
+#: resources/ui/pages/shell/app-folders.ui:35
+#: resources/ui/pages/shell/overview.ui:55
+msgid "Do not style"
+msgstr "Ne pas appliquer de thème"
+
+#: resources/ui/pages/shell/app-folders.ui:36
+#: resources/ui/pages/shell/dash.ui:61 resources/ui/pages/shell/overview.ui:58
+#: resources/ui/pages/shell/panel.ui:159 resources/ui/pages/shell/popup.ui:169
+msgid "Transparent"
+msgstr "Transparent"
+
+#: resources/ui/pages/shell/app-folders.ui:37
+#: resources/ui/pages/shell/dash.ui:62 resources/ui/pages/shell/overview.ui:56
+#: resources/ui/pages/shell/panel.ui:160 resources/ui/pages/shell/popup.ui:170
+msgid "Light"
+msgstr "Clair"
+
+#: resources/ui/pages/shell/app-folders.ui:38
+#: resources/ui/pages/shell/dash.ui:63 resources/ui/pages/shell/overview.ui:57
+#: resources/ui/pages/shell/panel.ui:161 resources/ui/pages/shell/popup.ui:171
+msgid "Dark"
+msgstr "Foncé"
+
+#: resources/ui/pages/shell/app-folders.ui:39
+#: resources/ui/pages/shell/dash.ui:64 resources/ui/pages/shell/overview.ui:59
+#: resources/ui/pages/shell/panel.ui:163 resources/ui/pages/shell/popup.ui:172
+msgid "Automatic"
+msgstr "Automatique"
+
+#: resources/ui/pages/shell/dash.ui:30 resources/ui/pages/shell/panel.ui:30
+msgid "Disable in overview"
+msgstr "Désactiver dans l'aperçu"
+
+#: resources/ui/pages/shell/dash.ui:39 resources/ui/pages/shell/panel.ui:73
+#: resources/ui/pages/shell/popup.ui:32 resources/ui/pages/shell/shell.ui:51
+msgid "Background"
+msgstr "Arrière-plan"
+
+#: resources/ui/pages/shell/dash.ui:44 resources/ui/pages/shell/panel.ui:78
+#: resources/ui/pages/shell/popup.ui:37
+msgid "Override background"
+msgstr "Outrepasser le fond"
+
+#: resources/ui/pages/shell/dash.ui:50 resources/ui/pages/shell/panel.ui:84
+#: resources/ui/pages/shell/popup.ui:43
+msgid "Background style"
+msgstr "Style du fond"
+
+#: resources/ui/pages/shell/overview.ui:31
+msgid "Overview components style"
+msgstr "Style des composants de l'aperçu"
+
+#: resources/ui/pages/shell/overview.ui:32
+msgid "For the dash, search and app folders"
+msgstr ""
+"Pour la barre d'application, les recherches et les dossiers d'applications"
+
+#: resources/ui/pages/shell/overview.ui:39
+msgid "Workspace corner radius"
+msgstr "Rayon de l'angle de l'espace de travail"
+
+#: resources/ui/pages/shell/panel.ui:58
+msgid "Force light text"
+msgstr "Forcer un texte clair"
+
+#: resources/ui/pages/shell/panel.ui:59
+msgid "Useful with a light shell theme"
+msgstr "Utile avec un thème clair de shell"
+
+#: resources/ui/pages/shell/panel.ui:65
+msgid "Match theme in overview"
+msgstr "S'adapte au thème en aperçu"
+
+#: resources/ui/pages/shell/panel.ui:92
+msgid "Override background dynamically"
+msgstr "Outrepasse dynamiquement le fond"
+
+#: resources/ui/pages/shell/panel.ui:93
+msgid "Changes the background when a window is near the panel"
+msgstr "Change le fond lorsque une fenêtre est proche du panneau"
+
+#: resources/ui/pages/shell/panel.ui:100
+msgid "When a window is near"
+msgstr "Quand une fenêtre est proche"
+
+#: resources/ui/pages/shell/panel.ui:101
+msgid ""
+"Blur on Window Proximity: Blur only when a window is near the panel and "
+"transparent when it is not.\n"
+"Background on Window Proximity: Solid color background when a window is near "
+"the panel and blur when it is not."
+msgstr ""
+"Floute à proximité d'une fenêtre : Floute seulement quand une fenêtre est "
+"proche du panneau et transparent quand aucune ne l'est.\n"
+"Arrière plan à proximité d'une fenêtre : Fond solide quand une fenêtre est "
+"proche du panneau et flou quand aucune ne l'est."
+
+#: resources/ui/pages/shell/panel.ui:110
+msgid "Gradient background"
+msgstr "Fond du gradient"
+
+#: resources/ui/pages/shell/panel.ui:117
+msgid "Gradient direction"
+msgstr "Direction du gradient"
+
+#: resources/ui/pages/shell/panel.ui:127
+msgid "Compatibility"
+msgstr "Compatibilité"
+
+#: resources/ui/pages/shell/panel.ui:132
+msgid "Hidetopbar extension"
+msgstr "Extension Hidetopbar"
+
+#: resources/ui/pages/shell/panel.ui:133
+msgid "Keeps the blur visible in the overview, best with static blur"
+msgstr "Garde le flou visible en aperçu, meilleur avec un flou statique"
+
+#: resources/ui/pages/shell/panel.ui:140
+msgid "Blur original panel with Dash to Panel"
+msgstr "Flouter le panneau original lorsque Dash to Panel est utilisé"
+
+#: resources/ui/pages/shell/panel.ui:141
+msgid "When Dash to Panel keeps the original panel"
+msgstr "Quand Dash to Panel garde le panneau d'origine"
+
+#: resources/ui/pages/shell/panel.ui:162
+msgid "Contrasted"
+msgstr "Contrasté"
+
+#: resources/ui/pages/shell/panel.ui:169
+msgid "Blur on Window Proximity"
+msgstr "Floute à proximité d'une fenêtre"
+
+#: resources/ui/pages/shell/panel.ui:170
+msgid "Background on Window Proximity"
+msgstr "Arrière plan à proximité d'une fenêtre"
+
+#: resources/ui/pages/shell/panel.ui:176
+msgid "Top"
+msgstr "Haut"
+
+#: resources/ui/pages/shell/panel.ui:177
+msgid "Bottom"
+msgstr "Bas"
+
+#: resources/ui/pages/shell/popup.ui:51
+msgid "Preserve shell theme"
+msgstr "Conserver le thème du shell"
+
+#: resources/ui/pages/shell/popup.ui:52
+msgid "Keep your shell theme's colors for popup controls."
+msgstr ""
+"Garder le thème de couleur de votre shell pour les contrôles des popups."
+
+#: resources/ui/pages/shell/popup.ui:73
+msgid "Menus"
+msgstr "Menus"
+
+#: resources/ui/pages/shell/popup.ui:80
+msgid "Input method candidates"
+msgstr "Candidat de méthode d'ajout"
+
+#: resources/ui/pages/shell/popup.ui:87
+msgid "Quick settings"
+msgstr "Paramètres rapides"
+
+#: resources/ui/pages/shell/popup.ui:94
+msgid "Quick settings submenus"
+msgstr "Sous-menus des paramètres rapides"
+
+#: resources/ui/pages/shell/popup.ui:101
+msgid "Calendar and notification center"
+msgstr "Calendrier et centre de notification"
+
+#: resources/ui/pages/shell/popup.ui:108
+msgid "Notifications"
+msgstr "Notifications"
+
+#: resources/ui/pages/shell/popup.ui:115
+msgid "Window and workspace switchers"
+msgstr "Boutons pour fenêtre et espace de travail"
+
+#: resources/ui/pages/shell/popup.ui:122
+msgid "Volume and brightness"
+msgstr "Volume et luminosité"
+
+#: resources/ui/pages/shell/popup.ui:129
+msgid "Window resize hints"
+msgstr "Indice de redimensionnement de fenêtre"
+
+#: resources/ui/pages/shell/popup.ui:136
+msgid "Dialogs"
+msgstr "Dialogues"
+
+#: resources/ui/pages/shell/popup.ui:143
+msgid "On-screen keyboard"
+msgstr "Clavier à l'écran"
+
+#: resources/ui/pages/shell/popup.ui:150
+msgid "Other popup surfaces"
+msgstr "Autres surfaces popup"
+
+#: resources/ui/pages/shell/shell.ui:5
+msgid "Shell"
+msgstr "Shell"
+
+#: resources/ui/pages/shell/shell.ui:16
+msgid "Desktop"
+msgstr "Bureau"
+
+#: resources/ui/pages/shell/shell.ui:21
+#: src/preferences/pages/pipelines/components.js:7
+msgid "Panel"
+msgstr "Barre supérieure"
+
+#: resources/ui/pages/shell/shell.ui:22
+msgid "The top bar, or the panels from Dash to Panel"
+msgstr "La barre du haut, ou les panneaux créés par Dash to Panel"
+
+#: resources/ui/pages/shell/shell.ui:29
+#: src/preferences/pages/pipelines/components.js:8
+msgid "Dock"
+msgstr "Dock"
+
+#: resources/ui/pages/shell/shell.ui:30
+msgid "Dash to Dock, Ubuntu Dock, Dhruva and similar docks"
+msgstr "Dash to Dock, Ubuntu Dock, Dhruva et les docks similaires"
+
+#: resources/ui/pages/shell/shell.ui:37
+#: src/preferences/pages/pipelines/components.js:9
+msgid "Popups"
+msgstr "Popups"
+
+#: resources/ui/pages/shell/shell.ui:38
+msgid "Menus, quick settings, notifications and dialogs"
+msgstr "Menus, configurations rapides, notifications et dialogues"
+
+#: resources/ui/pages/shell/shell.ui:46
+#: src/preferences/pages/pipelines/components.js:10
+msgid "Overview"
+msgstr "Aperçu"
+
+#: resources/ui/pages/shell/shell.ui:52
+msgid "The wallpaper behind the workspaces"
+msgstr "Fond d'écran derrière les espaces de travail"
+
+#: resources/ui/pages/shell/shell.ui:59
+#: src/preferences/pages/pipelines/components.js:11
+msgid "App folders"
+msgstr "Dossiers d'App"
+
+#: resources/ui/pages/shell/shell.ui:60
+msgid "Folders opened from the app grid"
+msgstr "Dossiers ouverts depuis la grille des applications"
+
+#: resources/ui/pages/shell/shell.ui:68
+msgid "System"
+msgstr "Système"
+
+#: resources/ui/pages/shell/shell.ui:73
+#: src/preferences/pages/pipelines/components.js:12
+msgid "Lock screen"
+msgstr "Écran de vérouillage"
+
+#: resources/ui/pages/shell/shell.ui:74
+msgid "Behind the password prompt"
+msgstr "Derrière le prompt du mot de passe"
+
+#: resources/ui/pages/shell/shell.ui:81
+#: src/preferences/pages/pipelines/components.js:13
+msgid "Screenshot"
+msgstr "Capture d'écran"
+
+#: resources/ui/pages/shell/shell.ui:82
+msgid "Behind the window selector"
+msgstr "Derrière le selecteur de la fenêtre"
+
+#: resources/ui/pages/shell/shell.ui:90
+msgid "Extensions"
+msgstr "Extensions"
+
+#: resources/ui/pages/shell/shell.ui:95
+#: src/preferences/pages/pipelines/components.js:14
+msgid "Window List"
+msgstr "Liste"
+
+#: resources/ui/pages/shell/shell.ui:96
+msgid "The taskbar from the Window List extension"
+msgstr "Barre des tâches depuis la liste d'extension"
+
+#: resources/ui/pages/shell/shell.ui:103
+#: src/preferences/pages/pipelines/components.js:15
+msgid "Coverflow Alt-Tab"
+msgstr "Coverflow Alt-Tab"
+
+#: resources/ui/pages/shell/shell.ui:104
+msgid "Behind the window switcher"
+msgstr "Derrière le bouton de fenêtre"
+
+#: resources/ui/widgets/application-row.ui:4
+msgid "Window class"
+msgstr "Classe de fenêtre"
+
+#: resources/ui/widgets/application-row.ui:10
+msgid "Pick a Window"
+msgstr "Choisir une fenêtre"
+
+#: resources/ui/widgets/application-row.ui:21
+#: src/preferences/widgets/effect_row.js:17
+msgid "Remove"
+msgstr "Enlever"
+
+#: resources/ui/widgets/application-row.ui:30
+msgid "Window selection failed. Make sure the extension is enabled."
+msgstr "La selection de fenêtre a échoué. Vérifiez que l'extension est activée."
+
+#: resources/ui/widgets/application-row.ui:34
+msgid "The selected actor is not a window."
+msgstr "L'acteur sélectionné n'est pas une fenêtre."
+
+#: resources/ui/widgets/blur-mode-row.ui:4
+msgid "Blur type"
+msgstr "Type de flou"
+
+#: resources/ui/widgets/blur-mode-row.ui:5
+msgid "Static blurs only the wallpaper"
+msgstr "Le flou statique s'applique seulement au fond d'écran"
+
+#: resources/ui/widgets/blur-mode-row.ui:23
+msgid "Static"
+msgstr "Statique"
+
+#: resources/ui/widgets/blur-mode-row.ui:35
+msgid "Dynamic"
+msgstr "Dynamique"
+
+#: resources/ui/widgets/pipeline-choose-row.ui:4
+#: src/preferences/pages/pipelines/pipeline_page.js:82
+#: src/preferences/pages/pipelines/pipeline_row.js:69
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#: src/preferences/legacy_blur_notice.js:26
+msgid "Rounded-blur is no longer needed"
+msgstr "Rounded-blur n'est plus nécessaire"
+
+#: src/preferences/legacy_blur_notice.js:27
+msgid ""
+"Blur my Shell handles rounded corners directly. You can remove the old "
+"library if nothing else uses it."
+msgstr ""
+"Blur my Shell prend directement en charge les coins arrondis. Vous pouvez "
+"retirer l'ancienne librairie si rien d'autre ne l'utilise."
+
+#: src/preferences/legacy_blur_notice.js:31
+msgid "Removal instructions"
+msgstr "Instruction de suppression"
+
+#: src/preferences/legacy_blur_notice.js:37
+#: src/preferences/legacy_blur_notice.js:43
+msgid "Dismiss"
+msgstr "Rejeter"
+
+#: src/preferences/legacy_blur_notice.js:58
+msgid "Removing the old blur library"
+msgstr "Enlève l'ancienne librairie de flou"
+
+#: src/preferences/legacy_blur_notice.js:60
+msgid ""
+"Removal is optional. Keep the library if another extension still needs it."
+msgstr ""
+"La suppression est optionnelle. Garder la librairie si une autre extension "
+"en dépend."
+
+#: src/preferences/legacy_blur_notice.js:61
+msgid ""
+"Installed through a package manager? Remove the gnome-rounded-blur package "
+"with the same package manager. Review its proposed changes before confirming."
+msgstr ""
+"Installé par un gestionnaire de paquets ? Retirez le paquet gnome-rounded-"
+"blur avec le même gestionnaire de paquet. Examinez les modifications "
+"proposées avant de confirmer."
+
+#: src/preferences/legacy_blur_notice.js:62
+msgid ""
+"Installed with the old Blur my Shell helper? The instructions explain how to "
+"run its uninstaller."
+msgstr ""
+"Installé avec un ancien assistant Blur my Shell ? L'instruction explique "
+"comment utiliser son désinstalleur."
+
+#: src/preferences/legacy_blur_notice.js:63
+msgid ""
+"Built from source? Use “sudo ninja -C build uninstall” from the original "
+"build directory, or follow its install log. Do not use the helper to remove "
+"a package-managed installation."
+msgstr ""
+"Construit à partir de la source ? Utilisez “sudo ninja -C build uninstall” "
+"dans le répertoire de construction original, ou suivez son journal "
+"d'installation. N'utilisez pas l'aide intégrée pour supprimer une "
+"installation gérée par paquet."
+
+#: src/preferences/legacy_blur_notice.js:64
+msgid ""
+"Log out and back in after removal. Blur my Shell will not uninstall anything "
+"for you."
+msgstr ""
+"Déconnectez et reconnectez vous après suppression. Blur my Shell ne va rien "
+"désinstaller pour vous."
+
+#: src/preferences/legacy_blur_notice.js:69
+msgid "Close"
+msgstr "Fermer"
+
+#: src/preferences/legacy_blur_notice.js:70
+msgid "Open instructions"
+msgstr "Ouvrir les instructions"
+
+#: src/preferences/menu.js:76
+msgid "Reset all preferences?"
+msgstr "Réinitialiser toutes les préférences ?"
+
+#: src/preferences/menu.js:77
+msgid "Pipelines and component settings will return to their defaults."
+msgstr ""
+"Configurations des pipelines et composants retourneront à leurs valeurs par "
+"défaut."
+
+#: src/preferences/menu.js:79 src/preferences/pages/pipelines/index.js:121
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/preferences/menu.js:80
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: src/preferences/pages/pipelines/index.js:78
+msgid "New pipeline"
+msgstr "Nouveau pipeline"
+
+#: src/preferences/pages/pipelines/index.js:116
+#, javascript-format
+msgid "Delete “%s”?"
+msgstr "Supprimer \"%s\" ?"
+
+#: src/preferences/pages/pipelines/index.js:117
+msgid "Delete this pipeline?"
+msgstr "Supprimer ce pipeline ?"
+
+#: src/preferences/pages/pipelines/index.js:118
+#, javascript-format
+msgid "It is used by %s, which will switch to the default pipeline."
+msgstr "C'est utilisé par \"%s\", ce qui va rétablir le pipeline par défaut."
+
+#: src/preferences/pages/pipelines/index.js:147
+#, javascript-format
+msgid "\"%s\" deleted"
+msgstr "\"%s\" supprimé"
+
+#: src/preferences/pages/pipelines/index.js:148
+msgid "Pipeline deleted"
+msgstr "Pipeline supprimée"
+
+#: src/preferences/pages/pipelines/index.js:151
+msgid "Undo"
+msgstr "Annuler"
+
+#: src/preferences/pages/pipelines/pipeline_row.js:74
+msgid "Unknown effect"
+msgstr "Effet inconnu"
+
+#: src/preferences/widgets/effect_row.js:14
+msgid "Move Up"
+msgstr "Déplacer vers le haut"
+
+#: src/preferences/widgets/effect_row.js:15
+msgid "Move Down"
+msgstr "Déplacer vers le bas"
+
+#: src/preferences/widgets/effect_row.js:47
+msgid "Effect Menu"
+msgstr "Menu Effets"
+
+#: src/preferences/widgets/pipeline_choose_row.js:28
+msgid "Create new pipeline"
+msgstr "Créer un nouveau pipeline"
+
+#~ msgid ""
+#~ "Makes the focused window opaque and the other ones blurred, helping with "
+#~ "legibility."
+#~ msgstr ""
+#~ "Rend la fenêtre utilisée opaque et les autres floutées, ce qui aide pour "
+#~ "la lisibilité."
+
+#~ msgid ""
+#~ "Forces the blur to be properly shown on all workspaces on overview.\n"
+#~ "This may cause some latency or performance issues."
+#~ msgstr ""
+#~ "Force le flou à être correctement affiché sur tous les espaces de travail "
+#~ "du mode aperçu.\n"
+#~ "Cela peut causer des problèmes de latence ou de performance."
+
+#~ msgid ""
+#~ "Enables the blurring of the original panel with Dash to Panel, if "
+#~ "selected in the extension's options."
+#~ msgstr ""
+#~ "Floute le panneau original de Dash to Panel, si l'option est activée dans "
+#~ "les paramètres de l'extension."
+
+#~ msgid ""
+#~ "The opacity of the window on top of the blur effect, a higher value will "
+#~ "be more legible."
+#~ msgstr ""
+#~ "L'opacité de la fenêtre au dessus de l'effet de flou, une valeur plus "
+#~ "haute sera plus lisible."
+
+#~ msgid "Radius for the corner rounding effect."
+#~ msgstr "Le rayon de l'effet de coins arrondis."
+
+#~ msgid ""
+#~ "Corner rounding effect will keep being applied to maximized and "
+#~ "fullscreen windows."
+#~ msgstr ""
+#~ "L'effet d'arrondi des coins sera appliqué sur les fenêtres maximisées et "
+#~ "en plein écran."
+
+#~ msgid "Makes the background of application folder dialogs blurred."
+#~ msgstr "Rend le fond des dossiers dans le menu des applications flouté."
+
+#~ msgid "The semi-transparent style for the application folder dialogs."
+#~ msgstr ""
+#~ "Le style semi-transparent pour les dossiers dans le menu des applications."
+
+#~ msgid "The transparent/semi-transparent style for the dock background."
+#~ msgstr ""
+#~ "Le style transparent/semi-transparent pour le fond de la barre "
+#~ "d'applications."
+
+#~ msgid "Add blur to the overview background, using the wallpaper picture."
+#~ msgstr ""
+#~ "Ajoute un effet de flou à l'arrière-plan de l'aperçu, en utilisant "
+#~ "l'image de fond d'écran."
+
+#~ msgid ""
+#~ "The semi-transparent style for the dash, search entry/results, and "
+#~ "application folders."
+#~ msgstr ""
+#~ "Le style semi-transparent pour le barre d'applications, le menu de "
+#~ "recherche, et les dossiers dans le menu des applications."
+
+#~ msgid "Disables the blur from the panel when entering the overview."
+#~ msgstr ""
+#~ "Désactive le flou du de la barre supérieure lorsqu'on est dans l'aperçu."
+
+#~ msgid ""
+#~ "Use a light text for the panel, useful when using gnome-shell's light "
+#~ "theme."
+#~ msgstr ""
+#~ "Utilise un texte clair pour le panneau, utile lorsque l'on utilise le "
+#~ "thème clair de GNOME Shell."
+
+#~ msgid ""
+#~ "Override the background of the panel to use a transparent or semi-"
+#~ "transparent one.\n"
+#~ "Recommended unless you want to customize your GNOME theme."
+#~ msgstr ""
+#~ "Remplacer le fond de la barre supérieure par un fond transparent/semi-"
+#~ "transparent.\n"
+#~ "Recommandé à moins que vous vouliez personnaliser votre thème GNOME."
+
+#~ msgid "The transparent/semi-transparent style for the panel background."
+#~ msgstr ""
+#~ "Le style transparent/semi-transparent pour le fond de la barre supérieure."
+
+#~ msgid "Various options to provide compatibility with other extensions."
+#~ msgstr ""
+#~ "Des options diverses pour permettre de rester compatible avec d'autres "
+#~ "extensions."
+
+#~ msgid "The pipeline to be used with this component."
+#~ msgstr "La pipeline utilisée par le composant."
+
+#~ msgid ""
+#~ "Change the blur of the lockscreen to use this extension's preferences."
+#~ msgstr ""
+#~ "Utilise les préférences de l'extension pour le flou de l'écran de "
+#~ "verrouillage."
+
+#~ msgid ""
+#~ "Add blur to the background of the window selector in the screenshot UI."
+#~ msgstr ""
+#~ "Ajoute du flou au fond d'écran de l'espace de sélection de fenêtres, dans "
+#~ "l'outil de capture d'écran."
+
+#~ msgid "Make the window-list extension blurred, if it is used."
+#~ msgstr "Rend l'extension window-list floutée, si elle est utilisée."
+
+#~ msgid "Make the coverflow alt-tab extension blurred, if it is used."
+#~ msgstr ""
+#~ "Ajoute un flou à l’extension Coverflow Alt-Tab si elle est utilisée."
+
+#~ msgid "Donate"
+#~ msgstr "Faire un don"
+
+#~ msgid "Blur effects"
+#~ msgstr "Effets de flou"
+
+#~ msgid "Texture effects"
+#~ msgstr "Effets de texture"
+
+#~ msgid "Window Name"
+#~ msgstr "Nom de la fenêtre"
+
+#~ msgid "Select window"
+#~ msgstr "Choix de la fenêtre"
+
+#~ msgid "Pick a window or select it by its classname."
+#~ msgstr "Choisissez une fenêtre ou sélectionnez-la par son nom de classe."
+
+#~ msgid "Applications blur"
+#~ msgstr "Flou des applications"
+
+#~ msgid "Enable all by default"
+#~ msgstr "Active tout par défaut"
+
+#~ msgid "Adds blur behind all windows by default."
+#~ msgstr "Ajoute du flou derrière toutes les fenêtres par défaut."
+
+#~ msgid "Whitelist"
+#~ msgstr "Liste blanche"
+
+#~ msgid ""
+#~ "A list of windows to blur.\n"
+#~ "Use * to match any sequence of characters (e.g., Firefox* or *Code*), "
+#~ "and ? for a single one."
+#~ msgstr ""
+#~ "Une liste de fenêtres à flouter.\n"
+#~ "Le caractère * correspond à n'importe quelle séquence de caractères (par "
+#~ "exemple, Firefox* ou *Code*), et ? à un seul caractère."
+
+#~ msgid "Blacklist"
+#~ msgstr "Liste noire"
+
+#~ msgid ""
+#~ "A list of windows not to blur.\n"
+#~ "Use * to match any sequence of characters (e.g., Firefox* or *Code*), "
+#~ "and ? for a single one."
+#~ msgstr ""
+#~ "Une liste de fenêtres à ne pas flouter.\n"
+#~ "Le caractère * correspond à n'importe quelle séquence de caractères (par "
+#~ "exemple, Firefox* ou *Code*), et ? à un seul caractère."
+
+#~ msgid "Dash"
+#~ msgstr "Barre d'applications"
+
+#~ msgid "Include advanced effects"
+#~ msgstr "Inclure les effets avancés"
+
+#~ msgid "Other"
+#~ msgstr "Autres"
+
+#~ msgid "Lockscreen blur"
+#~ msgstr "Flou de l'écran de verrouillage"
+
+#~ msgid "Screenshot blur"
+#~ msgstr "Flou de l'outil capture d'écran"
+
+#~ msgid "Window list extension blur"
+#~ msgstr "Flou de l'extension Window List"
+
+#~ msgid "Coverflow Alt-Tab extension blur"
+#~ msgstr "Flouter l’extension Coverflow Alt-Tab"
+
+#~ msgid "Debug"
+#~ msgstr "Débogage"
+
+#~ msgid ""
+#~ "Makes the extension verbose in logs, activate when you need to report an "
+#~ "issue."
+#~ msgstr ""
+#~ "Rend l'extension verbeuse dans les journaux systèmes, activez-cela pour "
+#~ "rendre compte d'un problème."
+
+#~ msgid "Reset preferences"
+#~ msgstr "Remise à zéro des préférences"
+
+#~ msgid "Background blur"
+#~ msgstr "Flouter l'arrière-plan"
+
+#~ msgid "Application folder blur"
+#~ msgstr "Flou des dossiers dans le menu des applications"
+
+#~ msgid "Panel blur"
+#~ msgstr "Flou de la barre supérieure"
+
+#~ msgid "Pipeline name"
+#~ msgstr "Nom de la pipeline"
+
+#~ msgid "Manage effects"
+#~ msgstr "Gérer les effets"
+
+#~ msgid ""
+#~ "Each component uses a pipeline, which can be chosen in the corresponding "
+#~ "tab. Here you can create, modify and delete the pipelines and their "
+#~ "effects."
+#~ msgstr ""
+#~ "Chaque composant utilise une pipeline, qui peut être choisi dans l'onglet "
+#~ "correspondant. Vous pouvez ici créer, modifier et supprimer les pipelines "
+#~ "et leurs effets."
+
+#~ msgid "Add Pipeline"
+#~ msgstr "Ajouter une pipeline"
+
+#~ msgid "Enable corner rounding on maximized and fullscreen"
+#~ msgstr ""
+#~ "Activer l'arrondis des coins sur les fenêtres maximisées et en plein écran"
+
+#~ msgid "Performance"
+#~ msgstr "Performance"
+
+#~ msgid "Various options to tweak the performance."
+#~ msgstr "Options multiples pour ajuster les performances."
+
+#~ msgid "Sigma"
+#~ msgstr "Sigma"
+
+#~ msgid "The intensity of the blur."
+#~ msgstr "L'intensité du flou."
+
+#~ msgid "Blur the top panel using the background image."
+#~ msgstr "Floute la barre supérieure en utilisant l'image de fond d'écran."
+
+#~ msgid "Dash to Dock blur"
+#~ msgstr "Flou de Dash to Dock"
+
+#~ msgid "Blur the background of the Dash to Dock extension, if it is used."
+#~ msgstr "Floute le fond de l'extension Dash to Dock, si elle est installée."
+
+#~ msgid ""
+#~ "Makes the background either transparent or semi-transparent, disable this "
+#~ "to use Dash to Dock preferences instead."
+#~ msgstr ""
+#~ "Rend le fond soit transparent ou semi-transparent, désactivez ceci pour "
+#~ "que les préférences Dash to Dock soit utilisées."
+
+#~ msgid "Disables the blur from Dash to Dock when entering the overview."
+#~ msgstr "Désactiver le flou de Dash to Dock lorsqu'on ouvre l'aperçu."
+
+#~ msgid ""
+#~ "The color to blend in. The blending amount is controled by the opacity of "
+#~ "the color."
+#~ msgstr ""
+#~ "La couleur à mixer. La valeur de mixage est contrôlée par l'opacité de la "
+#~ "couleur."
+
+#~ msgid "The brightness to add of remove to the image."
+#~ msgstr "La luminosité à ajouter ou enlever à l'image."
+
+#~ msgid "Multiply brightness"
+#~ msgstr "Multiplier la luminosité"
+
+#~ msgid ""
+#~ "The brightness multiplicator of the image, so that 0 means no brightness "
+#~ "and 2 means infinite brightness."
+#~ msgstr ""
+#~ "Le facteur de multiplication de la luminosité, tel que 0 soit une "
+#~ "luminosité nulle et 2 une luminosité infinie."
+
+#~ msgid "The contrast of the image in regard to the center of the contrast."
+#~ msgstr ""
+#~ "Le contraste de l'image, par rapport au niveau choisi de centre du "
+#~ "contraste."
+
+#~ msgid ""
+#~ "The saturation of the image, so that 0 means no saturation and 2 means "
+#~ "infinite saturation."
+#~ msgstr ""
+#~ "La saturation de l'image, telle que 0 soit une saturation nulle et 2 une "
+#~ "saturation infinie."
+
+#~ msgid ""
+#~ "An effect that downscales the image and put it on the top-left corner."
+#~ msgstr ""
+#~ "Un effet qui met l’image à l’échelle inférieure et la place dans l’angle "
+#~ "supérieur gauche."
+
+#~ msgid "Converts the image from RGBA colorspace to HSLA."
+#~ msgstr "Convertit l’image de l’espace de couleur RGBA vers HSLA."
+
+#~ msgid "Converts the image from HSLA colorspace to RGBA."
+#~ msgstr "Convertit l’image de l’espace de couleur HSLA vers RGBA."
+
+#~ msgid "Resets preferences of Blur my Shell irreversibly."
+#~ msgstr ""
+#~ "Remet à zéro les préférences de Blur my Shell de manière irréversible."
+
+#~ msgid "Does not disable the blur in overview, best used with static blur."
+#~ msgstr ""
+#~ "Ne désactive pas le flou lorsqu'on est dans l'aperçu, à utiliser de "
+#~ "préférence avec un flou statique."
+
+#~ msgid "Shape effects"
+#~ msgstr "Effets de forme"
+
+#~ msgid "Native gaussian blur"
+#~ msgstr "Flou gaussien natif"
+
+#~ msgid ""
+#~ "An optimized blur effect that smoothly blends pixels within a given "
+#~ "radius."
+#~ msgstr ""
+#~ "Un effet de flou optimisé qui mixe les pixels dans un certain rayon de "
+#~ "manière lisse."
+
+#~ msgid "Gaussian blur (advanced effect)"
+#~ msgstr "Flou gaussien (effet avancé)"
+
+#~ msgid ""
+#~ "A blur effect that smoothly blends pixels within a given radius. This "
+#~ "effect is more precise, but way less optimized."
+#~ msgstr ""
+#~ "Un effet de flou qui mixe les pixels dans un certain rayon de manière "
+#~ "lisse. Cet effet est plus précis, mais bien moins optimisé."
+
+#~ msgid ""
+#~ "The intensity of the blur effect. The bigger it is, the slower it will be."
+#~ msgstr "L'intensité du flou. Plus elle est haute, plus l'effet sera lent."
+
+#~ msgid "Monte Carlo blur"
+#~ msgstr "Flou de Monte Carlo"
+
+#~ msgid ""
+#~ "A blur effect that mimics a random walk, by picking pixels further and "
+#~ "further away from its origin and mixing them all together."
+#~ msgstr ""
+#~ "Un effet de flou qui imite une marche aléatoire, en choisissant des "
+#~ "pixels de plus en plus loin de son origine et en les mixant ensemble."
+
+#~ msgid ""
+#~ "The maximum travel distance for each step in the random walk. A higher "
+#~ "value will make the blur more randomized."
+#~ msgstr ""
+#~ "La distance parcourue maximal pour chaque pas dans la marche aléatoire. "
+#~ "Une valeur plus haute rendra le flou plus aléatoire."
+
+#~ msgid "Iterations"
+#~ msgstr "Itérations"
+
+#~ msgid ""
+#~ "The number of iterations. The more there are, the smoother the blur is."
+#~ msgstr "Le nombre d'itérations. Plus il y en a, plus le flou sera lisse."
+
+#~ msgid "Use base pixel"
+#~ msgstr "Utiliser le pixel de départ"
+
+#~ msgid ""
+#~ "Whether or not the original pixel is counted for the blur. If it is, the "
+#~ "image will be more legible."
+#~ msgstr ""
+#~ "Compte ou non le pixel d'origine dans le flou. S'il est compté, l'image "
+#~ "sera plus lisible."
+
+#~ msgid "Prefer closer pixels"
+#~ msgstr "Préférer des pixels plus proches"
+
+#~ msgid ""
+#~ "Whether or not the pixels that are closer to the original pixel will have "
+#~ "more weight."
+#~ msgstr ""
+#~ "Les pixels les plus proches du pixel d'origine auront ou non plus de "
+#~ "poids."
+
+#~ msgid ""
+#~ "An effect that adds a random noise. Prefer the Monte Carlo blur for a "
+#~ "more organic effect if needed."
+#~ msgstr ""
+#~ "Un effet qui ajoute un bruit aléatoire. Si un effet plus organique est "
+#~ "voulu, préférez le flou de Monte Carlo."
+
+#~ msgid "Corner"
+#~ msgstr "Coin"
+
+#~ msgid ""
+#~ "An effect that draws corners. Add it last not to have the other effects "
+#~ "perturb the corners."
+#~ msgstr ""
+#~ "Un effet qui dessine des coins. Ajoutez-le en dernier afin qu'il ne soit "
+#~ "pas perturbé par les autres effets."
+
+#~ msgid ""
+#~ "The radius of the corner. GNOME apps use a radius of 12 px by default."
+#~ msgstr ""
+#~ "Le rayon du coin. Les applications GNOME utilisent un rayon de 12 px par "
+#~ "défaut."
+
+#~ msgid "Top corners"
+#~ msgstr "Coins du haut"
+
+#~ msgid "Whether or not to round the top corners."
+#~ msgstr "Arrondir ou non les coins du haut."
+
+#~ msgid "Bottom corners"
+#~ msgstr "Coins du bas"
+
+#~ msgid "Whether or not to round the bottom corners."
+#~ msgstr "Arrondir ou non les coins du bas."
+
+#~ msgid ""
+#~ "Adds blur to the applications.\n"
+#~ "To get the best results possible, although with reduced performances, you "
+#~ "can choose the option “No artifact” in the “Other → Hack level” tab."
+#~ msgstr ""
+#~ "Ajoute du flou aux applications.\n"
+#~ "Pour obtenir les meilleurs résultats possible, mais avec des performances "
+#~ "réduites, vous pouvez choisir l'option « Pas d'artefacts » dans l'onglet "
+#~ "« Autres → Astuces de performances »."
+
+#~ msgid ""
+#~ "The dynamic blur is slower and only compatible with a gaussian blur "
+#~ "effect, but shows content behind windows."
+#~ msgstr ""
+#~ "Le flou dynamique est plus lent et est seulement compatible avec un effet "
+#~ "de flou gaussien, mais il montre le contenu derrière les fenêtres."
+
+#~ msgid ""
+#~ "In order to use rounded corners, please install the GNOME Rounded Blur "
+#~ "library."
+#~ msgstr ""
+#~ "Afin d'utiliser des coins arrondis, veuillez installer la librairie GNOME "
+#~ "Rounded Blur."
+
+#~ msgid ""
+#~ "The dynamic blur is slower and only compatible with a gaussian blur "
+#~ "effect."
+#~ msgstr ""
+#~ "Le flou dynamique est plus lent et seulement compatible avec un flou "
+#~ "gaussien."
+
+#~ msgid "Hack level"
+#~ msgstr "Astuces de performances"
+
+#~ msgid ""
+#~ "Changes the behaviour of the dynamic blur effect. The default value is "
+#~ "highly recommended.\n"
+#~ "The “No artifact” option will entirely disable clipped redraws in GNOME "
+#~ "shell, and will impact your computer performances significantly."
+#~ msgstr ""
+#~ "Change le comportement de l'effet de flou dynamique. La valeur par défaut "
+#~ "est très recommandée.\n"
+#~ "L'option « Pas d’artefacts » désactivera entièrement les actualisations "
+#~ "saccadées dans GNOME shell, et impactera les performances de votre "
+#~ "ordinateur de manière significative."
+
+#~ msgid "High performances"
+#~ msgstr "Hautes performances"
+
+#~ msgid "Default"
+#~ msgstr "Par défaut"
+
+#~ msgid "No artifact"
+#~ msgstr "Sans artefact"
+
+#~ msgid "Disable when a window is near"
+#~ msgstr "Désactiver lorsqu'une fenêtre est proche"
+
+#~ msgid "Disables the transparency of the panel when a window is near it."
+#~ msgstr ""
+#~ "Désactive la transparence de la barre supérieure lorsqu'une fenêtre est "
+#~ "proche."
+
+#~ msgid "A list of windows to blur."
+#~ msgstr "Une liste de fenêtres à flouter."
+
+#~ msgid "A list of windows not to blur."
+#~ msgstr "Une liste d'applications à ne pas flouter."
+
+#~ msgid "Gaussian blur"
+#~ msgstr "Flou gaussien"
+
+#~ msgid "Divider"
+#~ msgstr "Diviseur"
+
+#~ msgid ""
+#~ "Adds blur to the applications.\n"
+#~ "To get the best results possible, although with reduced performances, you "
+#~ "can choose the option “No artifact” in the “Other → Hack level” tab.\n"
+#~ "        "
+#~ msgstr ""
+#~ "Ajoute du flou aux applications.\n"
+#~ "Afin d'obtenir les meilleurs résultats possibles, mais avec des "
+#~ "performances réduites, vous pouvez choisir l'option « Pas d'artefacts » "
+#~ "dans l'ongler « Autres → Astuces de performance ».\n"
+#~ "        "
+
+#~ msgid "Applications blur (beta)"
+#~ msgstr "Flou des applications (bêta)"
+
+#~ msgid ""
+#~ "Adds blur to the applications. This is still beta functionality.\n"
+#~ "To get the best results possible, make sure to choose the option “No "
+#~ "artifact” in the “General → Hack level” preference.\n"
+#~ "        "
+#~ msgstr ""
+#~ "Ajoute du flou aux applications. Ceci est une fonctionnalité bêta.\n"
+#~ "Pour obtenir les meilleurs résultats possibles, assurez vous de choisir "
+#~ "l'option \"Sans artefact\" pour le paramètre “Général → Hack level”.\n"
+#~ "        "
+
+#~ msgid ""
+#~ "Adds blur behind all windows by default.\n"
+#~ "Not recommended because of performance and stability issues."
+#~ msgstr ""
+#~ "Ajoute du flou derrière toutes les fenêtres par défaut.\n"
+#~ "Non recommandé en raison de problèmes de performance et de stabilité."
+
+#~ msgid "Customize properties"
+#~ msgstr "Éditer les paramètres"
+
+#~ msgid ""
+#~ "Uses customized blur properties, instead of the ones set in the General "
+#~ "page."
+#~ msgstr ""
+#~ "Utilise les paramètres de flou ci-dessous, plutôt que ceux définis dans "
+#~ "les préférences générales."
+
+#~ msgid ""
+#~ "Changes the color of the blur. The opacity of the color controls how much "
+#~ "it is blended into the blur effect."
+#~ msgstr ""
+#~ "Change la couleur du flou. L'opacité de la couleur contrôle son degré de "
+#~ "fusion avec le flou."
+
+#~ msgid "Noise amount"
+#~ msgstr "Quantité de bruit"
+
+#~ msgid ""
+#~ "The amount of noise to add to the blur effect, useful on low-contrast "
+#~ "screens or for aesthetic purpose."
+#~ msgstr ""
+#~ "La quantité de bruit visuel à ajouter au flou, utile pour des écrans à "
+#~ "faible contraste ou dans un but esthétique."
+
+#~ msgid "Noise lightness"
+#~ msgstr "Luminosité du bruit"
+
+#~ msgid "The lightness of the noise added to the blur effect."
+#~ msgstr "La luminosité du bruit ajouté au flou."
+
+#~ msgid "Notice"
+#~ msgstr "Notice"
+
+#~ msgid ""
+#~ "Noise and color can't be activated on dynamically blurred components, "
+#~ "such as this one."
+#~ msgstr ""
+#~ "Le bruit visuel et la couleur ne peuvent pas être activés sur des "
+#~ "composants dont le flou est dynamique, tel que celui-ci."
+
+#~ msgid "Static blur"
+#~ msgstr "Flou statique"
+
+#~ msgid ""
+#~ "Uses a static blurred image, can be used with rounding effect.\n"
+#~ "<b>Important notice:</b> with this activated, you should not use a big "
+#~ "sigma value as it will deteriorate performances."
+#~ msgstr ""
+#~ "Utilise une image de flou statique, peut être utilisé avec un effet "
+#~ "d'arrondi des coins.\n"
+#~ "<b>Notice importante :</b> avec ceci activé, vous ne devriez pas utiliser "
+#~ "une valeur de sigma trop grande car cela détériorerait les performances."
+
+#~ msgid "Rounded corner radius"
+#~ msgstr "Rayon de l'arrondi du coin"
+
+#~ msgid "The radius for the rounding effect. Only available with static blur."
+#~ msgstr ""
+#~ "Le rayon de l'effet d'arrondi du coin. N'est disponible qu'avec un flou "
+#~ "statique."
+
+#~ msgid "General"
+#~ msgstr "Général"
+
+#~ msgid "Blur preferences"
+#~ msgstr "Préférences du flou"
+
+#~ msgid "Global blur preferences, used by all components by default."
+#~ msgstr ""
+#~ "Les préférences globales de l'effet de flou, utilisées par tous les "
+#~ "composants par défaut."
+
+#~ msgid "Color and noise effects"
+#~ msgstr "Effets de bruit et de couleur"
+
+#~ msgid ""
+#~ "Globally disables noise and color effects which may improve performance "
+#~ "on low-end systems."
+#~ msgstr ""
+#~ "Désactive globalement les effets de bruit et de couleur ce qui peut "
+#~ "améliorer les performances pour des systèmes bas de gamme."
+
+#~ msgid ""
+#~ "Changes the behaviour of the dynamic blur effect.\n"
+#~ "The default value is highly recommended unless you use application blur, "
+#~ "in which case “No artifact” is better.\n"
+#~ "This option will entirely disable clipped redraws in GNOME shell, and may "
+#~ "impact performance significantly but will completely fix the blur effect."
+#~ msgstr ""
+#~ "Change le comportement de l’effet de flou dynamique.\n"
+#~ "La valeur par défaut est hautement recommandée à moins que vous n'ayez "
+#~ "activé le flou d'application, dans ce cas \"Sans artefact\" conseillé.\n"
+#~ "Cette option désactivera entièrement les actualisations saccadées dans "
+#~ "GNOME shell, et pourrait impacter significativement les performances mais "
+#~ "corrigera complètement l'effet de flou."
+
+#~ msgid "High quality"
+#~ msgstr "Haute qualité"
+
+#~ msgid "Uses a static blurred image, more performant and stable."
+#~ msgstr "Utilise une image statique, plus stable et performant."
+
+#~ msgid "Uses a static blurred image, can be used with rounding effect."
+#~ msgstr ""
+#~ "Utilise une image statique à flouter, peut être utilisé en adéquation "
+#~ "avec un arrondi des bords."
+
+#~ msgid ""
+#~ "Add blur to the applications. This is still a beta functionnality.\n"
+#~ "To get the best results possible, make sure to choose option “No "
+#~ "artefact” in the “General → Hack level” preference.\n"
+#~ "        "
+#~ msgstr ""
+#~ "Ajoute du flou aux applications. C'est une fonctionnalité bêta.\n"
+#~ "Pour obtenir les meilleurs résultats possibles, choisissez l'option « Pas "
+#~ "d'artéfact » dans l'onglet « General → Astuces de performances »\n"
+#~ "        "
+
+#~ msgid ""
+#~ "Makes the background semi-transparent, disable this to use Dash to Dock "
+#~ "preferences instead."
+#~ msgstr ""
+#~ "Rend le fond semi-transparent, désactivez cela pour utiliser les "
+#~ "préférences de Dash to Dock à la place."
+
+#~ msgid "Performances"
+#~ msgstr "Performances"
+
+#~ msgid "Various options to tweak the performances."
+#~ msgstr "Différentes options pour ajuster les performances."
+
+#~ msgid ""
+#~ "Permits to disable globally the use of noise and color effects, this may "
+#~ "improve performances for low-end graphic."
+#~ msgstr ""
+#~ "Permet de désactiver entièrement les effets de bruit et de couleur, cela "
+#~ "peut améliorer légèrement les performances des terminaux les moins "
+#~ "performants."
+
+#~ msgid ""
+#~ "Changes the behaviour of dynamic blur effect.\n"
+#~ "Default value is very recommended, unless you use application blur in "
+#~ "which case “No artefact” is better.\n"
+#~ "This option will entirely disable clipped redraws from GNOME shell, and "
+#~ "may impact performances significantly but will entirely fix the blur "
+#~ "effect."
+#~ msgstr ""
+#~ "Change le comportement de l'effet de flou dynamique.\n"
+#~ "La valeur par défaut est très recommandée, sauf si vous floutez les "
+#~ "applications, auquel cas « Pas d'artefact » est meilleur.\n"
+#~ "Cette option désactivera entièrement les repeintes partielles de GNOME "
+#~ "shell, et pourrait impacter les performances mais réglera entièrement "
+#~ "l'effet de flou."
+
+#~ msgid "No artefact"
+#~ msgstr "Pas d'artéfact"
+
+#~ msgid ""
+#~ "The semi-transparent style for the dash, search entry/results, and "
+#~ "applications folders."
+#~ msgstr ""
+#~ "Le style semi-transparent à utiliser pour le dash, la barre et les "
+#~ "résultats de recherche, et les dossier d'applications."
+
+#~ msgid "Applications folder blur"
+#~ msgstr "Flou des dossiers d'applications"
+
+#~ msgid "Makes the background of folder icons blurred."
+#~ msgstr "Floute le fond des icônes de dossiers d'applications."
+
+#~ msgid "Dialog opacity"
+#~ msgstr "Opacité du dialogue"
+
+#~ msgid "The opacity of the applications folder popup."
+#~ msgstr "L'opacité du fond de la fenêtre contextuelle."
+
+#~ msgid ""
+#~ "Override the background of the panel to use a transparent one.\n"
+#~ "Recommended unless you want to customize your GNOME theme."
+#~ msgstr ""
+#~ "Passe outre le fond du panneau pour utiliser un fond transparent.\n"
+#~ "Recommandé sauf si vous voulez personnaliser votre thème GNOME."
+
+#~ msgid ""
+#~ "Add blur to the applications. This is still a beta functionnality, is "
+#~ "quite buggy and is only applied to the apps that ask it, or to the ones "
+#~ "set in the whitelist below."
+#~ msgstr ""
+#~ "Ajoute du flou aux applications. Fonctionnalité bêta, assez fragile et "
+#~ "qui n'est qu'appliquée aux applications qui le demandent, ou celles "
+#~ "désignées dans la liste blanche ci-dessous."
+
+#~ msgid ""
+#~ "Changes the behaviour of dynamic blur effect. Default value is very "
+#~ "recommended."
+#~ msgstr ""
+#~ "Change le comportement du flou dynamique vis-à-vis des artefacts. La "
+#~ "valeur par défaut est très recommandée."
+
+#~ msgid "Disables the blur from the panel when a window is near it."
+#~ msgstr ""
+#~ "Désactive le flou du panneau lorsqu'une fenêtre le touche, par exemple en "
+#~ "plein écran."
+
+#~ msgid ""
+#~ "A list of the applications to blur, one per line. To get an application "
+#~ "class name, under xorg you can use `xprop|grep WM_CLASS` and paste the "
+#~ "last name here."
+#~ msgstr ""
+#~ "Une liste des applications à flouter, une par ligne. Pour avoir le nom "
+#~ "d'une application, sous xorg vous pouvez utiliser `xprop|grep WM_CLASS` "
+#~ "et coller ici le dernier nom fourni."

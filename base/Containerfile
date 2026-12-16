@@ -1,7 +1,8 @@
 # phoenix-desktop's own base: what Bluefin's build made (tools/base.sh), finished as an image to install
 ARG BUILT
 FROM scratch AS ctx
-COPY finish.sh /finish.sh
+COPY finish.sh numbers.py /
+COPY numbers /numbers
 
 FROM ${BUILT}
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx /ctx/finish.sh

@@ -48,14 +48,23 @@ tools/bluefin.sh update
 The first command lists the commits since the one in `bluefin/UPSTREAM`. The second replaces `bluefin/`. Read the difference before you
 commit it: it is code that runs when your system is built.
 
+## The numbers of users and groups
+
+Files know their owner by number only. Packages take the next free number when they are installed, so one package more or less could give
+Docker's files in `/var` to another group after an update. `base/numbers/` therefore lists the number of every user and group, taken from
+Universal Blue's `bluefin-dx:stable`, and `base/numbers.py` sets them at the end of each build, files included.
+
+A new name that is in no list gets a number made from the name, the same one in every build, and the build prints the line to add. Never
+change or reuse a number that is in the list.
+
 ## What comes next
 
 1. The base is published as `ghcr.io/derlocke-ng/phoenix-base` and `phoenix-base-dx`, signed as the other images are.
-2. An image on that base is started in a virtual machine.
-3. The numbers of users and groups are taken from the image before, so that a package that comes or goes does not change who owns the files
-   in `/var`. Universal Blue's publishing step does that for Bluefin.
-4. phoenix-desktop is built on it. Computers keep their image address and notice nothing but the update.
-5. Universal Blue's `silverblue-main` is replaced by Fedora's own image, if it ends one day.
+2. Logging in, and a disk that a Tang server unlocks at boot, are tried on it in a virtual machine. Installing it on an empty disk and
+   starting it with Secure Boot on worked there on 16 December 2026. No real computer has run it yet.
+3. phoenix-desktop is built on it, and its own build ends with the step for the numbers above, too. Computers keep their image address and
+   notice nothing but the update.
+4. Universal Blue's `silverblue-main` is replaced by Fedora's own image, if it ends one day.
 
 ## Licences
 

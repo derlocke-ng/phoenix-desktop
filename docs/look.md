@@ -1,0 +1,43 @@
+# The look and feel
+
+A new user of this image finds a desktop that is set up: dark, with the dock on the left, windows that snap into a layout, and a file
+manager that shows lists. This page says what is set, and how to change it.
+
+Everything here is a default. Change any of it in *Settings*, in the app itself or in *Extensions*, and your choice stays, also after an
+update of the image. A user who had other settings before the image came keeps them too.
+
+## What is set
+
+| Where | Default |
+|---|---|
+| Style | dark, also for older apps (`adw-gtk3-dark`); accent colour blue; Papirus-Dark icons |
+| Top bar | the clock shows seconds, the calendar week numbers |
+| Dock | on the left and always shown, icons of 38 px, on every monitor, with the trash |
+| Windows | new windows open in the middle; a double click on the title bar maximises, a middle click minimises |
+| Tiling | [Tiling Shell](https://github.com/domferr/tilingshell) is on: drag a window and choose a place in the layout. GNOME's own snapping to the screen's edges is off, so the two do not fight |
+| Mouse and keys | no pointer acceleration; the hot corner is on; a middle click pastes the selection |
+| Files | list view, newest change first, with size, type, owner, group and permissions; folders show how many items they hold |
+| Power | the screen goes dark after 15 minutes; a computer on power does not go to sleep by itself |
+| Privacy | no problem reports are sent |
+
+Bluefin's own extensions stay in the image. Of them, *Blur my Shell*, *GSConnect* and the *Logo menu* are off by default; switch them on in
+*Extensions*.
+
+## What is not set
+
+The keyboard layout, the language, the wallpaper and the apps in the dock are yours: the image sets none of them.
+
+## Where it is in the image
+
+| File | Holds |
+|---|---|
+| `/usr/share/glib-2.0/schemas/zz1-kiwi-look.gschema.override` | the style, windows, keys, Files and power |
+| `/etc/dconf/db/distro.d/50-kiwi-look` | the dock and Tiling Shell |
+| `/usr/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com` | Tiling Shell, from its project's release |
+
+To see a default, and to go back to it:
+
+```bash
+gsettings get org.gnome.desktop.interface color-scheme
+gsettings reset org.gnome.desktop.interface color-scheme
+```

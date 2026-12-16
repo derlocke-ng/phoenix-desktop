@@ -9,6 +9,7 @@ but only for a computer that can reach it.
 | Page | For | What it covers |
 |---|---|---|
 | [Opening the disk at boot](unlock-at-boot.md) | everyone | what the boot image carries, how a disk is bound, how to check it, limits |
+| [The look and feel](look.md) | everyone | what a new user's desktop is set to, and how to change it |
 | [The TrackPoint on a ThinkPad T14 or P14s (AMD)](thinkpad-amd.md) | owners of these ThinkPads | the two `-t14amd` images: what they change, Secure Boot, how to check it, limits |
 | [A base of its own](own-base.md) | maintainers | Bluefin Classic's build in this repository, and the base built from it |
 | [Development](development.md) | maintainers | the build steps, the checks, CI, the signing keys, publishing |

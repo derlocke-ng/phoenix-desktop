@@ -48,6 +48,37 @@ for a in rd.neednet=1 ip=dhcp; do
     grep -q "\"$a\"" <<<"$kargs" && ok "kernel argument $a" || bad "kernel argument $a missing"
 done
 
+# The look (docs/look.md): the defaults hold for a new user, and the added
+# extension is there and says that it runs on this GNOME.
+look() { GSETTINGS_BACKEND=memory gsettings get "$1" "$2" 2>/dev/null; }
+while read -r schema key want; do
+    got=$(look "$schema" "$key")
+    [ "$got" = "$want" ] && ok "default $schema $key is $want" || bad "default $schema $key is ${got:-unset}, not $want"
+done <<'DEFAULTS'
+org.gnome.desktop.interface color-scheme 'prefer-dark'
+org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+org.gnome.desktop.interface clock-show-seconds true
+org.gnome.mutter edge-tiling false
+org.gnome.nautilus.preferences default-folder-viewer 'list-view'
+DEFAULTS
+[ -d /usr/share/icons/Papirus-Dark ] && ok "icon theme Papirus-Dark" || bad "the default icon theme Papirus-Dark is not in the image"
+shell=$(rpm -q --qf '%{VERSION}' gnome-shell | cut -d. -f1)
+enabled=$(look org.gnome.shell enabled-extensions)
+for e in tilingshell@ferrarodomenico.com; do
+    d=/usr/share/gnome-shell/extensions/$e
+    grep -q "'$e'" <<<"$enabled" && ok "extension $e is on by default" || bad "extension $e is not on by default"
+    [ -s "$d/schemas/gschemas.compiled" ] && ok "extension $e has its settings" || bad "extension $e lacks compiled settings"
+    jq -e --arg v "$shell" '."shell-version" | index($v)' "$d/metadata.json" >/dev/null 2>&1 \
+        && ok "extension $e runs on GNOME $shell" || bad "extension $e does not say that it runs on GNOME $shell"
+done
+for e in $(tr -d "[]'," <<<"$enabled"); do
+    [ -d "/usr/share/gnome-shell/extensions/$e" ] || bad "extension $e is on by default but not in the image"
+done
+dock=$(dconf compile /tmp/look-db /etc/dconf/db/distro.d 2>&1 && dconf dump / 2>/dev/null; true)
+grep -q "^dock-position='LEFT'" /etc/dconf/db/distro.d/50-kiwi-look && [ -s /tmp/look-db ] \
+    && ok "the dock's defaults read" || bad "the dock's defaults do not read: $dock"
+
 # The -t14amd images: the three kernel modules for the TrackPoint are this
 # build's, signed with the key of the certificate in the image, and the boot
 # image has no other copy of them. The other images carry none of it.

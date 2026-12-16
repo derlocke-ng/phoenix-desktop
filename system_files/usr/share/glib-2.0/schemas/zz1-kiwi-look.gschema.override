@@ -1,0 +1,74 @@
+# The look and feel of this image: defaults laid over Bluefin's (zz0-bluefin-modifications.gschema.override).
+# Defaults only: a user who changes one of them in Settings keeps the change.
+# The dock's and Tiling Shell's settings are in /etc/dconf/db/distro.d/50-kiwi-look.
+
+[org.gnome.shell]
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'bazaar-integration@kolunmi.github.io', 'caffeine@patapon.info', 'dash-to-dock@micxgx.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'tilingshell@ferrarodomenico.com']
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='adw-gtk3-dark'
+icon-theme='Papirus-Dark'
+accent-color='blue'
+clock-show-seconds=true
+enable-hot-corners=true
+font-hinting='slight'
+gtk-enable-primary-paste=true
+
+[org.gnome.desktop.calendar]
+show-weekdate=true
+
+[org.gnome.desktop.peripherals.mouse]
+accel-profile='flat'
+
+[org.gnome.desktop.peripherals.touchpad]
+two-finger-scrolling-enabled=true
+
+[org.gnome.desktop.privacy]
+report-technical-problems=false
+
+[org.gnome.desktop.session]
+idle-delay=uint32 900
+
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+
+[org.gnome.desktop.wm.preferences]
+action-double-click-titlebar='toggle-maximize'
+action-middle-click-titlebar='minimize'
+action-right-click-titlebar='menu'
+focus-mode='click'
+
+# (GNOME's own tiling steps aside: Tiling Shell has these keys and the screen's edges)
+[org.gnome.desktop.wm.keybindings]
+maximize=@as []
+unmaximize=@as []
+
+[org.gnome.mutter.keybindings]
+toggle-tiled-left=@as []
+toggle-tiled-right=@as []
+
+[org.gnome.mutter]
+edge-tiling=false
+attach-modal-dialogs=false
+center-new-windows=true
+workspaces-only-on-primary=false
+
+[org.gnome.nautilus.preferences]
+default-folder-viewer='list-view'
+default-sort-order='mtime'
+default-sort-in-reverse-order=true
+recursive-search='always'
+show-create-link=true
+show-directory-item-counts='always'
+show-image-thumbnails='always'
+
+[org.gnome.nautilus.list-view]
+default-zoom-level='small'
+default-visible-columns=['name', 'size', 'type', 'owner', 'group', 'permissions', 'date_modified']
+
+[org.gnome.nautilus.icon-view]
+default-zoom-level='small'
+
+[org.gnome.nautilus.compression]
+default-compression-format='zip'

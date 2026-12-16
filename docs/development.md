@@ -15,9 +15,10 @@ images and does nothing for the others ([below](#the-kernel-modules-of-the--t14a
 
 | Script | What it does |
 |---|---|
-| `00-files.sh` | copies `system_files/` over the image's root: the dracut file and the kernel arguments |
+| `00-files.sh` | copies `system_files/` over the image's root: the dracut file, the kernel arguments and the defaults of the look |
 | `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between an image and its `-dx` image, with or without `-nvidia-open` |
 | `20-packages.sh` | installs clevis and the desktop's packages (GParted, btop, the Nextcloud client, the Papirus icon themes, `ntsync-autoload`) from Fedora, the Kanidm client from the openSUSE project `network:idm`, and VeraCrypt from its own releases |
+| `22-look.sh` | adds the Tiling Shell extension from its project's release, checked against its sum, and compiles the defaults of [the look](look.md) |
 | `25-t14amd.sh` | in the `-t14amd` images only: takes the modules from `kmods.sh`, the files in `system_files_t14amd/` and the modules' certificate |
 | `30-initramfs.sh` | builds the boot image again, with the same `dracut` call as Bluefin's own build |
 | `40-signature-policy.sh` | adds the signing key and the rules that make computers check it ([below](#how-computers-check-the-signature)) |

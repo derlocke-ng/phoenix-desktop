@@ -1,0 +1,23 @@
+# The dock and the tiling of this image, laid over Bluefin's (06-bluefin-dash-to-dock-extension).
+# Defaults only, as in zz1-kiwi-look.gschema.override.
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='LEFT'
+dock-fixed=true
+extend-height=false
+dash-max-icon-size=38
+icon-size-fixed=true
+show-trash=true
+multi-monitor=true
+apply-custom-theme=false
+custom-background-color=false
+customize-alphas=true
+min-alpha=0.0
+max-alpha=0.65
+disable-overview-on-startup=false
+
+[org/gnome/shell/extensions/tilingshell]
+enable-snap-assist=true
+enable-autotiling=false
+active-screen-edges=false
+show-indicator=true

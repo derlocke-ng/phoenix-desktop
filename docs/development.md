@@ -10,7 +10,7 @@ The build follows Universal Blue's
 starts from a Bluefin image and runs `build/build.sh` in one step, so the image
 adds one layer on top of Bluefin's layers. Before that, a build stage of its
 own runs `build/kmods.sh`, which builds kernel modules for the two `-t14amd`
-images and does nothing for the others ([below](#the-kernel-modules-of-the--t14amd-images)).
+images and does nothing for the others ([below](#the-kernel-modules-of-the-thinkpad-images)).
 `build.sh` runs the numbered scripts in `build/` in order:
 
 | Script | What it does |
@@ -91,7 +91,7 @@ network. `just size` needs the Bluefin base image locally, which
 Each published image gets the tags `stable`, `stable-YYYYMMDD` and `YYYYMMDD`,
 so a computer can go back to an earlier week with `bootc switch`.
 
-## The kernel modules of the -t14amd images
+## The kernel modules of the ThinkPad images
 
 [The TrackPoint on a ThinkPad T14 or P14s (AMD)](thinkpad-amd.md) says what the
 modules are for. `build/kmods.sh` builds them in a stage of the `Containerfile`

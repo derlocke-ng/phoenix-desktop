@@ -38,6 +38,13 @@ user)
         "$kiwi" install --user "$app" < /dev/null || failed=1
     done
     [ "$failed" = 0 ] || exit 1
+    # the GNOME extensions these apps brought: on, from the next login (a running GNOME does not know a new one yet)
+    for ext in "$HOME"/.local/share/gnome-shell/extensions/*@kiwi-network.eu; do
+        [ -d "$ext" ] || continue
+        on=$(gsettings get org.gnome.shell enabled-extensions)
+        case "$on" in *"'${ext##*/}'"*) continue ;; "@as []" | "[]") on="['${ext##*/}']" ;; *) on="${on%]}, '${ext##*/}']" ;; esac
+        gsettings set org.gnome.shell enabled-extensions "$on"
+    done
     mkdir -p "${mark%/*}" && touch "$mark"
     ;;
 *) echo "usage: kiwi-setup system | user" >&2; exit 2 ;;

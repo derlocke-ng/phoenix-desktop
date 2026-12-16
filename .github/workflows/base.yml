@@ -1,19 +1,19 @@
 ---
-# phoenix-desktop's own base (docs/own-base.md): takes Bluefin Classic's newest state over, builds phoenix-base and
-# phoenix-base-dx from it, compares them with Bluefin's, cuts them into layers by package, and on main publishes and signs them.
+# phoenix-desktop's own base (docs/own-base.md): Fedora's newest image and packages, then the recipes of Universal Blue and Bluefin
+# Classic, kept in this repository. Builds phoenix-base and phoenix-base-dx, compares them with Bluefin's, cuts them into layers by
+# package, and on main publishes and signs them.
 #
 #   pull request            build, compare and cut what the pull request holds; nothing is published
-#   push to main, weekly    the same with Bluefin's newest commit, then push, sign, check the signature, move the stable tag,
-#                           and keep that commit here (bluefin/)
+#   push to main, weekly    the same with the recipes' newest commits, then push, sign, check the signature, move the stable tag,
+#                           and keep those commits here (bluefin/, ublue-main/)
 #
-# When Bluefin's newest commit does not build, the one kept here does: the base goes on, with a warning. When Bluefin is no
-# longer there, the same.
+# When the newest recipes do not build, or are no longer there, the ones kept here are built. Fedora is new every time either way.
 name: Build the own base
 
 on:
   pull_request:
     branches: [main]
-    paths: ["bluefin/**", "base/**", "tools/**", "tests/check-numbers.py", ".github/workflows/base.yml"]
+    paths: ["bluefin/**", "ublue-main/**", "base/**", "tools/**", "tests/check-numbers.py", ".github/workflows/base.yml"]
   push:
     branches: [main]
     paths: ["base/**", "tools/base.sh", ".github/workflows/base.yml"]
@@ -34,24 +34,29 @@ env:
 
 jobs:
   newest:
-    name: Bluefin's newest commit
+    name: The recipes' newest commits
     runs-on: ubuntu-26.04
     outputs:
-      commit: ${{ steps.look.outputs.commit }}
+      commits: ${{ steps.look.outputs.commits }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Look
         id: look
         run: |
-          ours=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
-          new=$ours
-          if [ "$PUBLISH" = true ]; then
-            new=$(git ls-remote https://github.com/ublue-os/bluefin HEAD | cut -f1) || true
-            [ -n "$new" ] || { echo "::warning::ublue-os/bluefin does not answer: the base is built from the commit kept here"; new=$ours; }
-          fi
-          echo "ours $ours, to build $new"
-          echo "commit=$new" >> "$GITHUB_OUTPUT"
+          kept() { grep -v '^#' "$1/UPSTREAM" | head -1 | cut -d' ' -f2; }
+          new=""
+          for x in "bluefin bluefin" "main ublue-main"; do
+            read -r repo folder <<< "$x"
+            c=""
+            if [ "$PUBLISH" = true ]; then
+              c=$(git ls-remote "https://github.com/ublue-os/$repo" HEAD | cut -f1) || true
+              [ -n "$c" ] || echo "::warning::ublue-os/$repo does not answer: built from the commit kept here"
+            fi
+            new="$new ${c:-$(kept "$folder")}"
+          done
+          echo "kept here: $(kept bluefin) $(kept ublue-main); to build:$new"
+          echo "commits=${new# }" >> "$GITHUB_OUTPUT"
 
   base:
     name: Build ${{ matrix.name }}
@@ -87,25 +92,26 @@ jobs:
         id: build
         env:
           GITHUB_TOKEN: ${{ github.token }} # only for GitHub's limit on downloads without a login
-          NEWEST: ${{ needs.newest.outputs.commit }}
+          NEWEST: ${{ needs.newest.outputs.commits }}
           FLAVOR: ${{ matrix.flavor }}
         run: |
           build() { sudo --preserve-env=GITHUB_TOKEN env "PATH=$PATH" tools/base.sh build "$FLAVOR"; }
-          ours=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
+          ours="$(for f in bluefin ublue-main; do grep -v '^#' $f/UPSTREAM | head -1 | cut -d' ' -f2; done | paste -sd' ')"
           took=$ours
           if [ "$NEWEST" != "$ours" ]; then
-            if tools/bluefin.sh update "$NEWEST" && build; then
+            # shellcheck disable=SC2086 # two commits
+            if tools/bluefin.sh update $NEWEST && build; then
               took=$NEWEST
             else
-              echo "::warning::Bluefin at ${NEWEST:0:12} does not build here: built from ${ours:0:12}, the commit kept here"
-              git checkout -q -- bluefin && git clean -fdq bluefin
+              echo "::warning::The newest recipes ($NEWEST) do not build here: built from the ones kept ($ours), on today's Fedora"
+              git checkout -q -- bluefin ublue-main && git clean -fdq bluefin ublue-main
               build
             fi
           else
             build
           fi
           echo "${FLAVOR:-base}=$took" >> "$GITHUB_OUTPUT"
-          echo "${{ matrix.name }}: Bluefin at \`${took:0:12}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ matrix.name }}: recipes at \`$took\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Compare with Bluefin
         shell: bash # with pipefail: without it, tee's success hid a comparison that failed
@@ -158,7 +164,7 @@ jobs:
           test "$(skopeo inspect --format '{{.Digest}}' "docker://$image:stable")" = "$DIGEST"
 
   keep:
-    name: Keep Bluefin's commit here
+    name: Keep the recipes here
     needs: [newest, base]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
@@ -169,15 +175,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Keep it
         env:
-          NEWEST: ${{ needs.newest.outputs.commit }}
+          NEWEST: ${{ needs.newest.outputs.commits }}
           BASE: ${{ needs.base.outputs.base }}
           DX: ${{ needs.base.outputs.dx }}
         run: |
           # (both images were built and published from it: else it is not kept)
-          ours=$(grep -v '^#' bluefin/UPSTREAM | head -1 | cut -d' ' -f2)
+          ours="$(for f in bluefin ublue-main; do grep -v '^#' $f/UPSTREAM | head -1 | cut -d' ' -f2; done | paste -sd' ')"
           [ "$BASE" = "$NEWEST" ] && [ "$DX" = "$NEWEST" ] && [ "$NEWEST" != "$ours" ] || { echo "nothing new to keep"; exit 0; }
-          tools/bluefin.sh update "$NEWEST"
+          # shellcheck disable=SC2086 # two commits
+          tools/bluefin.sh update $NEWEST
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A bluefin
-          git commit -q -m "bluefin/: Bluefin at ${NEWEST:0:12}" -m "Both base images were built, compared and published from it."
+          git add -A bluefin ublue-main
+          git commit -q -m "The recipes of Bluefin and Universal Blue as of $(date -u +%F)" -m "Both base images were built, compared and published from them."
           git push

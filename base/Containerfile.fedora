@@ -1,0 +1,5 @@
+# Fedora, as new as it is today: its newest image, and on top every package Fedora has released since. Security fixes come from here,
+# whatever becomes of the projects whose recipes follow (ublue-main/, bluefin/). The kernel is theirs to choose (a module has to fit it)
+ARG FROM
+FROM ${FROM}
+RUN dnf5 -y upgrade --refresh --exclude='kernel*' && dnf5 clean all && rm -rf /var/cache/* /var/log/* /var/lib/dnf /tmp/* && ostree container commit

@@ -7,7 +7,7 @@ themselves and update themselves from then on.
 |---|---|
 | [Kiwi Apps](https://github.com/derlocke-ng/kiwi-updater) (`kiwi`) | installs and updates the others, and any other Kiwi app |
 | [Kiwi Agent](https://github.com/derlocke-ng/kiwi-agent) | shows this computer's network, VPN, disk and updates, and joins it to a network with a code |
-| [Kiwi Kill Switch](https://github.com/derlocke-ng/kiwi-killswitch) | keeps traffic from leaving beside the VPN. It is off until you switch it on |
+| [Kiwi Kill Switch](https://github.com/derlocke-ng/kiwi-killswitch) | keeps traffic from leaving beside the VPN. It is off until you or your network switch it on |
 | [Fullscreen Avoider NG](https://github.com/derlocke-ng/fullscreen-avoider-ng) | moves the top bar to another monitor while one shows a fullscreen window |
 
 ## When they arrive

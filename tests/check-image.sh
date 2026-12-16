@@ -72,6 +72,8 @@ for e in tilingshell@ferrarodomenico.com; do
     jq -e --arg v "$shell" '."shell-version" | index($v)' "$d/metadata.json" >/dev/null 2>&1 \
         && ok "extension $e runs on GNOME $shell" || bad "extension $e does not say that it runs on GNOME $shell"
 done
+semodule -l 2>/dev/null | grep -qx kiwi-kanidm2 && [ "$(matchpathcon -n /run/kanidm-unixd/sock 2>/dev/null | cut -d: -f3)" = kanidm_unixd_var_run_t ] \
+    && ok "SELinux lets the login screen ask the Kanidm client" || bad "SELinux: no rule for the Kanidm client's socket"
 apps=/usr/share/flatpak/preinstall.d/kiwi.preinstall
 [ "$(grep -c '^\[Flatpak Preinstall ' $apps 2>/dev/null)" -ge 25 ] && systemctl is-enabled -q flatpak-preinstall.service \
     && ok "$(grep -c '^\[Flatpak Preinstall ' $apps) apps install at the first start" || bad "the apps of the first start"

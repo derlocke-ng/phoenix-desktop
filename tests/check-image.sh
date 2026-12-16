@@ -81,6 +81,11 @@ for a in $(tr -d "[]'," <<<"$pinned"); do
         || [ "$a" = com.microsoft.VSCode.desktop ] || bad "the dock pins $a, which nothing installs"
 done
 [ ! -e /usr/share/dbus-1/services/com.nextcloudgmbh.Nextcloud.service ] && ok "opening Files does not start the Nextcloud client" || bad "opening Files starts the Nextcloud client"
+k=/usr/share/kiwi/kiwi-updater
+[ -s $k/install.sh ] && [ -s $k/get-kiwi.sh ] && ok "kiwi-updater $(cat $k/RELEASE) for the first start" || bad "kiwi-updater is not in the image"
+[ -x /usr/libexec/kiwi-setup ] && systemd-analyze verify /usr/lib/systemd/system/kiwi-setup.service 2>/dev/null \
+    && [ -e /usr/lib/systemd/system/multi-user.target.wants/kiwi-setup.service ] && [ -e /usr/lib/systemd/user/graphical-session.target.wants/kiwi-setup.service ] \
+    && ok "the Kiwi apps set themselves up" || bad "kiwi-setup does not run by itself"
 sleep_conf=$(systemd-analyze cat-config systemd/sleep.conf 2>/dev/null)
 for a in AllowSuspend AllowHibernation AllowSuspendThenHibernate AllowHybridSleep; do
     [ "$(grep "^$a=" <<<"$sleep_conf" | tail -1)" = "$a=no" ] && ok "$a=no" || bad "sleep is not off: $a"

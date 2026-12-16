@@ -1,0 +1,44 @@
+#!/usr/bin/bash
+# Sets up kiwi-updater and the image's Kiwi apps, once (docs/kiwi-apps.md). kiwi-updater lives in /usr/local, /etc and the
+# person's home, not in the image, so it updates itself as on any other system. The image holds only a copy of a signed release
+# (build/24-kiwi.sh), and that fetches kiwi-updater's newest release itself and checks its signature before anything of it runs.
+#
+#   kiwi-setup system   by kiwi-setup.service, as root: the root part, and the root halves of the apps that have one
+#   kiwi-setup user     by the user service of the same name: the person's part, and the apps
+#
+# Without Internet it fails, and systemd tries again two minutes later. When all is there a mark says so: from then on this does
+# nothing, so what a person removes or changes stays as they left it.
+set -euo pipefail
+src=/usr/share/kiwi/kiwi-updater
+wanted() { cat /usr/share/kiwi/apps.d/*.list /etc/kiwi/apps.d/*.list 2>/dev/null | sed 's/#.*//' | tr -s '[:space:]' '\n' | grep -E '^[a-z0-9][a-z0-9-]*$' | sort -u; }
+
+case "${1:-}" in
+system)
+    mark=/var/lib/kiwi-setup/done
+    [ ! -e "$mark" ] || exit 0
+    [ -x /usr/local/bin/kiwi ] || bash "$src/install.sh" install --with-system=auto
+    # (an app without a root half says so and is left to the person's part)
+    failed=0
+    for app in $(wanted); do
+        scopes=$(/usr/local/bin/kiwi info "$app" 2>/dev/null | sed -n 's/^ *[Ss]copes\{0,1\}: *//p' | head -n 1)
+        case "$scopes" in *system*) /usr/local/bin/kiwi install --system "$app" < /dev/null || failed=1 ;; esac
+    done
+    [ "$failed" = 0 ] || exit 1
+    mkdir -p "${mark%/*}" && touch "$mark"
+    ;;
+user)
+    # a person's session only: not the login screen's, nor a service account's
+    case "$HOME" in /home/* | /var/home/*) ;; *) exit 0 ;; esac
+    mark=${XDG_STATE_HOME:-$HOME/.local/state}/kiwi-setup/done
+    [ ! -e "$mark" ] || exit 0
+    kiwi=$HOME/.local/bin/kiwi
+    [ -x "$kiwi" ] || bash "$src/get-kiwi.sh" --minimal
+    failed=0
+    for app in $(wanted); do
+        "$kiwi" install --user "$app" < /dev/null || failed=1
+    done
+    [ "$failed" = 0 ] || exit 1
+    mkdir -p "${mark%/*}" && touch "$mark"
+    ;;
+*) echo "usage: kiwi-setup system | user" >&2; exit 2 ;;
+esac

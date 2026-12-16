@@ -57,6 +57,7 @@ Boot they need one more step.
 | `kanidm-unixd-clients` | the Kanidm client for logins with the network's accounts, from the openSUSE repository that Kanidm's guide names for Fedora; it is installed, not set up |
 | `gparted`, `btop`, `nextcloud-client`, `papirus-icon-theme-dark`, `ntsync-autoload` | for the desktop: a partition editor, a monitor for the terminal, the Nextcloud client with its extension for the Files app, the Papirus icon themes, and the kernel's ntsync module loaded at every start, which Wine and Proton use |
 | the look and feel | a new user's desktop is set up: dark, the dock on the left, Tiling Shell for the windows, Files as a list. All of it defaults that a user can change: [The look and feel](docs/look.md) |
+| the Kiwi apps | kiwi-updater, Kiwi Agent, the kill switch and Fullscreen Avoider NG, set up at the first start: [The Kiwi apps](docs/kiwi-apps.md) |
 | `veracrypt` | VeraCrypt, for its encrypted volumes; the newest release from VeraCrypt's own packages for Fedora, checked against VeraCrypt's signing key |
 | the image's name | `PRETTY_NAME` in `/usr/lib/os-release` says Phoenix Desktop, so kiwi-server's client agent reports it by that name |
 | the signing key and its rules | updates are only taken when they carry this repository's signature (see [Signing](#signing)) |

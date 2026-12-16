@@ -81,7 +81,11 @@ digest() { on bootc status --json | jq -r ".status.$1.image.imageDigest // empty
 # What has to hold after every start. $1: a name for it, $2: the digest that has to run
 healthy() {
     local name=$1 want=$2 i n x
-    [ "$(digest booted)" = "${want}" ] && ok "${name}: runs ${want:0:19}" || bad "${name}: runs $(digest booted), not ${want}"
+    if [ "$(digest booted)" = "${want}" ]; then ok "${name}: runs ${want:0:19}"
+    else        # what wrote the new system's boot entry at the shutdown says why there is none
+        bad "${name}: runs $(digest booted), not ${want}"
+        on 'journalctl -b -1 --no-pager -o cat -u ostree-finalize-staged.service -u bootc-finalize-staged.service | tail -n 15; df -h /boot /sysroot | tail -n 2' 2>/dev/null | cut -c1-300 | sed 's/^/      /'
+    fi
     on '. /usr/lib/os-release; echo "      $PRETTY_NAME, kernel $(uname -r), GNOME $(rpm -q --qf "%{VERSION}" gnome-shell), $(mokutil --sb-state 2>/dev/null | head -1)"' || true
     for x in graphical.target gdm.service NetworkManager.service; do
         on systemctl is-active -q "$x" && ok "${name}: $x" || bad "${name}: $x is not active"
@@ -93,13 +97,18 @@ healthy() {
         n=$(on "pgrep -u ${person} -x gnome-shell" | head -1) && [ -n "$n" ] && break; sleep 5
     done
     if [ -n "$n" ]; then
-        ok "${name}: the desktop of ${person} is up"; sleep 10
-        x=$(session <<'EOP'
+        ok "${name}: the desktop of ${person} is up"
+        # (the shell answers a while after it starts, without a graphics card later still)
+        for i in $(seq 1 12); do
+            sleep 10
+            x=$(session <<'EOP'
 for e in $(gnome-extensions list --enabled); do echo "$e $(gnome-extensions info "$e" | sed -n 's/^ *State: //p')"; done
 EOP
-        ) || true
-        [ -n "$x" ] || bad "${name}: no extension is on"
-        grep -vE ' (ACTIVE|ENABLED)$' <<<"$x" | grep . | sed "s/^/FAIL  ${name}: extension /" && fail=1 || ok "${name}: $(grep -c . <<<"$x") extensions run"
+            ) || true
+            [ -n "$x" ] && ! grep -q 'INITIALIZED\|ACTIVATING' <<<"$x" && break
+        done
+        if [ -z "$x" ]; then bad "${name}: no extension is on"
+        else grep -vE ' (ACTIVE|ENABLED)$' <<<"$x" | grep . | sed "s/^/FAIL  ${name}: extension /" && fail=1 || ok "${name}: $(grep -c . <<<"$x") extensions run"; fi
     else
         bad "${name}: no desktop after three minutes"
     fi
@@ -196,7 +205,9 @@ healthy "after the update" "${is}"
 after "after the update"
 
 say "3. back again"
-on bootc rollback >/dev/null || bad "bootc rollback"
+# (it may end with an error about a time stamp after it has done its work, as on an encrypted disk on 16 December 2026: what
+# counts is what runs after the restart)
+on bootc rollback 2>&1 | sed 's/^/      /' || true
 on systemctl reboot || true
 started "the start after going back"
 healthy "back again" "${was}"

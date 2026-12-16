@@ -22,6 +22,10 @@ set -euo pipefail
 
 dnf5 install -y clevis clevis-luks clevis-dracut
 dnf5 install -y gparted btop nextcloud-client papirus-icon-theme-dark ntsync-autoload
+# Files asks every cloud client over D-Bus for its folders, and that started the Nextcloud client: a new user who opened
+# Files got its login window, and an autostart entry with it. Without this file only a client that runs is asked, and one
+# that is set up runs from the login on.
+rm /usr/share/dbus-1/services/com.nextcloudgmbh.Nextcloud.service
 
 # Fedora has no Kanidm package. Kanidm's own guide (installing_client_tools)
 # points Fedora to the openSUSE Build Service project network:idm; dnf checks

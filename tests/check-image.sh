@@ -72,6 +72,15 @@ for e in tilingshell@ferrarodomenico.com; do
     jq -e --arg v "$shell" '."shell-version" | index($v)' "$d/metadata.json" >/dev/null 2>&1 \
         && ok "extension $e runs on GNOME $shell" || bad "extension $e does not say that it runs on GNOME $shell"
 done
+apps=/usr/share/flatpak/preinstall.d/kiwi.preinstall
+[ "$(grep -c '^\[Flatpak Preinstall ' $apps 2>/dev/null)" -ge 25 ] && systemctl is-enabled -q flatpak-preinstall.service \
+    && ok "$(grep -c '^\[Flatpak Preinstall ' $apps) apps install at the first start" || bad "the apps of the first start"
+pinned=$(look org.gnome.shell favorite-apps)
+for a in $(tr -d "[]'," <<<"$pinned"); do
+    [ -e "/usr/share/applications/$a" ] || grep -qx "\[Flatpak Preinstall ${a%.desktop}\]" /usr/share/flatpak/preinstall.d/*.preinstall \
+        || [ "$a" = com.microsoft.VSCode.desktop ] || bad "the dock pins $a, which nothing installs"
+done
+[ ! -e /usr/share/dbus-1/services/com.nextcloudgmbh.Nextcloud.service ] && ok "opening Files does not start the Nextcloud client" || bad "opening Files starts the Nextcloud client"
 sleep_conf=$(systemd-analyze cat-config systemd/sleep.conf 2>/dev/null)
 for a in AllowSuspend AllowHibernation AllowSuspendThenHibernate AllowHybridSleep; do
     [ "$(grep "^$a=" <<<"$sleep_conf" | tail -1)" = "$a=no" ] && ok "$a=no" || bad "sleep is not off: $a"

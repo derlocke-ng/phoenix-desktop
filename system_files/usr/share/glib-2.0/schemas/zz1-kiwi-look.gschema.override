@@ -3,6 +3,8 @@
 # The dock's and Tiling Shell's settings are in /etc/dconf/db/distro.d/50-kiwi-look.
 
 [org.gnome.shell]
+# (an app that is not installed, such as Visual Studio Code outside the -dx images, is left out by the dock)
+favorite-apps=['io.missioncenter.MissionCenter.desktop', 'org.gnome.Settings.desktop', 'io.github.kolunmi.Bazaar.desktop', 'org.gnome.Nautilus.desktop', 'org.mozilla.firefox.desktop', 'org.mozilla.thunderbird_esr.desktop', 'org.gnome.Ptyxis.desktop', 'com.microsoft.VSCode.desktop', 'org.gnome.TextEditor.desktop']
 enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'bazaar-integration@kolunmi.github.io', 'caffeine@patapon.info', 'dash-to-dock@micxgx.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'tilingshell@ferrarodomenico.com']
 
 [org.gnome.desktop.interface]

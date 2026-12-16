@@ -16,6 +16,7 @@ update of the image. A user who had other settings before the image came keeps t
 | Windows | new windows open in the middle; a double click on the title bar maximises, a middle click minimises |
 | Tiling | [Tiling Shell](https://github.com/domferr/tilingshell) is on: drag a window and choose a place in the layout. Five layouts come with the image: four quarters, which every monitor starts with, two halves, a half and two quarters, two rows, three rows. GNOME's own snapping to the screen's edges is off, so the two do not fight |
 | Mouse and keys | no pointer acceleration; the hot corner is on; a middle click pastes the selection |
+| Apps | 28 apps from Flathub at the first start with Internet, among them Firefox, Thunderbird, Mission Center, a text editor, viewers for documents, pictures and videos, Extension Manager and Gear Lever for AppImages. The dock has Mission Center, Settings, Bazaar (the app store), Files, Firefox, Thunderbird, the terminal and the text editor |
 | Files | list view, newest change first, with size, type, owner, group and permissions; folders show how many items they hold |
 | Power | the screen goes dark after 15 minutes. The computer never sleeps: no suspend and no hibernation, from any menu, key or timer. Closing the lid locks the screen; with a second screen attached it does nothing |
 | Privacy | no problem reports are sent |
@@ -41,13 +42,14 @@ replaces it.
 
 ## What is not set
 
-The keyboard layout, the language, the wallpaper and the apps in the dock are yours: the image sets none of them.
+The keyboard layout, the language and the wallpaper: this image sets none of them. The wallpaper is Bluefin's, a new one each month.
 
 ## Where it is in the image
 
 | File | Holds |
 |---|---|
 | `/usr/share/glib-2.0/schemas/zz1-kiwi-look.gschema.override` | the style, windows, keys, Files and power |
+| `/usr/share/flatpak/preinstall.d/kiwi.preinstall` | the apps. One that you remove stays removed |
 | `/etc/dconf/db/distro.d/50-kiwi-look` | the dock, and Tiling Shell with its layouts |
 | `/usr/lib/systemd/sleep.conf.d/50-kiwi-no-sleep.conf`, `/usr/lib/systemd/logind.conf.d/50-kiwi-lid.conf` | no sleep, and what the lid does |
 | `/usr/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com` | Tiling Shell, from its project's release |

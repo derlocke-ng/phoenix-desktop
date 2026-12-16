@@ -1,7 +1,7 @@
 ---
 # phoenix-desktop's own base (docs/own-base.md): Fedora's newest image and packages, then the recipes of Universal Blue and Bluefin
 # Classic, kept in this repository. Builds phoenix-base and phoenix-base-dx, compares them with Bluefin's, cuts them into layers by
-# package, and on main publishes and signs them.
+# package, updates a virtual machine from the published image to the new one and back, and on main publishes and signs them.
 #
 #   pull request            build, compare and cut what the pull request holds; nothing is published
 #   push to main, weekly    the same with the recipes' newest commits, then push, sign, check the signature, move the stable tag,
@@ -13,7 +13,7 @@ name: Build the own base
 on:
   pull_request:
     branches: [main]
-    paths: ["bluefin/**", "ublue-main/**", "base/**", "tools/**", "tests/check-numbers.py", ".github/workflows/base.yml"]
+    paths: ["bluefin/**", "ublue-main/**", "base/**", "tools/**", "tests/check-numbers.py", "tests/upgrade.sh", ".github/workflows/base.yml"]
   push:
     branches: [main]
     paths: ["base/**", "tools/base.sh", ".github/workflows/base.yml"]
@@ -159,9 +159,25 @@ jobs:
           sudo env "PATH=$PATH" "PREVIOUS=$previous" tools/base.sh chunk "${{ matrix.flavor }}"
           df -h / | tail -1
 
+      # From the published base, or from Bluefin while there is none: the move a computer on Bluefin makes
+      - name: The upgrade from the published image, and the way back
+        run: |
+          set -o pipefail
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf > /dev/null
+          old="$IMAGE_REGISTRY/${{ matrix.name }}:stable"
+          skopeo inspect "docker://$old" >/dev/null 2>&1 || old="ghcr.io/ublue-os/bluefin${{ matrix.flavor && '-' }}${{ matrix.flavor }}:stable"
+          sudo tests/upgrade.sh "$old" "localhost/${{ matrix.name }}:chunked" | tee /tmp/upgrade.txt
+      - name: What the upgrade test says
+        if: always()
+        run: |
+          [ ! -s /tmp/upgrade.txt ] || { echo '```'; cat /tmp/upgrade.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Log in to ghcr.io
         if: env.PUBLISH == 'true'
-        run: echo "$TOKEN" | sudo podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin && echo "$TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin && echo "$TOKEN" | skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        # one login, read by all three: with one each, podman's (as root) left a file skopeo could not read (16 December 2026)
+        run: |
+          echo "$TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "REGISTRY_AUTH_FILE=$HOME/.docker/config.json" >> "$GITHUB_ENV"
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -171,7 +187,7 @@ jobs:
         if: env.PUBLISH == 'true'
         run: |
           day=$(date -u +%Y%m%d)
-          sudo podman push --digestfile=/tmp/digest "localhost/${{ matrix.name }}:chunked" "$IMAGE_REGISTRY/${{ matrix.name }}:stable-$day"
+          sudo --preserve-env=REGISTRY_AUTH_FILE podman push --digestfile=/tmp/digest "localhost/${{ matrix.name }}:chunked" "$IMAGE_REGISTRY/${{ matrix.name }}:stable-$day"
           echo "digest=$(sudo cat /tmp/digest)" >> "$GITHUB_OUTPUT"
 
       - name: Keep copies of what the recipe takes from Universal Blue's images

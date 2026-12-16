@@ -3,8 +3,9 @@
 # -nvidia-open or with -t14amd), checks them, and on main pushes them to
 # ghcr.io/derlocke-ng and signs them with cosign.
 #
-#   pull request          build and check only, nothing is pushed
-#   push to main, weekly  build, check, push, sign, check the signature, then
+#   pull request          build, check, and the upgrade a computer makes; nothing
+#                         is pushed
+#   push to main, weekly  the same, then push, sign, check the signature, and
 #                         move the stable tag
 #
 # Signing needs the repository secrets COSIGN_PRIVATE_KEY and COSIGN_PASSWORD
@@ -87,6 +88,19 @@ jobs:
 
       - name: Size
         run: just size "${{ matrix.variant }}" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      # A virtual machine runs the published image, updates to this one, and
+      # goes back (tests/upgrade.sh). What fails here is never published.
+      - name: The upgrade from the published image, and the way back
+        run: |
+          set -o pipefail
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf > /dev/null
+          podman save --format oci-archive "localhost/${IMAGE_NAME}:stable" | sudo podman load -q
+          sudo tests/upgrade.sh "${IMAGE_REGISTRY}/${IMAGE_NAME}:stable" "localhost/${IMAGE_NAME}:stable" | tee /tmp/upgrade.txt
+      - name: What the upgrade test says
+        if: always()
+        run: |
+          [ ! -s /tmp/upgrade.txt ] || { echo '```'; cat /tmp/upgrade.txt; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Log in to ghcr.io
         if: env.PUBLISH == 'true'

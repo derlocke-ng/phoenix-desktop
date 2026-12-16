@@ -55,6 +55,7 @@ cleanup() {
     rm -rf "${work}"
 }
 trap cleanup EXIT
+podman rm -f phoenix-upgrade-registry >/dev/null 2>&1 || true      # (one left by a run that was cut off)
 rm -rf "${work}"; mkdir -p "${work}"
 
 login() { ssh -i "${work}/key" -p "${port}" -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no \

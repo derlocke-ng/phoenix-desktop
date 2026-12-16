@@ -17,6 +17,8 @@ max-alpha=0.65
 disable-overview-on-startup=false
 
 [org/gnome/shell/extensions/tilingshell]
+# five layouts: four quarters (first, so every monitor starts with it), two halves, a half and two quarters, two rows, three rows
+layouts-json='[{"id":"2344495","tiles":[{"x":0,"y":0,"width":0.5002689618074233,"height":0.5004784688995215,"groups":[1,3]},{"x":0.5002689618074233,"y":0,"width":0.49973103819257697,"height":0.5004784688995215,"groups":[2,1]},{"x":0.5002689618074233,"y":0.5004784688995215,"width":0.49973103819257697,"height":0.4995215311004785,"groups":[2,1]},{"x":0,"y":0.5004784688995215,"width":0.5002689618074233,"height":0.4995215311004785,"groups":[3,1]}]},{"id":"2307721","tiles":[{"x":0,"y":0,"width":0.49973103819257664,"height":1,"groups":[1]},{"x":0.49973103819257664,"y":0,"width":0.5002689618074228,"height":1,"groups":[1]}]},{"id":"2327931","tiles":[{"x":0,"y":0,"width":0.5002689618074233,"height":1,"groups":[1]},{"x":0.5002689618074233,"y":0,"width":0.49973103819257697,"height":0.4995215311004785,"groups":[2,1]},{"x":0.5002689618074233,"y":0.4995215311004785,"width":0.49973103819257697,"height":0.5004784688995215,"groups":[2,1]}]},{"id":"252312","tiles":[{"x":0,"y":0,"width":1,"height":0.49976470588235294,"groups":[1]},{"x":0,"y":0.49976470588235294,"width":1,"height":0.5002352941176471,"groups":[1]}]},{"id":"5093105","tiles":[{"x":0,"y":0,"width":1,"height":0.3331764705882353,"groups":[2]},{"x":0,"y":0.6668235294117647,"width":1,"height":0.3331764705882353,"groups":[1]},{"x":0,"y":0.3331764705882353,"width":1,"height":0.3336470588235294,"groups":[2,1]}]}]'
 enable-snap-assist=true
 enable-autotiling=false
 active-screen-edges=false

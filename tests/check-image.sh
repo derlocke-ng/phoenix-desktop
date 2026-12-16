@@ -72,6 +72,18 @@ for e in tilingshell@ferrarodomenico.com; do
     jq -e --arg v "$shell" '."shell-version" | index($v)' "$d/metadata.json" >/dev/null 2>&1 \
         && ok "extension $e runs on GNOME $shell" || bad "extension $e does not say that it runs on GNOME $shell"
 done
+sleep_conf=$(systemd-analyze cat-config systemd/sleep.conf 2>/dev/null)
+for a in AllowSuspend AllowHibernation AllowSuspendThenHibernate AllowHybridSleep; do
+    [ "$(grep "^$a=" <<<"$sleep_conf" | tail -1)" = "$a=no" ] && ok "$a=no" || bad "sleep is not off: $a"
+done
+lid=$(systemd-analyze cat-config systemd/logind.conf 2>/dev/null | grep '^HandleLidSwitch=' | tail -1)
+[ "$lid" = HandleLidSwitch=lock ] && ok "closing the lid locks the screen" || bad "the lid: ${lid:-nothing set}"
+python3 - <<'PY' && ok "Tiling Shell's layouts read, the four quarters first" || bad "Tiling Shell's layouts do not read"
+import json, re, sys
+m = re.search(r"^layouts-json='(.*)'$", open("/etc/dconf/db/distro.d/50-kiwi-look").read(), re.M)
+layouts = json.loads(m.group(1))
+sys.exit(0 if len(layouts) == 5 and len(layouts[0]["tiles"]) == 4 and all(abs(sum(t["width"] * t["height"] for t in l["tiles"]) - 1) < 0.01 for l in layouts) else 1)
+PY
 for e in $(tr -d "[]'," <<<"$enabled"); do
     [ -d "/usr/share/gnome-shell/extensions/$e" ] || bad "extension $e is on by default but not in the image"
 done

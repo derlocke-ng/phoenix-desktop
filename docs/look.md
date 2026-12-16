@@ -14,14 +14,30 @@ update of the image. A user who had other settings before the image came keeps t
 | Top bar | the clock shows seconds, the calendar week numbers |
 | Dock | on the left and always shown, icons of 38 px, on every monitor, with the trash |
 | Windows | new windows open in the middle; a double click on the title bar maximises, a middle click minimises |
-| Tiling | [Tiling Shell](https://github.com/domferr/tilingshell) is on: drag a window and choose a place in the layout. GNOME's own snapping to the screen's edges is off, so the two do not fight |
+| Tiling | [Tiling Shell](https://github.com/domferr/tilingshell) is on: drag a window and choose a place in the layout. Five layouts come with the image: four quarters, which every monitor starts with, two halves, a half and two quarters, two rows, three rows. GNOME's own snapping to the screen's edges is off, so the two do not fight |
 | Mouse and keys | no pointer acceleration; the hot corner is on; a middle click pastes the selection |
 | Files | list view, newest change first, with size, type, owner, group and permissions; folders show how many items they hold |
-| Power | the screen goes dark after 15 minutes; a computer on power does not go to sleep by itself |
+| Power | the screen goes dark after 15 minutes. The computer never sleeps: no suspend and no hibernation, from any menu, key or timer. Closing the lid locks the screen; with a second screen attached it does nothing |
 | Privacy | no problem reports are sent |
 
 Bluefin's own extensions stay in the image. Of them, *Blur my Shell*, *GSConnect* and the *Logo menu* are off by default; switch them on in
 *Extensions*.
+
+## A laptop does not sleep either
+
+A laptop with the lid closed keeps running and uses its battery. Shut it down before it goes into a bag. To have sleep back, create
+`/etc/systemd/sleep.conf.d/60-sleep.conf` and restart:
+
+```ini
+[Sleep]
+AllowSuspend=yes
+AllowHibernation=yes
+AllowSuspendThenHibernate=yes
+AllowHybridSleep=yes
+```
+
+What the lid does is in `/usr/lib/systemd/logind.conf.d/50-kiwi-lid.conf`; a file of the same name in `/etc/systemd/logind.conf.d/`
+replaces it.
 
 ## What is not set
 
@@ -32,7 +48,8 @@ The keyboard layout, the language, the wallpaper and the apps in the dock are yo
 | File | Holds |
 |---|---|
 | `/usr/share/glib-2.0/schemas/zz1-kiwi-look.gschema.override` | the style, windows, keys, Files and power |
-| `/etc/dconf/db/distro.d/50-kiwi-look` | the dock and Tiling Shell |
+| `/etc/dconf/db/distro.d/50-kiwi-look` | the dock, and Tiling Shell with its layouts |
+| `/usr/lib/systemd/sleep.conf.d/50-kiwi-no-sleep.conf`, `/usr/lib/systemd/logind.conf.d/50-kiwi-lid.conf` | no sleep, and what the lid does |
 | `/usr/share/gnome-shell/extensions/tilingshell@ferrarodomenico.com` | Tiling Shell, from its project's release |
 
 To see a default, and to go back to it:

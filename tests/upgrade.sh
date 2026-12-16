@@ -99,8 +99,9 @@ healthy() {
     done
     if [ -n "$n" ]; then
         ok "${name}: the desktop of ${person} is up"
-        # (the shell answers a while after it starts, without a graphics card later still)
-        for i in $(seq 1 12); do
+        # (the shell answers a while after it starts, without a graphics card later still: on a slow GitHub runner the whole round
+        # took twice as long as on the others, and two minutes were too short, 16 December 2026)
+        for i in $(seq 1 36); do
             sleep 10
             x=$(session <<'EOP'
 for e in $(gnome-extensions list --enabled); do echo "$e $(gnome-extensions info "$e" | sed -n 's/^ *State: //p')"; done
@@ -108,7 +109,7 @@ EOP
             ) || true
             [ -n "$x" ] && ! grep -q 'INITIALIZED\|ACTIVATING' <<<"$x" && break
         done
-        if [ -z "$x" ]; then bad "${name}: no extension is on"
+        if [ -z "$x" ]; then bad "${name}: GNOME names no extension that is on ($(session <<< 'timeout 20 gnome-extensions list --enabled 2>&1 | tail -n 1' || true))"
         else grep -vE ' (ACTIVE|ENABLED)$' <<<"$x" | grep . | sed "s/^/FAIL  ${name}: extension /" && fail=1 || ok "${name}: $(grep -c . <<<"$x") extensions run"; fi
     else
         bad "${name}: no desktop after three minutes"

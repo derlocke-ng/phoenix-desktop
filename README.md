@@ -1,7 +1,8 @@
 # phoenix-desktop
 
 phoenix-desktop is the system image for desktops and laptops in a Kiwi Network.
-It is Universal Blue's [Bluefin](https://projectbluefin.io) with two additions.
+It is [Bluefin](https://projectbluefin.io), built here from Fedora with Universal
+Blue's recipes ([a base of its own](docs/own-base.md)), with two additions.
 The first is clevis in the system and in the boot image, so that the network's
 Tang servers can open the computer's encrypted disk while it starts. A *Tang
 server* is a small server that helps unlock a disk without the passphrase, but
@@ -10,19 +11,19 @@ logging in with the network's accounts. The third is fapolicyd, installed but of
 machine agent turns it on, so that its people run only the system's programs and Flatpaks. The image is part of the
 Kiwi desktop.
 
-- Images, each on a Bluefin image:
+- Images, and the base each is built on:
 
   | Image | On | For |
   |---|---|---|
-  | `ghcr.io/derlocke-ng/phoenix-desktop:stable` | `bluefin` | AMD and Intel graphics |
-  | `ghcr.io/derlocke-ng/phoenix-desktop-dx:stable` | `bluefin-dx`, Bluefin's edition for developers | AMD and Intel graphics |
-  | `ghcr.io/derlocke-ng/phoenix-desktop-nvidia-open:stable` | `bluefin-nvidia-open` | NVIDIA graphics, with NVIDIA's open kernel driver |
-  | `ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable` | `bluefin-dx-nvidia-open` | both |
-  | `ghcr.io/derlocke-ng/phoenix-desktop-t14amd:stable` | `bluefin` | ThinkPad T14 and P14s Gen 1 and 2 with an AMD processor: kernel modules that stop the TrackPoint's stutter |
-  | `ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable` | `bluefin-dx` | the same, on Bluefin's edition for developers |
+  | `ghcr.io/derlocke-ng/phoenix-desktop:stable` | `phoenix-base` | AMD and Intel graphics |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-dx:stable` | `phoenix-base-dx`, the edition for developers | AMD and Intel graphics |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-nvidia-open:stable` | Bluefin's `bluefin-nvidia-open` | NVIDIA graphics, with NVIDIA's open kernel driver |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-dx-nvidia-open:stable` | Bluefin's `bluefin-dx-nvidia-open` | both |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-t14amd:stable` | `phoenix-base` | ThinkPad T14 and P14s Gen 1 and 2 with an AMD processor: kernel modules that stop the TrackPoint's stutter |
+  | `ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable` | `phoenix-base-dx` | the same, for developers |
 
-- Built: on every change to `main`, and every Wednesday after Bluefin's weekly
-  stable build
+- Built: on every change to `main`, and every Wednesday after the
+  weekly build of the base
 - Status: experimental. The images build and pass their checks.
   kiwi-server's install drill has installed `phoenix-desktop` in a VM. One
   real computer runs an image: a ThinkPad P14s Gen 2 AMD, on a `-t14amd`
@@ -74,7 +75,7 @@ You need podman and just. Each command takes `dx`, `nvidia`, `dx-nvidia`,
 ```bash
 just build        # localhost/phoenix-desktop:stable
 just check        # packages, boot image, kernel arguments, Kanidm
-just size         # the image's size next to Bluefin's
+just size         # the image's size next to its base
 ```
 
 ## Signing

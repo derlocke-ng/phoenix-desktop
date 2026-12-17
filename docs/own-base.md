@@ -5,7 +5,7 @@ Fedora one is called Bluefin Classic: it is still built every week, but gets no 
 it, this repository builds the same system itself, from Fedora.
 
 **Status: the base is built, compared, signed and published every week, as `ghcr.io/derlocke-ng/phoenix-base` and `phoenix-base-dx`. The
-phoenix-desktop images you install are still built on Bluefin.**
+phoenix-desktop images are built on it, except the two for NVIDIA: the base has no edition for it, so they stay on Bluefin's images.**
 
 ## What it is made of
 

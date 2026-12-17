@@ -53,6 +53,7 @@
                 "symlinks",
                 "tcpdump",
                 "tmux",
+                "toolbox",
                 "traceroute",
                 "usbmuxd",
                 "vim",
@@ -82,7 +83,7 @@
                 "totem-video-thumbnailer",
                 "gnome-software-rpm-ostree"
             ],
-            "kinoite": ["ffmpegthumbnailer", "plasma-discover-rpm-ostree"]
+            "kinoite": ["ffmpegthumbnailer", "plasma-discover-rpm-ostree", "kaccounts-fedora"]
         }
     }
 }

@@ -1,0 +1,3 @@
+# Fedora's own desktop images, the first that answers and is signed with its key is taken: IMAGE KEY
+quay.io/fedora-remix-atomic-desktops-preview/gnome base/keys/fedora-remix-preview.pub
+quay.io/fedora-atomic-desktops-preview/silverblue base/keys/fedora-atomic-preview.pub

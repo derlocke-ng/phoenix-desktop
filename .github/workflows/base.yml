@@ -1,34 +1,112 @@
 ---
-# Builds phoenix-desktop's own base (tools/base.sh) and compares its packages with the Bluefin images phoenix-desktop is
-# built on today. Nothing is published yet: docs/own-base.md says what comes next.
+# phoenix-desktop's own base (docs/own-base.md): Fedora's newest image and packages, then the recipes of Universal Blue and Bluefin
+# Classic, kept in this repository. Builds phoenix-base and phoenix-base-dx, compares them with Bluefin's, cuts them into layers by
+# package, updates a virtual machine from the published image to the new one and back, and on main publishes and signs them.
+#
+#   pull request            build, compare and cut what the pull request holds; nothing is published
+#   push to main, weekly    the same with the recipes' newest commits, then push, sign, check the signature, move the stable tag,
+#                           and keep those commits here (bluefin/, ublue-main/)
+#
+# When the newest recipes do not build, or are no longer there, the ones kept here are built. Fedora is new every time either way.
 name: Build the own base
 
 on:
   pull_request:
     branches: [main]
-    paths: ["bluefin/**", "base/**", "tools/**", "tests/check-numbers.py", ".github/workflows/base.yml"]
+    paths: ["bluefin/**", "ublue-main/**", "base/**", "tools/**", "tests/check-numbers.py", "tests/upgrade.sh", ".github/workflows/base.yml"]
+  push:
+    branches: [main]
+    paths: ["base/**", "tools/base.sh", ".github/workflows/base.yml"]
   schedule:
-    - cron: "30 10 * * 3" # Wednesdays, after the images
+    - cron: "30 2 * * 3" # Wednesdays 02:30 UTC: after Bluefin's weekly build (Tuesdays), before the phoenix-desktop images
+    - cron: "15 4 1 * *" # the first of the month: the drill without Universal Blue's servers
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+env:
+  IMAGE_REGISTRY: ghcr.io/derlocke-ng
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
 jobs:
+  # The base has to go on when Universal Blue does not: built here without any of their servers (base/alone.py), and never published.
+  # It fails while they are still there, when their recipes have changed so that it would not work
+  drill:
+    name: Without Universal Blue
+    if: github.event_name != 'schedule' || github.event.schedule == '15 4 1 * *'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Make room on the runner
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "v3.1.4"
+      - name: Build without their servers
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # two images the recipe copies files from: ours, or theirs while there is no copy yet
+          if ! skopeo list-tags docker://ghcr.io/derlocke-ng/phoenix-mirror >/dev/null 2>&1; then
+            echo "::warning::ghcr.io/derlocke-ng/phoenix-mirror cannot be read: wallpapers and brew come from Universal Blue this time"
+            export MIRROR_WALLPAPERS=ghcr.io/ublue-os/bluefin-wallpapers-gnome MIRROR_BREW=ghcr.io/ublue-os/brew
+          fi
+          UBLUE=gone tools/base.sh build dx
+      - name: What it has and what it lacks
+        shell: bash
+        run: tools/base.sh compare dx | tee -a "${GITHUB_STEP_SUMMARY}"
+
+  newest:
+    name: The recipes' newest commits
+    if: github.event.schedule != '15 4 1 * *'
+    runs-on: ubuntu-26.04
+    outputs:
+      commits: ${{ steps.look.outputs.commits }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Look
+        id: look
+        run: |
+          kept() { grep -v '^#' "$1/UPSTREAM" | head -1 | cut -d' ' -f2; }
+          new=""
+          for x in "bluefin bluefin" "main ublue-main"; do
+            read -r repo folder <<< "$x"
+            c=""
+            if [ "$PUBLISH" = true ]; then
+              c=$(git ls-remote "https://github.com/ublue-os/$repo" HEAD | cut -f1) || true
+              [ -n "$c" ] || echo "::warning::ublue-os/$repo does not answer: built from the commit kept here"
+            fi
+            new="$new ${c:-$(kept "$folder")}"
+          done
+          echo "kept here: $(kept bluefin) $(kept ublue-main); to build:$new"
+          echo "commits=${new# }" >> "$GITHUB_OUTPUT"
+
   base:
     name: Build ${{ matrix.name }}
+    needs: newest
     runs-on: ubuntu-26.04
-    timeout-minutes: 150
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
         include:
           - { flavor: "", name: phoenix-base }
           - { flavor: dx, name: phoenix-base-dx }
+    outputs: # (one per image: jobs of a matrix overwrite each other's)
+      base: ${{ steps.build.outputs.base }}
+      dx: ${{ steps.build.outputs.dx }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -40,10 +118,126 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: "v3.1.4"
+
+      # as root: cutting the image needs the containers' storage of the same user, with every owner in it
       - name: Build
+        id: build
         env:
           GITHUB_TOKEN: ${{ github.token }} # only for GitHub's limit on downloads without a login
-        run: tools/base.sh build "${{ matrix.flavor }}"
+          NEWEST: ${{ needs.newest.outputs.commits }}
+          FLAVOR: ${{ matrix.flavor }}
+        run: |
+          build() { sudo --preserve-env=GITHUB_TOKEN env "PATH=$PATH" tools/base.sh build "$FLAVOR"; }
+          ours="$(for f in bluefin ublue-main; do grep -v '^#' $f/UPSTREAM | head -1 | cut -d' ' -f2; done | paste -sd' ')"
+          took=$ours
+          if [ "$NEWEST" != "$ours" ]; then
+            # shellcheck disable=SC2086 # two commits
+            if tools/bluefin.sh update $NEWEST && build; then
+              took=$NEWEST
+            else
+              echo "::warning::The newest recipes ($NEWEST) do not build here: built from the ones kept ($ours), on today's Fedora"
+              git checkout -q -- bluefin ublue-main && git clean -fdq bluefin ublue-main
+              build
+            fi
+          else
+            build
+          fi
+          echo "${FLAVOR:-base}=$took" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.name }}: recipes at \`$took\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Compare with Bluefin
         shell: bash # with pipefail: without it, tee's success hid a comparison that failed
-        run: tools/base.sh compare "${{ matrix.flavor }}" | tee -a "${GITHUB_STEP_SUMMARY}"
+        run: sudo env "PATH=$PATH" tools/base.sh compare "${{ matrix.flavor }}" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Cut into layers
+        run: |
+          df -h / | tail -1
+          previous=""
+          if skopeo inspect "docker://$IMAGE_REGISTRY/${{ matrix.name }}:stable" >/dev/null 2>&1; then
+            previous="$IMAGE_REGISTRY/${{ matrix.name }}:stable"
+          fi
+          sudo env "PATH=$PATH" "PREVIOUS=$previous" tools/base.sh chunk "${{ matrix.flavor }}"
+          df -h / | tail -1
+
+      # From the published base, or from Bluefin while there is none: the move a computer on Bluefin makes
+      - name: The upgrade from the published image, and the way back
+        run: |
+          set -o pipefail
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf > /dev/null
+          old="$IMAGE_REGISTRY/${{ matrix.name }}:stable"
+          skopeo inspect "docker://$old" >/dev/null 2>&1 || old="ghcr.io/ublue-os/bluefin${{ matrix.flavor && '-' }}${{ matrix.flavor }}:stable"
+          sudo tests/upgrade.sh "$old" "localhost/${{ matrix.name }}:chunked" | tee /tmp/upgrade.txt
+      - name: What the upgrade test says
+        if: always()
+        run: |
+          [ ! -s /tmp/upgrade.txt ] || { echo '```'; cat /tmp/upgrade.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Log in to ghcr.io
+        if: env.PUBLISH == 'true'
+        # one login, read by all three: with one each, podman's (as root) left a file skopeo could not read (16 December 2026)
+        run: |
+          echo "$TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "REGISTRY_AUTH_FILE=$HOME/.docker/config.json" >> "$GITHUB_ENV"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The dated tag goes first. `stable` only moves after the image is signed and its signature has been checked
+      - name: Push the dated tag
+        id: push
+        if: env.PUBLISH == 'true'
+        run: |
+          day=$(date -u +%Y%m%d)
+          sudo --preserve-env=REGISTRY_AUTH_FILE podman push --digestfile=/tmp/digest "localhost/${{ matrix.name }}:chunked" "$IMAGE_REGISTRY/${{ matrix.name }}:stable-$day"
+          echo "digest=$(sudo cat /tmp/digest)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep copies of what the recipe takes from Universal Blue's images
+        if: env.PUBLISH == 'true' && matrix.flavor == ''
+        run: tools/base.sh mirror || echo "::warning::the copies could not be renewed"
+
+      - name: Sign, and check the signature
+        if: env.PUBLISH == 'true'
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          IMAGE: ghcr.io/derlocke-ng/${{ matrix.name }}@${{ steps.push.outputs.digest }}
+        run: |
+          [ -n "$COSIGN_PRIVATE_KEY" ] || { echo "::error::The repository secret COSIGN_PRIVATE_KEY is missing (docs/development.md)"; exit 1; }
+          cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY "$IMAGE"
+          cosign verify --key cosign.pub "$IMAGE" >/dev/null
+          echo "signed, and the signature belongs to cosign.pub"
+
+      - name: Move the stable tag
+        if: env.PUBLISH == 'true'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          image="$IMAGE_REGISTRY/${{ matrix.name }}"
+          skopeo copy --preserve-digests "docker://$image@$DIGEST" "docker://$image:stable"
+          test "$(skopeo inspect --format '{{.Digest}}' "docker://$image:stable")" = "$DIGEST"
+
+  keep:
+    name: Keep the recipes here
+    needs: [newest, base]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Keep it
+        env:
+          NEWEST: ${{ needs.newest.outputs.commits }}
+          BASE: ${{ needs.base.outputs.base }}
+          DX: ${{ needs.base.outputs.dx }}
+        run: |
+          # (both images were built and published from it: else it is not kept)
+          ours="$(for f in bluefin ublue-main; do grep -v '^#' $f/UPSTREAM | head -1 | cut -d' ' -f2; done | paste -sd' ')"
+          [ "$BASE" = "$NEWEST" ] && [ "$DX" = "$NEWEST" ] && [ "$NEWEST" != "$ours" ] || { echo "nothing new to keep"; exit 0; }
+          # shellcheck disable=SC2086 # two commits
+          tools/bluefin.sh update $NEWEST
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A bluefin ublue-main
+          git commit -q -m "The recipes of Bluefin and Universal Blue as of $(date -u +%F)" -m "Both base images were built, compared and published from them."
+          git push

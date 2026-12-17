@@ -1,18 +1,20 @@
 #!/usr/bin/bash
-# Bluefin Classic's build, kept in this repository under bluefin/: everything that makes ghcr.io/ublue-os/bluefin and
-# bluefin-dx out of Universal Blue's silverblue-main. With it phoenix-desktop can be built on a base of its own (base/,
-# docs/own-base.md), also when Bluefin Classic is no longer built.
+# The two recipes between Fedora and phoenix-desktop's own base, kept in this repository as files: ublue-main/ (Universal Blue's:
+# codecs, drivers, what makes silverblue-main out of Fedora's image) and bluefin/ (Bluefin Classic's, on top of it). With them the
+# base is built from Fedora itself (base/, docs/own-base.md), also when neither project is there any more.
 #
-#   tools/bluefin.sh update [COMMIT]   takes over that commit of ublue-os/bluefin (default: its newest), with the GNOME
-#                                      extensions its submodules name, as files; bluefin/UPSTREAM says which
+#   tools/bluefin.sh update [COMMIT [MAIN]]   takes over that commit of ublue-os/bluefin (default: its newest), with the GNOME
+#                                      extensions its submodules name, as files, and of ublue-os/main; UPSTREAM in each says which
 #   tools/bluefin.sh diff              what is newer there: the commits since ours that touch the build
 #
-# Nothing in bluefin/ is edited by hand: what is ours stands in base/ and is laid over it.
+# Nothing in the two folders is edited by hand: what is ours stands in base/ and is laid over it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo=https://github.com/ublue-os/bluefin
 # what the build reads; their workflows, docs and ISO settings stay out
 parts=(Containerfile build_files system_files image-versions.yml LICENSE NOTICE.common cosign.pub)
+main=https://github.com/ublue-os/main
+main_parts=(Containerfile build_files sys_files packages.json LICENSE cosign.pub)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
 case "${1:-}" in
@@ -38,13 +40,24 @@ update)
         git -C "$work/sub" archive FETCH_HEAD | tar -x -C "$new/$path"
         rm -rf "$work/sub"
     done
-    rm -rf bluefin; mv "$new" bluefin
-    echo "bluefin/ is ublue-os/bluefin at ${commit:0:12}"
+    git clone -q "${MAIN_MIRROR:-$main}" "$work/main"
+    mcommit=$(git -C "$work/main" rev-parse "${3:-HEAD}")
+    git -C "$work/main" checkout -q "$mcommit"
+    mkdir "$work/newmain"
+    for p in "${main_parts[@]}"; do
+        if [ -e "$work/main/$p" ]; then cp -a "$work/main/$p" "$work/newmain/"; else echo "bluefin.sh: $p is not there any more in ublue-os/main" >&2; exit 1; fi
+    done
+    printf '# taken over by tools/bluefin.sh; not edited by hand\n%s %s %s\n' "$main" "$mcommit" "$(git -C "$work/main" log -1 --format=%cs)" > "$work/newmain/UPSTREAM"
+    rm -rf bluefin ublue-main; mv "$new" bluefin; mv "$work/newmain" ublue-main
+    echo "bluefin/ is ublue-os/bluefin at ${commit:0:12}, ublue-main/ is ublue-os/main at ${mcommit:0:12}"
     ;;
 diff)
     read -r _ ours _ < <(grep -v '^#' bluefin/UPSTREAM | head -1)
     git clone -q --filter=blob:none "$repo" "$work/src"
     git -C "$work/src" log --oneline "$ours..HEAD" -- "${parts[@]}"
+    read -r _ ours _ < <(grep -v '^#' ublue-main/UPSTREAM | head -1)
+    git clone -q --filter=blob:none "$main" "$work/main"
+    git -C "$work/main" log --oneline "$ours..HEAD" -- "${main_parts[@]}"
     ;;
-*) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+*) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

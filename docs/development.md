@@ -80,6 +80,18 @@ the local image, and that a key which did not sign it is refused; it needs
 network. `just size` needs the Bluefin base image locally, which
 `just build` pulls.
 
+Then `tests/upgrade.sh` makes the upgrade a computer makes, in a virtual machine: it installs the
+published image on an empty disk with Secure Boot on, adds a person with files, groups and a
+container volume, updates to the new image with `bootc upgrade`, and goes back with `bootc
+rollback`. After each start the desktop has to be up with all its extensions, no service may fail
+that worked before, and everything the person and the system's users own has to be as it was. An
+image that fails is not published. A move to the next Fedora is the same update, so this is its
+test too. By hand, as root, with KVM and qemu:
+
+```bash
+sudo tests/upgrade.sh ghcr.io/derlocke-ng/phoenix-desktop:stable localhost/phoenix-desktop:stable
+```
+
 ## CI
 
 `.github/workflows/build.yml` builds the six images side by side:

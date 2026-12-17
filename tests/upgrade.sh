@@ -32,7 +32,8 @@ person=person
 
 [ "$(id -u)" = 0 ] || { echo "upgrade.sh: run it as root" >&2; exit 2; }
 [ -w /dev/kvm ] || { echo "upgrade.sh: no /dev/kvm here" >&2; exit 2; }
-firmware() { local f; for f in "$@"; do [ -s "$f" ] && { echo "$f"; return; }; done; return 1; }
+firmware() { local f; for f in "$@"; do [ -s "$f" ] && { echo "$f"; return; }; done
+    echo "upgrade.sh: no UEFI firmware at $*: name it with OVMF_CODE and OVMF_VARS" >&2; return 2; }
 code=${OVMF_CODE:-$(firmware /usr/share/OVMF/OVMF_CODE_4M.ms.fd /usr/share/OVMF/OVMF_CODE_4M.secboot.fd /usr/share/OVMF/OVMF_CODE_4M.fd)}
 vars=${OVMF_VARS:-$(firmware /usr/share/OVMF/OVMF_VARS_4M.ms.fd /usr/share/OVMF/OVMF_VARS_4M.fd)}
 

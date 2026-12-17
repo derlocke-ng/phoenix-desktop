@@ -7,8 +7,8 @@ checked, how CI publishes and signs it, and what the repository needs for that.
 
 The build follows Universal Blue's
 [image-template](https://github.com/ublue-os/image-template). The `Containerfile`
-starts from a Bluefin image and runs `build/build.sh` in one step, so the image
-adds one layer on top of Bluefin's layers. Before that, a build stage of its
+starts from a base image ([our own](own-base.md), or Bluefin's for NVIDIA) and runs `build/build.sh` in one step, so the image
+adds one layer on top of its layers. Before that, a build stage of its
 own runs `build/kmods.sh`, which builds kernel modules for the two `-t14amd`
 images and does nothing for the others ([below](#the-kernel-modules-of-the--t14amd-images)).
 `build.sh` runs the numbered scripts in `build/` in order:
@@ -74,7 +74,7 @@ the image's kernel and carry a signature that the certificate in the image
 confirms, and in every other image that nothing of them is there.
 `just check-signature` checks the published image's signature with the rules of
 the local image, and that a key which did not sign it is refused; it needs
-network. `just size` needs the Bluefin base image locally, which
+network. `just size` needs the base image locally, which
 `just build` pulls.
 
 Then `tests/upgrade.sh` makes the upgrade a computer makes, in a virtual machine: it installs the
@@ -97,7 +97,7 @@ sudo tests/upgrade.sh ghcr.io/derlocke-ng/phoenix-desktop:stable localhost/phoen
 |---|---|
 | pull request against `main` | build and check; nothing is pushed |
 | push to `main` | build, check, push to `ghcr.io/derlocke-ng`, sign, check the signature, move `stable` |
-| Wednesdays 06:30 UTC | the same as a push, on Bluefin's newest weekly stable build |
+| Wednesdays 06:30 UTC | the same as a push, on that week's base |
 
 Each published image gets the tags `stable`, `stable-YYYYMMDD` and `YYYYMMDD`,
 so a computer can go back to an earlier week with `bootc switch`.
@@ -106,7 +106,7 @@ so a computer can go back to an earlier week with `bootc switch`.
 
 [The TrackPoint on a ThinkPad T14 or P14s (AMD)](thinkpad-amd.md) says what the
 modules are for. `build/kmods.sh` builds them in a stage of the `Containerfile`
-that starts from the same Bluefin image as the image itself, so they are built
+that starts from the same base as the image itself, so they are built
 for exactly its kernel, and neither the compiler nor the signing key reaches
 the image. It takes:
 

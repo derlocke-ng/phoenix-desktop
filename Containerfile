@@ -2,17 +2,19 @@
 # boot image, so that a Kiwi Network can open the disk at boot (Tang rings), and
 # with the Kanidm client for the network's accounts.
 #
-# Six variants come from this one file. BASE_IMAGE picks the Bluefin image and
+# Six variants come from this one file. BASE_IMAGE picks the image below and
 # IMAGE_NAME the name the result is published under:
-#   ghcr.io/ublue-os/bluefin:stable                 -> phoenix-desktop
-#   ghcr.io/ublue-os/bluefin-dx:stable              -> phoenix-desktop-dx
+#   ghcr.io/derlocke-ng/phoenix-base:stable         -> phoenix-desktop
+#   ghcr.io/derlocke-ng/phoenix-base-dx:stable      -> phoenix-desktop-dx
 #   ghcr.io/ublue-os/bluefin-nvidia-open:stable     -> phoenix-desktop-nvidia-open
 #   ghcr.io/ublue-os/bluefin-dx-nvidia-open:stable  -> phoenix-desktop-dx-nvidia-open
-#   ghcr.io/ublue-os/bluefin:stable                 -> phoenix-desktop-t14amd
-#   ghcr.io/ublue-os/bluefin-dx:stable              -> phoenix-desktop-dx-t14amd
+#   ghcr.io/derlocke-ng/phoenix-base:stable         -> phoenix-desktop-t14amd
+#   ghcr.io/derlocke-ng/phoenix-base-dx:stable      -> phoenix-desktop-dx-t14amd
+# phoenix-base is Bluefin, built here from Fedora (docs/own-base.md). It has no
+# NVIDIA edition, so those two stay on Bluefin's own images.
 # The two -t14amd images also carry kernel modules for the TrackPoint of the
 # ThinkPad T14 and P14s Gen 1 and 2 (AMD); the name's ending turns that on.
-ARG BASE_IMAGE=ghcr.io/ublue-os/bluefin:stable
+ARG BASE_IMAGE=ghcr.io/derlocke-ng/phoenix-base:stable
 ARG IMAGE_NAME=phoenix-desktop
 
 # The build steps and the files for the image, mounted during the build and

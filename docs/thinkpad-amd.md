@@ -14,8 +14,8 @@ with Secure Boot left on, how to check the result, and where the limits are.
 
 | Image | On |
 |---|---|
-| `ghcr.io/derlocke-ng/phoenix-desktop-t14amd:stable` | `bluefin` |
-| `ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable` | `bluefin-dx` |
+| `ghcr.io/derlocke-ng/phoenix-desktop-t14amd:stable` | `phoenix-base` |
+| `ghcr.io/derlocke-ng/phoenix-desktop-dx-t14amd:stable` | `phoenix-base-dx` |
 
 They are for these ThinkPads only. One has run them so far: in December 2026,
 a ThinkPad P14s Gen 2 AMD with Secure Boot on. With the certificate enrolled,

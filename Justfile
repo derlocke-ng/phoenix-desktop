@@ -1,15 +1,15 @@
 # Build and check the image locally, with the same commands CI runs.
 #
-#   just build              phoenix-desktop on bluefin:stable
-#   just build dx           phoenix-desktop-dx on bluefin-dx:stable
+#   just build              phoenix-desktop on phoenix-base:stable
+#   just build dx           phoenix-desktop-dx on phoenix-base-dx:stable
 #   just build nvidia       phoenix-desktop-nvidia-open on bluefin-nvidia-open:stable
 #   just build dx-nvidia    phoenix-desktop-dx-nvidia-open on bluefin-dx-nvidia-open:stable
-#   just build t14amd       phoenix-desktop-t14amd on bluefin:stable
-#   just build dx-t14amd    phoenix-desktop-dx-t14amd on bluefin-dx:stable
+#   just build t14amd       phoenix-desktop-t14amd on phoenix-base:stable
+#   just build dx-t14amd    phoenix-desktop-dx-t14amd on phoenix-base-dx:stable
 #   just check [variant]    the checks in tests/check-image.sh
 #   just check-signature [variant] [ref]
 #                           the published image's signature, with the image's rules
-#   just size [variant]     the image's size next to its Bluefin base
+#   just size [variant]     the image's size next to its base
 #
 # The -t14amd images carry kernel modules of their own. `just build` signs them
 # when KMOD_SIGNING_KEY holds the private key (PEM) that belongs to
@@ -22,18 +22,18 @@ tag := "stable"
 default:
     @just --list
 
-# The image name and its Bluefin base for a variant ("", dx, nvidia, dx-nvidia, t14amd, dx-t14amd).
+# The image name and its base for a variant: our own (docs/own-base.md), and Bluefin's for NVIDIA, which ours has not ("", dx, nvidia, dx-nvidia, t14amd, dx-t14amd).
 [private]
 names variant="":
     #!/usr/bin/bash
     set -euo pipefail
     case "{{ variant }}" in
-        "") echo "phoenix-desktop ghcr.io/ublue-os/bluefin:{{ tag }}" ;;
-        dx) echo "phoenix-desktop-dx ghcr.io/ublue-os/bluefin-dx:{{ tag }}" ;;
+        "") echo "phoenix-desktop ghcr.io/{{ vendor }}/phoenix-base:{{ tag }}" ;;
+        dx) echo "phoenix-desktop-dx ghcr.io/{{ vendor }}/phoenix-base-dx:{{ tag }}" ;;
         nvidia) echo "phoenix-desktop-nvidia-open ghcr.io/ublue-os/bluefin-nvidia-open:{{ tag }}" ;;
         dx-nvidia) echo "phoenix-desktop-dx-nvidia-open ghcr.io/ublue-os/bluefin-dx-nvidia-open:{{ tag }}" ;;
-        t14amd) echo "phoenix-desktop-t14amd ghcr.io/ublue-os/bluefin:{{ tag }}" ;;
-        dx-t14amd) echo "phoenix-desktop-dx-t14amd ghcr.io/ublue-os/bluefin-dx:{{ tag }}" ;;
+        t14amd) echo "phoenix-desktop-t14amd ghcr.io/{{ vendor }}/phoenix-base:{{ tag }}" ;;
+        dx-t14amd) echo "phoenix-desktop-dx-t14amd ghcr.io/{{ vendor }}/phoenix-base-dx:{{ tag }}" ;;
         *) echo "unknown variant: {{ variant }} (use nothing, dx, nvidia, dx-nvidia, t14amd or dx-t14amd)" >&2; exit 1 ;;
     esac
 
@@ -83,7 +83,7 @@ check-signature variant="" ref="":
     ref="{{ ref }}"
     tests/check-signature.sh "localhost/${name}:{{ tag }}" "${ref:-ghcr.io/{{ vendor }}/${name}:{{ tag }}}"
 
-# Show the image's size next to its Bluefin base (both must be local).
+# Show the image's size next to its base (both must be local).
 size variant="":
     #!/usr/bin/bash
     set -euo pipefail

@@ -6,7 +6,9 @@ The first is clevis in the system and in the boot image, so that the network's
 Tang servers can open the computer's encrypted disk while it starts. A *Tang
 server* is a small server that helps unlock a disk without the passphrase, but
 only for a computer that can reach it. The second is the Kanidm client, for
-logging in with the network's accounts. The image is part of the Kiwi desktop.
+logging in with the network's accounts. The third is fapolicyd, installed but off: on a managed desktop Kiwi's
+machine agent turns it on, so that its people run only the system's programs and Flatpaks. The image is part of the
+Kiwi desktop.
 
 - Images, each on a Bluefin image:
 

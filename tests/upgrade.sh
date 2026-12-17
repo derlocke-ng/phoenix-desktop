@@ -176,9 +176,10 @@ echo 'written before the update' > \$home/note; chmod 600 \$home/note
 chown ${person}:${person} \$home/.config/gnome-initial-setup-done \$home/note
 echo 'changed by hand' > /etc/phoenix-upgrade-test
 # a file of every user and group the system has: its owner's name must be the same after the update
+# (from 61184 on are the ones systemd makes up while a service runs, as rpm-ostree's count once a week: gone with it)
 t=/var/lib/phoenix-upgrade-test; mkdir -p \$t
-getent passwd | while IFS=: read -r u _ n _; do if [ "\$n" -lt 65000 ]; then touch \$t/u-\$u; chown "\$u" \$t/u-\$u; fi; done
-getent group | while IFS=: read -r g _ n _; do if [ "\$n" -lt 65000 ]; then touch \$t/g-\$g; chgrp "\$g" \$t/g-\$g; fi; done
+getent passwd | while IFS=: read -r u _ n _; do if [ "\$n" -lt 61184 ]; then touch \$t/u-\$u; chown "\$u" \$t/u-\$u; fi; done
+getent group | while IFS=: read -r g _ n _; do if [ "\$n" -lt 61184 ]; then touch \$t/g-\$g; chgrp "\$g" \$t/g-\$g; fi; done
 printf '[Unit]\nDescription=Enabled by hand\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/usr/bin/true\n[Install]\nWantedBy=multi-user.target\n' \
     > /etc/systemd/system/phoenix-upgrade-test.service
 systemctl enable -q phoenix-upgrade-test.service

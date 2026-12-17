@@ -21,10 +21,13 @@ fail=0
 ok()  { echo "ok    $*"; }
 bad() { echo "FAIL  $*"; fail=1; }
 
-for p in clevis clevis-luks clevis-dracut kanidm-unixd-clients \
+for p in clevis clevis-luks clevis-dracut kanidm-unixd-clients fapolicyd \
          gparted btop veracrypt nextcloud-client papirus-icon-theme-dark ntsync-autoload; do
     v=$(rpm -q "$p") && ok "package $v" || bad "package $p is not installed"
 done
+
+# installed, not on: only a managed desktop's machine agent turns it on
+systemctl is-enabled -q fapolicyd.service 2>/dev/null && bad "fapolicyd is on by default" || ok "fapolicyd installed, not on"
 
 kernels=(/usr/lib/modules/*/initramfs.img)
 img=${kernels[0]}

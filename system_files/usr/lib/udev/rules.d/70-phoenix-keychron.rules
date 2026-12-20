@@ -1,0 +1,4 @@
+# Keychron keyboards, for VIA and Keychron's launcher: whoever sits at the computer may configure them.
+# Bluefin's own rule (92-viia.rules) opened every HID device, security keys and keyboards included, to every user
+# of the computer, also over SSH; build/35-narrower.sh takes it out. Another keyboard: the same line with its maker.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"

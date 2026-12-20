@@ -4,7 +4,7 @@
 # package, updates a virtual machine from the published image to the new one and back, and on main publishes and signs them.
 #
 #   pull request            build, compare and cut what the pull request holds; nothing is published
-#   push to main, weekly    the same with the recipes' newest commits, then push, sign, check the signature, move the stable tag,
+#   push to main, weekly    the same with the recipes as they were two days ago, then push, sign, check the signature, move the stable tag,
 #                           and keep those commits here (bluefin/, ublue-main/)
 #
 # When the newest recipes do not build, or are no longer there, the ones kept here are built. Fedora is new every time either way.
@@ -44,6 +44,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Make room on the runner
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
       - name: Install cosign
@@ -65,7 +67,7 @@ jobs:
         run: tools/base.sh compare dx | tee -a "${GITHUB_STEP_SUMMARY}"
 
   newest:
-    name: The recipes' newest commits
+    name: The recipes' commits of two days ago
     if: github.event.schedule != '15 4 1 * *'
     runs-on: ubuntu-26.04
     outputs:
@@ -73,8 +75,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Look
         id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           kept() { grep -v '^#' "$1/UPSTREAM" | head -1 | cut -d' ' -f2; }
           new=""
@@ -82,8 +88,12 @@ jobs:
             read -r repo folder <<< "$x"
             c=""
             if [ "$PUBLISH" = true ]; then
-              c=$(git ls-remote "https://github.com/ublue-os/$repo" HEAD | cut -f1) || true
-              [ -n "$c" ] || echo "::warning::ublue-os/$repo does not answer: built from the commit kept here"
+              # What their main held two days ago, by GitHub's clock (a commit's own date is whatever its author writes): this runs
+              # with our signature in the end, and a bad change there has two days to be noticed
+              c=$(gh api "repos/ublue-os/$repo/activity?ref=refs/heads/main&per_page=100" \
+                --jq "[.[] | select(.timestamp < \"$(date -u -d '48 hours ago' +%FT%TZ)\")] | sort_by(.timestamp) | last | .after // empty") || true
+              [ -n "$c" ] || echo "::warning::ublue-os/$repo does not say what it held two days ago: built from the commit kept here"
+              [ -z "$c" ] || echo "ublue-os/$repo: [what changed](https://github.com/ublue-os/$repo/compare/$(kept "$folder")...$c)" >> "$GITHUB_STEP_SUMMARY"
             fi
             new="$new ${c:-$(kept "$folder")}"
           done
@@ -110,6 +120,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Test the numbers of users and groups
         run: sudo python3 tests/check-numbers.py
       - name: Make room on the runner

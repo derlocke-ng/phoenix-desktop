@@ -1,0 +1,8 @@
+// Bluefin's setup at the login (ublue-privileged-setup, as root) runs for an administrator who sits at the computer.
+// Its own policy let every account start it, also over SSH.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.ublue.policykit.privileged.user.setup") {
+        return subject.local && subject.active && subject.isInGroup("wheel") ? polkit.Result.YES : polkit.Result.NO;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

@@ -38,7 +38,7 @@ New ideas from the Bluefin team come only as long as there is one.
 | Path | What it is |
 |---|---|
 | `bluefin/`, `ublue-main/` | the two recipes at one commit each: Containerfile, scripts and files, with the GNOME extensions Bluefin names. Never edited by hand |
-| `UPSTREAM` in both | the commit of every part. The weekly build keeps the newest ones it was built from |
+| `UPSTREAM` in both | the commit of every part. The weekly build takes what their `main` held two days ago, by GitHub's clock, so that a bad change there can be noticed first, and keeps what it was built from |
 | `base/` | ours: where Fedora's images are and their keys, the build without Universal Blue, the numbers of users and groups |
 | `tools/bluefin.sh` | takes over newer recipes, or lists what is newer |
 | `tools/base.sh` | builds the two images, compares them with Bluefin's, cuts them into layers |

@@ -8,9 +8,9 @@ checked, how CI publishes and signs it, and what the repository needs for that.
 The build follows Universal Blue's
 [image-template](https://github.com/ublue-os/image-template). The `Containerfile`
 starts from a Bluefin image and runs `build/build.sh` in one step, so the image
-adds one layer on top of Bluefin's layers. Before that, a build stage of its
-own runs `build/kmods.sh`, which builds kernel modules for the two `-t14amd`
-images and does nothing for the others ([below](#the-kernel-modules-of-the--t14amd-images)).
+adds one layer on top of Bluefin's layers. Before that, two build stages of their
+own run `build/kmods.sh`, which builds kernel modules for the two `-t14amd`
+images, and `build/kmods-sign.sh`, which signs them; both do nothing for the others ([below](#the-kernel-modules-of-the--t14amd-images)).
 `build.sh` runs the numbered scripts in `build/` in order:
 
 | Script | What it does |
@@ -18,8 +18,9 @@ images and does nothing for the others ([below](#the-kernel-modules-of-the--t14a
 | `00-files.sh` | copies `system_files/` over the image's root: the dracut file and the kernel arguments |
 | `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between an image and its `-dx` image, with or without `-nvidia-open` |
 | `20-packages.sh` | installs clevis, fapolicyd (off) and the desktop's packages (GParted, btop, the Nextcloud client, the Papirus icon themes, `ntsync-autoload`) from Fedora, the Kanidm client from the openSUSE project `network:idm`, and VeraCrypt from its own releases |
-| `25-t14amd.sh` | in the `-t14amd` images only: takes the modules from `kmods.sh`, the files in `system_files_t14amd/` and the modules' certificate |
+| `25-t14amd.sh` | in the `-t14amd` images only: takes the modules from `kmods-sign.sh`, the files in `system_files_t14amd/` and the modules' certificate |
 | `30-initramfs.sh` | builds the boot image again, with the same `dracut` call as Bluefin's own build |
+| `35-narrower.sh` | closes what Bluefin leaves open to every account of a computer: every HID device, the setup that runs as root at a login (with the step that hands out Tailscale), and GSConnect, which is installed and off for new users |
 | `40-signature-policy.sh` | adds the signing key and the rules that make computers check it ([below](#how-computers-check-the-signature)) |
 | `90-cleanup.sh` | removes dnf's caches and state |
 
@@ -112,7 +113,7 @@ the image. It takes:
 
 | What | From | Fixed by |
 |---|---|---|
-| the source of `i2c-piix4`, `rmi_smbus` and `rmi_core` | kernel.org's release of the image's kernel version, for example `linux-7.2.11.tar.xz` for Fedora's `7.2.11-300.fc45` | the kernel in the Bluefin image, and kernel.org's list of checksums |
+| the source of `i2c-piix4`, `rmi_smbus` and `rmi_core` | kernel.org's release of the image's kernel version, for example `linux-7.2.11.tar.xz` for Fedora's `7.2.11-300.fc45` | the kernel in the Bluefin image, and the signature of Linus Torvalds or Greg Kroah-Hartman on the archive (`build/kernel-keys.asc`) |
 | the patches for `i2c-piix4` and `rmi_smbus` | `orospakr/thinkpad-t14-amd-touchpad` | a commit in `kmods.sh` |
 | the patch for `rmi_core` | `Paul-Eau/smoother-trackpoint-fix` | a commit in `kmods.sh` |
 
@@ -136,9 +137,11 @@ kernel's own.
 ## Module signing key
 
 A computer with Secure Boot only loads kernel modules that are signed with a
-key it trusts. `kmods.sh` signs the three modules with the repository secret
+key it trusts. `kmods-sign.sh` signs the three modules with the repository secret
 `KMOD_SIGNING_KEY`, which the workflow hands to the build as the build secret
-`kmod_signing_key`. Its certificate is `module-signing.pem` in this
+`kmod_signing_key`. That is a stage of its own, without a network, which runs nothing
+of what `kmods.sh` downloaded and built: it writes the signature with `openssl`, the
+same bytes as the kernel's `scripts/sign-file`. Its certificate is `module-signing.pem` in this
 repository. The build puts it into the `-t14amd` images, and each computer
 enrols it once ([how](thinkpad-amd.md#secure-boot-enrol-the-certificate)).
 
@@ -174,8 +177,8 @@ nowhere but in the secret. If it is lost, or a new one is made for another
 reason, every computer has to enrol the new certificate, and until it does,
 it does not load the modules of a newer image.
 
-A pull request from a fork, or one from Dependabot, has no access to the
-secret. Its `-t14amd` images are built with unsigned modules, which the check
+No pull request gets the secret, since its own code runs in the build. Its
+`-t14amd` images are built with unsigned modules, which the check
 reports as a warning. A run that publishes sets `REQUIRE_SIGNED_MODULES=1` for
 the check, so an image with unsigned modules, or with modules that the
 certificate does not confirm, is never pushed. To sign a local build, put the

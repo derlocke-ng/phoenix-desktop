@@ -59,6 +59,7 @@ Boot they need one more step.
 | `kanidm-unixd-clients` | the Kanidm client for logins with the network's accounts, from the openSUSE repository that Kanidm's guide names for Fedora; it is installed, not set up |
 | `gparted`, `btop`, `nextcloud-client`, `papirus-icon-theme-dark`, `ntsync-autoload` | for the desktop: a partition editor, a monitor for the terminal, the Nextcloud client with its extension for the Files app, the Papirus icon themes (installed, not turned on), and the kernel's ntsync module loaded at every start, which Wine and Proton use |
 | `veracrypt` | VeraCrypt, for its encrypted volumes; the newest release from VeraCrypt's own packages for Fedora, checked against VeraCrypt's signing key |
+| less that is open | Bluefin lets every account read and write every HID device, start a setup as root at its login, and has GSConnect on; here only Keychron keyboards are open, to who sits at the computer, the setup is for administrators, and GSConnect is off until you turn it on |
 | the image's name | `PRETTY_NAME` in `/usr/lib/os-release` says Phoenix Desktop, so kiwi-server's client agent reports it by that name |
 | the signing key and its rules | updates are only taken when they carry this repository's signature (see [Signing](#signing)) |
 

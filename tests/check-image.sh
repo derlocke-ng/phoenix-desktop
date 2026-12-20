@@ -103,6 +103,22 @@ else
     fi
 fi
 
+# what Bluefin opens and this image does not (build/35-narrower.sh)
+open_hid=$(grep -rlE 'hidraw.*MODE="0?66[0-9]"' /usr/lib/udev/rules.d /etc/udev/rules.d 2>/dev/null | xargs -r grep -hE 'KERNEL=="hidraw\*"' | grep -vE 'idVendor|KERNELS==|DRIVERS==|ID_' | grep -v '^#')
+[ -z "$open_hid" ] && ok "no rule opens every HID device" || bad "a rule opens every HID device: $open_hid"
+grep -q 'idVendor}=="3434", MODE="0660", TAG+="uaccess"' /usr/lib/udev/rules.d/70-phoenix-keychron.rules 2>/dev/null \
+    && ok "Keychron keyboards for who sits at the computer" || bad "no rule for Keychron keyboards"
+ls /usr/share/ublue-os/privileged-setup.hooks.d/ | grep -q tailscale && bad "the login's setup hands out Tailscale" || ok "the login's setup leaves Tailscale alone"
+grep -qE '<allow_(any|inactive|active)>(yes|auth_self)' /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy \
+    && bad "any account may start the login's setup as root" || ok "the login's setup is for administrators"
+[ -s /usr/share/polkit-1/rules.d/10-phoenix-user-setup.rules ] && ok "and needs no password of theirs" || bad "no rule for the login's setup"
+on=$(GSETTINGS_BACKEND=memory gsettings get org.gnome.shell enabled-extensions 2>/dev/null)
+case $on in
+    *gsconnect*) bad "GSConnect is on for a new user: $on" ;;
+    *dash-to-dock*) ok "extensions on for a new user: $on" ;;
+    *) bad "the extensions of a new user cannot be read: $on" ;;
+esac
+
 for f in /usr/bin/kanidm_unixd /usr/bin/kanidm_unixd_tasks; do
     [ -x "$f" ] && ok "has $f" || bad "lacks $f"
 done

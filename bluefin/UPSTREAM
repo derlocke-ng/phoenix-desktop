@@ -1,5 +1,5 @@
 # taken over by tools/bluefin.sh; not edited by hand
-https://github.com/ublue-os/bluefin 658516f288da9841a771a7725a48395ac1d3da6f 2026-12-16
+https://github.com/ublue-os/bluefin 86422ce565487d6d19bfe51dc26fa0825de08d59 2026-12-18
 https://github.com/ubuntu/gnome-shell-extension-appindicator.git 52da5222a17f7a862e8a47d2bc523f29abf59964 system_files/shared/usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com
 https://github.com/aunetx/blur-my-shell.git dbb03b624c20a85a52f20dcebbccaf3a65a8ac27 system_files/shared/usr/share/gnome-shell/extensions/blur-my-shell@aunetx
 https://github.com/micheleg/dash-to-dock.git 2dfae3474d6984b566ef0c3dab1524a675bbba48 system_files/shared/usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com

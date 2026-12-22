@@ -67,6 +67,12 @@ build variant="":
         "${labels[@]}" \
         --tag "localhost/${name}:{{ tag }}" \
         --file Containerfile .
+    # the security fixes that count, on the image's label: what a computer asks before it fetches anything
+    # (phoenix-updates). A label only, no layer; the list itself is made in the build (build/85-security-fixes.sh)
+    fixes=$(podman run --rm --network none --entrypoint cat "localhost/${name}:{{ tag }}" /usr/share/phoenix-desktop/security-fixes \
+        | grep -E ' (exploited|critical|important) ' | paste -sd ';' - || true)
+    printf 'FROM localhost/%s:{{ tag }}\nARG FIXES\nLABEL io.github.derlocke-ng.phoenix-desktop.security-fixes="${FIXES}"\n' "${name}" \
+        | podman build --pull=never --build-arg "FIXES=${fixes}" --tag "localhost/${name}:{{ tag }}" --file - .
 
 # Run the image checks (packages, boot image, kernel arguments, Kanidm, the -t14amd modules).
 check variant="":

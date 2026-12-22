@@ -211,9 +211,12 @@ rm -rf "$stub"
 # automatic updates: phoenix-updates stands in front of uupd, and the image says which security fixes it has
 systemctl cat uupd.service 2>/dev/null | grep -qx 'ExecStart=/usr/libexec/phoenix-updates' && [ -x /usr/libexec/phoenix-updates ] \
     && ok "phoenix-updates decides what uupd does" || bad "uupd.service does not go through phoenix-updates"
-n=$(grep -cE '^FEDORA-[A-Z0-9-]+ (exploited|critical|important|moderate|low) [0-9-]{10}$' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
+n=$(grep -cE '^FEDORA-[A-Za-z0-9-]+ (exploited|critical|important|moderate|low) [0-9-]{10}$' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
 [ "${n:-0}" -gt 20 ] && [ "$n" = "$(wc -l < /usr/share/phoenix-desktop/security-fixes)" ] \
     && ok "the image lists its $n security fixes" || bad "the list of security fixes is missing, short or not as expected (${n:-0} lines)"
+# (were most of them critical or used in attacks, nearly every image would be fetched between the regular updates)
+m=$(grep -cE ' (exploited|critical) ' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
+[ "$((${m:-0} * 3))" -lt "${n:-0}" ] && ok "$m of them are critical or used in attacks" || bad "${m:-0} of ${n:-0} security fixes count as critical or used in attacks"
 for t in jq skopeo rpm-ostree flatpak uupd; do command -v "$t" >/dev/null && ok "phoenix-updates finds $t" || bad "phoenix-updates needs $t"; done
 
 exit "$fail"

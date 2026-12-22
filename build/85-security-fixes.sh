@@ -5,21 +5,25 @@
 # (critical, important, moderate, low), or `exploited` when one of its CVEs is on CISA's list of holes used in attacks.
 set -euo pipefail
 
-out=/usr/share/phoenix-desktop/security-fixes
+out=${1:-/usr/share/phoenix-desktop/security-fixes}
 kev=https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 mkdir -p "${out%/*}"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
-all=$(dnf5 -q advisory list --security --installed --json)
-cves=$(curl -fsSL --retry 3 --max-time 60 "$kev" | jq -r '.vulnerabilities[].cveID' | paste -sd, -) || cves=''
-used='[]'
-if [[ -n $cves ]]; then
-    used=$(dnf5 -q advisory list --security --installed --json --cves="$cves")
-else
+# Which CVEs an advisory fixes is in the titles of its bugs and in its text: Fedora files them nowhere else, so dnf5's own
+# --cves finds none of them (and beside --security it is ignored: every advisory matches. Tried on 22 Dec 2026, dnf5 5.4)
+dnf5 -q advisory list --security --installed --json > "$tmp/list"
+dnf5 -q advisory info --security --installed --json > "$tmp/info"
+if ! curl -fsSL --retry 3 --max-time 60 "$kev" -o "$tmp/kev" || ! jq -e '.vulnerabilities | length > 0' "$tmp/kev" > /dev/null; then
+    echo '{"vulnerabilities": []}' > "$tmp/kev"
     echo "CISA's list did not come: which holes are used in attacks is not known for this image" >&2
 fi
-jq -rn --argjson all "${all:-[]}" --argjson used "${used:-[]}" --argjson since "$(($(date +%s) - 180 * 86400))" '
-    ($used | map({key: .name, value: true}) | from_entries) as $bad
-    | $all | map(select(.buildtime >= $since)) | group_by(.name) | map(max_by(.buildtime)) | sort_by(-.buildtime, .name)[]
+jq -rn --slurpfile list "$tmp/list" --slurpfile info "$tmp/info" --slurpfile kev "$tmp/kev" --argjson since "$(($(date +%s) - 180 * 86400))" '
+    ($kev[0].vulnerabilities | map({key: .cveID, value: true}) | from_entries) as $used
+    | ([$info[0][]? | {key: .Name, value: ([.Title, .Description, (.references[]? | .Title)] | map(tostring | scan("CVE-[0-9]{4}-[0-9]+")) | any($used[.] // false))}]
+       | from_entries) as $bad
+    | [$list[0][]?] | map(select(.buildtime >= $since)) | group_by(.name) | map(max_by(.buildtime)) | sort_by(-.buildtime, .name)[]
     | "\(.name) \(if $bad[.name] then "exploited" else (.severity | ascii_downcase | if . == "" or . == "none" then "low" else . end) end) \(.buildtime | strftime("%Y-%m-%d"))"
 ' > "$out"
 echo "security fixes in this image: $(wc -l < "$out"), of them critical or used in attacks: $(grep -cE ' (critical|exploited) ' "$out" || true)"

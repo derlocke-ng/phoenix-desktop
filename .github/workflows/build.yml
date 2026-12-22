@@ -79,7 +79,7 @@ jobs:
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> "${GITHUB_ENV}"
 
       - name: Which night fetches what (phoenix-updates)
-        run: tests/updates.sh
+        run: tests/updates.sh && tests/security-fixes.sh
 
       - name: Build
         env:

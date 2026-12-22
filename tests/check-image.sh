@@ -108,6 +108,8 @@ open_hid=$(grep -rlE 'hidraw.*MODE="0?66[0-9]"' /usr/lib/udev/rules.d /etc/udev/
 [ -z "$open_hid" ] && ok "no rule opens every HID device" || bad "a rule opens every HID device: $open_hid"
 grep -q 'idVendor}=="3434", MODE="0660", TAG+="uaccess"' /usr/lib/udev/rules.d/70-phoenix-keychron.rules 2>/dev/null \
     && ok "Keychron keyboards for who sits at the computer" || bad "no rule for Keychron keyboards"
+open_usb=$(grep -lE 'MODE:?="0?66[67]"' /usr/lib/udev/rules.d/* /etc/udev/rules.d/* 2>/dev/null | xargs -r grep -hE '^[^#]*(hidraw|"usb"|ttyACM).*MODE:?="0?66[67]"')
+[ -z "$open_usb" ] && ok "no rule gives a keyboard or board to every user" || bad "open to every user: $open_usb"
 ls /usr/share/ublue-os/privileged-setup.hooks.d/ | grep -q tailscale && bad "the login's setup hands out Tailscale" || ok "the login's setup leaves Tailscale alone"
 grep -qE '<allow_(any|inactive|active)>(yes|auth_self)' /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy \
     && bad "any account may start the login's setup as root" || ok "the login's setup is for administrators"

@@ -1,0 +1,8 @@
+[Unit]
+Description=Say that a new system image waits for a restart
+ConditionPathExists=/run/ostree-booted
+
+[Service]
+ExecStart=/usr/libexec/phoenix-restart-notice
+# the notification waits for a click
+RuntimeMaxSec=12h

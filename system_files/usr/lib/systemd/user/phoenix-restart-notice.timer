@@ -1,0 +1,10 @@
+[Unit]
+Description=Once a day: does a new system image wait for a restart?
+PartOf=graphical-session.target
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=1d
+
+[Install]
+WantedBy=graphical-session.target

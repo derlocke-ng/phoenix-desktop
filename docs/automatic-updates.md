@@ -16,6 +16,9 @@ While an image waits for its restart, no other image is fetched. The one
 exception is a newer image with a security fix that counts and that the waiting
 one does not have.
 
+After a week the desktop says once that an update waits, with a button to restart.
+If the waiting image closes a serious security hole, it says so on the first day.
+
 ## Which security fixes count
 
 Each image lists the Fedora security updates it contains, in
@@ -37,6 +40,7 @@ The settings are in `/etc/phoenix-desktop/updates.conf`:
 | `EVERY_DAYS` | `14` | days between two regular updates: `7` for every week, `30` for every month |
 | `SECURITY` | `critical` | `important` also takes the fixes Fedora calls important, which come in most weeks; `off` fetches nothing in between |
 | `BROWSERS_DAYS` | `7` | days between two updates of the browsers; `0` updates them with the other Flatpaks |
+| `RESTART_NOTICE_DAYS` | `7` | days until the desktop says that a restart is waiting, and between two such notices; `0` never says it |
 
 They count from the next night on.
 

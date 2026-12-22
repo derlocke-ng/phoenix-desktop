@@ -208,5 +208,13 @@ findmnt -n -o OPTIONS /sysroot | tr ',' '\n' | grep -qx ro && ok "phoenix-signed
 umount /sysroot
 rm -rf "$stub"
 
+# automatic updates: phoenix-updates stands in front of uupd, and the image says which security fixes it has
+systemctl cat uupd.service 2>/dev/null | grep -qx 'ExecStart=/usr/libexec/phoenix-updates' && [ -x /usr/libexec/phoenix-updates ] \
+    && ok "phoenix-updates decides what uupd does" || bad "uupd.service does not go through phoenix-updates"
+n=$(grep -cE '^FEDORA-[A-Z0-9-]+ (exploited|critical|important|moderate|low) [0-9-]{10}$' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
+[ "${n:-0}" -gt 20 ] && [ "$n" = "$(wc -l < /usr/share/phoenix-desktop/security-fixes)" ] \
+    && ok "the image lists its $n security fixes" || bad "the list of security fixes is missing, short or not as expected (${n:-0} lines)"
+for t in jq skopeo rpm-ostree flatpak uupd; do command -v "$t" >/dev/null && ok "phoenix-updates finds $t" || bad "phoenix-updates needs $t"; done
+
 exit "$fail"
 INSIDE

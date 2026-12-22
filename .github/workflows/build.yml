@@ -78,6 +78,9 @@ jobs:
           echo "IMAGE_NAME=${name}" >> "${GITHUB_ENV}"
           echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> "${GITHUB_ENV}"
 
+      - name: Which night fetches what (phoenix-updates)
+        run: tests/updates.sh
+
       - name: Build
         env:
           # (only where the image is published: a pull request's own code runs in this build)

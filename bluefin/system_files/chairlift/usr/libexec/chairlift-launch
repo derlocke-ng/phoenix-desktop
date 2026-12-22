@@ -1,0 +1,13 @@
+#!/usr/bin/bash
+# ChairLift is a Homebrew cask in the shared prefix, which belongs to the first account. Another account that started
+# it would run code that account controls (security scan of 20 Dec 2026, P7): it is told why instead.
+p=/home/linuxbrew/.linuxbrew
+if [[ -O $p && -x $p/bin/chairlift-wrapper ]]; then
+    exec "$p/bin/chairlift-wrapper" "$@"
+fi
+owner=$(stat -c %U "$p" 2>/dev/null)
+[[ -n $owner && $owner != UNKNOWN ]] || owner="the first account"
+msg="The Control Center runs from Homebrew, which belongs to ${owner} on this computer. Ask ${owner} or use Settings."
+command -v notify-send >/dev/null && notify-send -a "Control Center" -i io.projectbluefin.chairlift "Control Center" "$msg"
+echo "$msg" >&2
+exit 1

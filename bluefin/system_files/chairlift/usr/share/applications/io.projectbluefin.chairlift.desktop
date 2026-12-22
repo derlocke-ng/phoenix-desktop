@@ -1,7 +1,8 @@
 [Desktop Entry]
 # Vendored from ChairLift v26.10.5 (data/io.projectbluefin.chairlift.desktop),
 # https://github.com/projectbluefin/chairlift — GPL-3.0. The only edit is the
-# absolute Exec= path below.
+# Exec= line below: chairlift-launch runs the cask's wrapper for the account that
+# owns the Homebrew prefix, and tells any other account why not (P7, 20 Dec 2026).
 #
 # Homebrew's chairlift cask installs this entry and its icons under the
 # *installing* user's ~/.local/share. Homebrew uses one shared prefix on
@@ -11,7 +12,7 @@
 Name=Control Center
 GenericName=System Management
 Comment=Update, configure, and maintain your Bluefin system
-Exec=/home/linuxbrew/.linuxbrew/bin/chairlift-wrapper
+Exec=/usr/libexec/chairlift-launch
 Icon=io.projectbluefin.chairlift
 Terminal=false
 Type=Application

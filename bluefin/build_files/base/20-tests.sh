@@ -24,6 +24,13 @@ done
 
 test -f /usr/share/ublue-os/homebrew/fonts.Brewfile
 
+# Homebrew's prefix belongs to the first account: every start file runs it for its owner only (P7, security scan of
+# 20 Dec 2026; brew.sh, brew-bash-completion.sh and ublue-brew.fish are ours, overlaid on ublue-os/brew's)
+for f in /etc/profile.d/brew.sh /etc/profile.d/brew-bash-completion.sh /etc/profile.d/uutils.sh /etc/zsh/zshrc \
+         /usr/share/fish/vendor_conf.d/ublue-brew.fish; do
+    grep -q -- '-O /home/linuxbrew/.linuxbrew' "$f" || { echo "$f runs Homebrew for every account"; exit 1; }
+done
+
 # ChairLift: the image half of the projectbluefin/tap chairlift cask on
 # non-DX images, and none of it on DX images
 CHAIRLIFT_FILES=(
@@ -43,6 +50,7 @@ CHAIRLIFT_FILES=(
     /usr/share/ublue-os/homebrew/preinstall.d/chairlift.Brewfile
     /usr/share/chairlift/config.yml
     /usr/share/chairlift/channels.yml
+    /usr/libexec/chairlift-launch
 )
 if [[ "${IMAGE_FLAVOR}" != "dx" ]]; then
     for i in "${CHAIRLIFT_FILES[@]}"; do
@@ -50,6 +58,9 @@ if [[ "${IMAGE_FLAVOR}" != "dx" ]]; then
     done
     test -x /usr/bin/chairlift-helper
     test -x /usr/libexec/brew-preinstall
+    # ChairLift runs from the first account's Homebrew: only for that account (P7, 20 Dec 2026)
+    test -x /usr/libexec/chairlift-launch
+    grep -qx 'Exec=/usr/libexec/chairlift-launch' /usr/share/applications/io.projectbluefin.chairlift.desktop
     grep -qx 'cask "projectbluefin/tap/chairlift"' /usr/share/ublue-os/homebrew/preinstall.d/chairlift.Brewfile
     test "$(systemctl --global is-enabled brew-preinstall.service)" = enabled
     grep -aq io.projectbluefin.chairlift /usr/share/icons/hicolor/icon-theme.cache

@@ -4,6 +4,8 @@
 #
 #   every HID device open to every user: only Keychron keyboards, only for who
 #   sits at the computer (70-phoenix-keychron.rules)
+#   ZSA's keyboards, Arduino's boards, a sound converter and Fanatec's steering
+#   wheels open to every user, for writing too: only for who sits at the computer
 #   the setup at the login that any account may start as root: administrators
 #   only (10-phoenix-user-setup.rules), and no longer the step that makes the
 #   first one to come the operator of Tailscale
@@ -16,6 +18,19 @@ set -euo pipefail
 
 gone() { [ -e "$1" ] || { echo "${0##*/}: $1 is not there any more" >&2; exit 1; }; rm "$1"; }
 gone /usr/lib/udev/rules.d/92-viia.rules
+
+# (a rule gives a device to the person at the screen only before 73-seat-late.rules has run: the last one gets a lower number. The
+# group plugdev, which some of them name, does not exist on Fedora)
+rules=/usr/lib/udev/rules.d
+[ -e "${rules}/88-neutron_hifi_dac.rules" ] || { echo "${0##*/}: 88-neutron_hifi_dac.rules is not there any more" >&2; exit 1; }
+mv "${rules}/88-neutron_hifi_dac.rules" "${rules}/70-neutron_hifi_dac.rules"
+for f in 50-zsa 60-arduino-mbed 70-neutron_hifi_dac; do
+    grep -qE 'MODE:?="0666"' "${rules}/${f}.rules" || { echo "${0##*/}: ${f}.rules has another form now" >&2; exit 1; }
+    sed -i -E 's/MODE:?="0666"/MODE="0660", TAG+="uaccess"/; s/MODE="0664", GROUP="plugdev"/MODE="0660", TAG+="uaccess"/' "${rules}/${f}.rules"
+done
+wheels="${rules}/99-fanatec-wheel-perms.rules" line='ATTRS{idVendor}=="0eb7", MODE="0666"'
+grep -qF "${line}" "${wheels}" || { echo "${0##*/}: ${wheels} has another form now" >&2; exit 1; }
+sed -i '/ATTRS{idVendor}=="0eb7", MODE="0666"/d' "${wheels}"      # (70-phoenix-wheels.rules)
 gone /usr/share/ublue-os/privileged-setup.hooks.d/10-tailscale.sh
 
 policy=/usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy

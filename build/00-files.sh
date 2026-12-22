@@ -5,3 +5,6 @@
 set -euo pipefail
 
 cp -avf /ctx/system_files/. /
+
+# says to whoever is logged in that a new image waits for a restart (docs/automatic-updates.md)
+systemctl --global enable phoenix-restart-notice.timer

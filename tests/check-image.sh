@@ -217,7 +217,9 @@ n=$(grep -cE '^FEDORA-[A-Za-z0-9-]+ (exploited|critical|important|moderate|low) 
 # (were most of them critical or used in attacks, nearly every image would be fetched between the regular updates)
 m=$(grep -cE ' (exploited|critical) ' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
 [ "$((${m:-0} * 3))" -lt "${n:-0}" ] && ok "$m of them are critical or used in attacks" || bad "${m:-0} of ${n:-0} security fixes count as critical or used in attacks"
-for t in jq skopeo rpm-ostree flatpak uupd; do command -v "$t" >/dev/null && ok "phoenix-updates finds $t" || bad "phoenix-updates needs $t"; done
+[ -e /etc/systemd/user/graphical-session.target.wants/phoenix-restart-notice.timer ] && [ -x /usr/libexec/phoenix-restart-notice ] \
+    && ok "the desktop says when a restart waits" || bad "phoenix-restart-notice.timer is not on"
+for t in jq skopeo rpm-ostree flatpak uupd notify-send gnome-session-quit; do command -v "$t" >/dev/null && ok "phoenix-updates finds $t" || bad "phoenix-updates needs $t"; done
 
 exit "$fail"
 INSIDE

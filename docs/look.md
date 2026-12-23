@@ -16,9 +16,9 @@ update of the image. A user who had other settings before the image came keeps t
 | Windows | new windows open in the middle; a double click on the title bar maximises, a middle click minimises |
 | Tiling | [Tiling Shell](https://github.com/domferr/tilingshell) is on: drag a window and choose a place in the layout. Five layouts come with the image: four quarters, which every monitor starts with, two halves, a half and two quarters, two rows, three rows. GNOME's own snapping to the screen's edges is off, so the two do not fight |
 | Top bar, extensions | [Weather O'Clock](https://github.com/CleoMenezesJr/weather-oclock) shows GNOME Weather's temperature beside the clock, once *Weather* has a place. [IP Finder](https://gitlab.com/LinxGem33/IP-Finder) shows the address that the Internet sees and its country. [Simple Timer](https://github.com/MajortomVR/simple-timer-extension) is a timer. Caffeine keeps the screen on when you ask for it |
-| Mouse and keys | no pointer acceleration; the hot corner is on; a middle click pastes the selection |
+| Mouse and keys | Num Lock is on; no pointer acceleration; the hot corner is on; a middle click pastes the selection |
 | Apps | 28 apps from Flathub at the first start with Internet, among them Firefox, Thunderbird, Mission Center, a text editor, viewers for documents, pictures and videos, Extension Manager and Gear Lever for AppImages. The dock has Mission Center, Settings, Bazaar (the app store), Files, Firefox, Thunderbird, the terminal and the text editor |
-| Files | list view, newest change first, with size, type, owner, group and permissions; folders show how many items they hold |
+| Files | list view, newest change first, with size, type, owner, group and permissions; folders show how many items they hold. The dialogs that open and save a file show hidden files too |
 | Power | the screen goes dark after 15 minutes. The computer never sleeps: no suspend and no hibernation, from any menu, key or timer. Closing the lid locks the screen; with a second screen attached it does nothing |
 | Privacy | no problem reports are sent |
 

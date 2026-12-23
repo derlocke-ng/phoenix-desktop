@@ -14,11 +14,15 @@ icon-theme='Papirus-Dark'
 accent-color='blue'
 clock-show-seconds=true
 enable-hot-corners=true
+font-antialiasing='rgba'
 font-hinting='slight'
 gtk-enable-primary-paste=true
 
 [org.gnome.desktop.calendar]
 show-weekdate=true
+
+[org.gnome.desktop.peripherals.keyboard]
+numlock-state=true
 
 [org.gnome.desktop.peripherals.mouse]
 accel-profile='flat'
@@ -69,3 +73,9 @@ default-zoom-level='small'
 
 [org.gnome.nautilus.compression]
 default-compression-format='zip'
+
+# (the dialogs that open and save a file)
+[org.gtk.gtk4.Settings.FileChooser]
+show-hidden=true
+sort-directories-first=true
+view-type='list'

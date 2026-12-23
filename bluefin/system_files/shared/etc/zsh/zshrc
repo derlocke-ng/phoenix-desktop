@@ -195,9 +195,8 @@ colors
 # Sourcing
 #####################
 
-# Brew: Homebrew's prefix belongs to the first account (brew-setup gives it UID 1000). Another account that ran
-# it would run whatever that account put there (security scan of 20 Dec 2026, P7): only its owner does.
-if [[ -o interactive ]] && [[ -d /home/linuxbrew/.linuxbrew ]] && [[ -O /home/linuxbrew/.linuxbrew ]]; then
+# Brew
+if [[ -o interactive ]] && [[ -d /home/linuxbrew/.linuxbrew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
   if type brew &>/dev/null; then
     if [[ -w /home/linuxbrew/.linuxbrew ]]; then

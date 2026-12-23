@@ -10,6 +10,11 @@ themselves and update themselves from then on.
 | [Kiwi Kill Switch](https://github.com/derlocke-ng/kiwi-killswitch) | keeps traffic from leaving beside the VPN. It is off until you or your network switch it on |
 | [Fullscreen Avoider NG](https://github.com/derlocke-ng/fullscreen-avoider-ng) | moves the top bar to another monitor while one shows a fullscreen window |
 
+## The Claude app
+
+At your first login the [Claude app](https://github.com/patrickjaja/claude-desktop-extra) is fetched into `~/AppImages` as an AppImage, 250 MB, and
+Gear Lever puts it among your apps. Gear Lever also shows its updates. Remove it there, and it stays removed.
+
 ## When they arrive
 
 - **At the first start with Internet** the computer sets up the parts that need root.

@@ -4,6 +4,7 @@
 pages:
   - unlock-at-boot.md: Opening the disk at boot
   - look.md: The look and feel
+  - fixes.md: Fixes for the desktop
   - kiwi-apps.md: The Kiwi apps
   - bootloader-update.md: The bootloader update fails
   - automatic-updates.md: Automatic updates

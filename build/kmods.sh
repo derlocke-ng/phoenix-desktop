@@ -19,15 +19,12 @@
 # is from Paul-Eau/smoother-trackpoint-fix; each is taken at a fixed commit. The
 # source is that of the image's own kernel version, from kernel.org.
 #
-# With the signing key (the build secret kmod_signing_key) the modules are
-# signed with it, which a computer with Secure Boot needs. Without the key they
-# are built unsigned; tests/check-image.sh says which it was.
+# They are signed in the next stage (kmods-sign.sh): what runs here comes from
+# others, and the signing key is not for it.
 set -euo pipefail
 
 : "${IMAGE_NAME:?}"
 out=${KMODS_OUT:-/out}
-cert=${KMODS_CERT:-/ctx/module-signing.pem}
-key=${KMODS_KEY:-/run/secrets/kmod_signing_key}
 
 mkdir -p "${out}"
 if [[ "${IMAGE_NAME}" != *-t14amd ]]; then
@@ -59,7 +56,7 @@ kbuild=/usr/lib/modules/${kver}/build
 # here, in this stage only.
 declare -A package=(
     [gcc]=gcc [make]=make [patch]=patch [git]=git-core [xz]=xz
-    [openssl]=openssl [strip]=binutils [curl]=curl [tar]=tar
+    [gpgv]=gnupg2 [strip]=binutils [curl]=curl [tar]=tar
 )
 missing=()
 [ -e "${kbuild}/Makefile" ] || missing+=("kernel-devel-${kver}")
@@ -93,8 +90,11 @@ upstream=${kver%%-*}
 tarball=linux-${upstream%.0}.tar.xz
 site=https://cdn.kernel.org/pub/linux/kernel/v${upstream%%.*}.x
 curl -fsSL --retry 5 --retry-all-errors -o "${tarball}" "${site}/${tarball}"
-curl -fsSL --retry 5 --retry-all-errors "${site}/sha256sums.asc" | grep " ${tarball}\$" > sha256sums
-sha256sum -c sha256sums
+# The signature is on the archive as it is uncompressed, made by the one who released it: Linus Torvalds (7.3) or Greg
+# Kroah-Hartman (7.3.1). Their keys are from kernel.org (kernel-keys.asc).
+curl -fsSL --retry 5 --retry-all-errors -o signature "${site}/${tarball%.xz}.sign"
+gpg --homedir "${work}" --batch --quiet --dearmor -o "${work}/kernel-keys.gpg" "${KMODS_KEYS:-/ctx/build/kernel-keys.asc}"
+xz -dc "${tarball}" | gpgv --keyring "${work}/kernel-keys.gpg" signature -
 mkdir src
 tar -xJf "${tarball}" -C src --strip-components=1 --wildcards \
     'linux-*/drivers/input/rmi4/*' 'linux-*/drivers/i2c/busses/i2c-piix4.[ch]'
@@ -113,30 +113,13 @@ done
 
 make -C "${kbuild}" M="${work}/src" -j"$(nproc)" modules
 
-sign=no
-if [ -s "${key}" ]; then
-    if [ "$(openssl pkey -in "${key}" -pubout | sha256sum)" != "$(openssl x509 -in "${cert}" -pubkey -noout | sha256sum)" ]; then
-        echo "the signing key does not belong to ${cert##*/}" >&2
-        exit 1
-    fi
-    sign=yes
-else
-    echo "::warning::no signing key: the modules of ${IMAGE_NAME} are unsigned, and a computer with Secure Boot will not load them"
-fi
-
-# Stripped, signed and compressed the way the kernel's own build installs its
-# modules (scripts/Makefile.modinst). updates/ comes before the kernel's own
-# modules when depmod picks one.
-dest=${out}/usr/lib/modules/${kver}/updates/phoenix-t14amd
+# Stripped here, signed and compressed in a stage of its own (kmods-sign.sh).
+dest=${out}/${kver}
 mkdir -p "${dest}"
 for m in "${modules[@]}"; do
     ko=src/${m}.ko
     modinfo -F vermagic "${ko}" | grep -q "^${kver} " || { echo "${ko} is not built for ${kver}" >&2; exit 1; }
     strip --strip-debug "${ko}"
-    if [ "${sign}" = yes ]; then
-        "${kbuild}/scripts/sign-file" sha512 "${key}" "${cert}" "${ko}"
-    fi
-    xz --check=crc32 --lzma2=dict=1MiB -f "${ko}"
-    install -m 0644 "${ko}.xz" "${dest}/"
+    install -m 0644 "${ko}" "${dest}/"
 done
 ls -l "${dest}"

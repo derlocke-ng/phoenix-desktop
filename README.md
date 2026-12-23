@@ -6,7 +6,9 @@ The first is clevis in the system and in the boot image, so that the network's
 Tang servers can open the computer's encrypted disk while it starts. A *Tang
 server* is a small server that helps unlock a disk without the passphrase, but
 only for a computer that can reach it. The second is the Kanidm client, for
-logging in with the network's accounts. The image is part of the Kiwi desktop.
+logging in with the network's accounts. The third is fapolicyd, installed but off: on a managed desktop Kiwi's
+machine agent turns it on, so that its people run only the system's programs and Flatpaks. The image is part of the
+Kiwi desktop.
 
 - Images, each on a Bluefin image:
 
@@ -59,6 +61,8 @@ Boot they need one more step.
 | the look and feel | a new user's desktop is set up: dark, the dock on the left, Tiling Shell for the windows, Files as a list. All of it defaults that a user can change: [The look and feel](docs/look.md) |
 | the Kiwi apps | kiwi-updater, Kiwi Agent, the kill switch and Fullscreen Avoider NG, set up at the first start: [The Kiwi apps](docs/kiwi-apps.md) |
 | `veracrypt` | VeraCrypt, for its encrypted volumes; the newest release from VeraCrypt's own packages for Fedora, checked against VeraCrypt's signing key |
+| less that is open | Bluefin lets every account read and write every HID device, start a setup as root at its login, and has GSConnect on; here keyboards, boards and steering wheels are open to who sits at the computer only (raw access to keyboards: Keychron alone), the setup is for administrators, and GSConnect is off until you turn it on |
+| fewer updates | the image and the Flatpaks every two weeks, in between only for critical security fixes, and no new image while one waits for its restart; [Automatic updates](docs/automatic-updates.md) has the settings |
 | the image's name | `PRETTY_NAME` in `/usr/lib/os-release` says Phoenix Desktop, so kiwi-server's client agent reports it by that name |
 | the signing key and its rules | updates are only taken when they carry this repository's signature (see [Signing](#signing)) |
 

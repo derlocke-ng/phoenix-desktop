@@ -1,0 +1,92 @@
+#!/usr/bin/bash
+# Decides what tonight's automatic update does, and has uupd do it. uupd alone fetched every image and every Flatpak
+# there was, each night: an image is about 2.5 GB, and one that waited for its restart was thrown away for the next.
+#
+#   the system image    every EVERY_DAYS; in between only when the new one brings a security fix this computer lacks.
+#                       Never while one waits for its restart, unless the new one has such a fix and that one has not
+#   Flatpaks, Homebrew  every EVERY_DAYS
+#   browsers            every BROWSERS_DAYS, for Flathub says of no update whether it closes a hole
+#
+# Which fixes an image has is written in it (build/85-security-fixes.sh) and on its label at the registry, so asking
+# costs a few kilobytes. /etc/phoenix-desktop/updates.conf has the settings.
+set -euo pipefail
+
+conf=${PHOENIX_UPDATES_CONF:-/etc/phoenix-desktop/updates.conf}
+state=${PHOENIX_UPDATES_STATE:-/var/lib/phoenix-updates}
+root=${PHOENIX_UPDATES_ROOT:-}
+fixes=/usr/share/phoenix-desktop/security-fixes
+label=io.github.derlocke-ng.phoenix-desktop.security-fixes
+browsers=(org.mozilla.firefox org.mozilla.Thunderbird com.google.Chrome org.chromium.Chromium com.brave.Browser
+    com.microsoft.Edge com.vivaldi.Vivaldi com.opera.Opera io.gitlab.librewolf-community app.zen_browser.zen
+    io.github.ungoogled_software.ungoogled_chromium net.mullvad.MullvadBrowser net.waterfox.waterfox eu.betterbird.Betterbird)
+
+setting() { # NAME DEFAULT PATTERN: what the settings say, if it is a value this knows
+    local v
+    v=$(sed -n "s/^[[:space:]]*$1=[\"']\{0,1\}\([^\"'#[:space:]]*\).*/\1/p" "$conf" 2>/dev/null | tail -n 1)
+    if [[ $v =~ ^($3)$ ]]; then echo "$v"; else echo "$2"; fi
+}
+every=$(setting EVERY_DAYS 14 '[1-9][0-9]{0,2}')
+security=$(setting SECURITY critical 'critical|important|off')
+browsers_every=$(setting BROWSERS_DAYS 7 '[0-9]{1,3}')
+
+due() { # WHAT DAYS: is it that long since it went through? A few hours early counts: the timer's minute differs each night
+    [[ -e $state/$1 ]] || return 0
+    (( $(date +%s) - $(stat -c %Y "$state/$1") >= $2 * 86400 - 21600 ))
+}
+went() { mkdir -p "$state" && touch "$state/$1"; }
+
+status=$(rpm-ostree status --json 2>/dev/null || echo '{}')
+image=$(jq -r '[.deployments[]? | select(.booted)][0]["container-image-reference"] // "" | sub("^.*docker://"; "")' <<<"$status")
+staged=$(jq -r '[.deployments[]? | select(.staged)][0] | if . then "/ostree/deploy/\(.osname)/deploy/\(.checksum).\(.serial)" else "" end' <<<"$status")
+
+lacks() { # FILE: a fix in the newest image that counts here and that this list does not have
+    local id severity
+    while read -r id severity _; do
+        [[ -n $id ]] || continue
+        case $severity in
+            exploited|critical) ;;
+            important) [[ $security == important ]] || continue ;;
+            *) continue ;;
+        esac
+        if ! grep -q "^$id " "$1" 2>/dev/null; then echo "$id ($severity)"; return 0; fi
+    done <<<"$newest"
+    return 1
+}
+newest='' urgent=''
+if [[ $security != off && -n $image && -e $root$fixes ]]; then
+    newest=$(skopeo inspect --no-tags "docker://$image" 2>/dev/null | jq -r --arg l "$label" '.Labels[$l] // ""' | tr ';' '\n' || true)
+    urgent=$(lacks "$root$fixes" || true)
+    # one that waits for its restart and has the fix already: the restart is what is missing, not another image
+    if [[ -n $urgent && -n $staged ]]; then urgent=$(lacks "$root$staged$fixes" || true); fi
+fi
+
+system=0 apps=0
+if [[ -n $urgent ]]; then
+    system=1; echo "the new image has a security fix this one has not: $urgent"
+elif due system "$every"; then
+    if [[ -n $staged ]]; then echo "an image waits for a restart: no other one is fetched"; else system=1; fi
+fi
+if due apps "$every"; then apps=1; fi
+
+if (( system || apps )); then
+    args=(--log-level=debug --json)
+    (( system )) || args+=(--disable-module-system)
+    (( apps )) || args+=(--disable-module-flatpak --disable-module-brew)
+    uupd "${args[@]}"
+    if (( system )); then went system; fi
+    if (( apps )); then went apps; went browsers; fi
+else
+    echo "nothing is due (every $every days, security fixes: $security)"
+fi
+
+if (( ! apps && browsers_every > 0 )) && due browsers "$browsers_every"; then
+    have=()
+    while read -r app; do
+        for b in "${browsers[@]}"; do [[ $app != "$b" ]] || have+=("$app"); done
+    done < <(flatpak list --system --app --columns=application 2>/dev/null)
+    if (( ${#have[@]} )); then
+        echo "browsers: ${have[*]}"
+        flatpak update --system -y --noninteractive "${have[@]}"
+    fi
+    went browsers
+fi

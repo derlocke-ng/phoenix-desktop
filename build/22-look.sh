@@ -1,33 +1,18 @@
 #!/usr/bin/bash
-# The look and feel of the image (docs/look.md): one GNOME extension that Bluefin
-# does not bring, and the defaults that 00-files.sh has copied:
+# The look and feel of the image (docs/look.md): the defaults and the GNOME extensions that 00-files.sh has copied
 #
 #   /usr/share/glib-2.0/schemas/zz1-kiwi-look.gschema.override   style, windows, Files
-#   /etc/dconf/db/distro.d/50-kiwi-look                           the dock, Tiling Shell
+#   /etc/dconf/db/distro.d/50-kiwi-look                           the dock and the extensions
+#   /usr/share/gnome-shell/extensions/                            four extensions that Bluefin does not bring; they lie in
+#                                                                 this repository (tools/extensions.sh)
 #
-#   Tiling Shell   windows snap into a layout; from its project's release, checked
-#                  against the sum GitHub publishes for the file
-#
-# It must say that it runs on this image's GNOME: the shell switches off an
-# extension that does not, and the build fails here and not on someone's desktop.
-# (Kiwi's own extensions are apps of kiwi-updater and come with it, not from here.)
+# Each must say that it runs on this image's GNOME: the shell switches off an extension that does not, and the build fails here and
+# not on someone's desktop. (Kiwi's own extensions are apps of kiwi-updater and come with it, not from here.)
 set -euo pipefail
 
 ext=/usr/share/gnome-shell/extensions
-tiling=18.0
-tiling_sum=eb0540c0ca2f4b2d724b60db8a9d35a7712610c8fee6f2d38fe5b30810f93493
-
-work=$(mktemp -d)
-curl -fsSL --retry 3 -o "${work}/tilingshell.zip" \
-    "https://github.com/domferr/tilingshell/releases/download/${tiling}/tilingshell@ferrarodomenico.com.zip"
-echo "${tiling_sum}  ${work}/tilingshell.zip" | sha256sum -c -
-mkdir -p "${ext}/tilingshell@ferrarodomenico.com"
-unzip -q -o "${work}/tilingshell.zip" -d "${ext}/tilingshell@ferrarodomenico.com"
-
-rm -rf "${work}"
-
 shell=$(rpm -q --qf '%{VERSION}' gnome-shell | cut -d. -f1)
-for e in tilingshell@ferrarodomenico.com; do
+for e in tilingshell@ferrarodomenico.com IP-Finder@linxgem33.com weatheroclock@CleoMenezesJr.github.io simple-timer@majortomvr.github.com; do
     chmod -R u=rwX,go=rX "${ext}/${e}"
     glib-compile-schemas --strict "${ext}/${e}/schemas"
     python3 - "${ext}/${e}/metadata.json" "${shell}" <<'PY' || { echo "${e} does not say that it runs on GNOME ${shell}" >&2; exit 1; }

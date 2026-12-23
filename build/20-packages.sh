@@ -6,6 +6,9 @@
 #   clevis-dracut        the same in the boot image, so the disk opens before
 #                        the system starts (see 30-initramfs.sh)
 #   kanidm-unixd-clients logins with the accounts of a Kanidm server
+#   fapolicyd            which programs a person may run: installed, not turned on;
+#                        Kiwi's machine agent turns it on for a managed desktop's
+#                        roles (people, tech, admins)
 #
 # And for the desktop:
 #
@@ -21,6 +24,8 @@
 set -euo pipefail
 
 dnf5 install -y clevis clevis-luks clevis-dracut
+dnf5 install -y fapolicyd fapolicyd-selinux
+systemctl disable fapolicyd.service
 dnf5 install -y gparted btop nextcloud-client papirus-icon-theme-dark ntsync-autoload
 # Files asks every cloud client over D-Bus for its folders, and that started the Nextcloud client: a new user who opened
 # Files got its login window, and an autostart entry with it. Without this file only a client that runs is asked, and one

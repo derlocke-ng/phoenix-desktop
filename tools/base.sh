@@ -33,9 +33,21 @@ try() { local n; for n in 1 2 3; do "$@" && return 0; sleep $((n * 5)); done; re
 pinned() { # NAME: the digest bluefin/image-versions.yml pins
     awk -v n="$1" '$1 == "-" && $2 == "name:" {on = ($3 == n)} on && $1 == "digest:" {print $2; exit}' bluefin/image-versions.yml
 }
-signed() { # IMAGE: signed with Universal Blue's key, or nothing is built from it
-    try cosign verify --key bluefin/cosign.pub "$1" >/dev/null || { echo "base.sh: $1 is not signed by Universal Blue" >&2; exit 1; }
-    echo "signed by Universal Blue: $1"
+signed() { # IMAGE: signed with Universal Blue's key, or nothing is built from it. DIGEST: the very one that was checked
+    case $1 in
+    *@*) DIGEST=${1##*@} ;;
+    *) DIGEST=$(try skopeo inspect "docker://$1" | jq -r '.Digest // empty') || DIGEST="" ;;
+    esac
+    [[ $DIGEST == sha256:* ]] || { echo "base.sh: $1 does not answer" >&2; exit 1; }
+    local image=${1%@*}
+    try cosign verify --key bluefin/cosign.pub "${image%:*}@$DIGEST" >/dev/null || { echo "base.sh: $1 ($DIGEST) is not signed by Universal Blue" >&2; exit 1; }
+    echo "signed by Universal Blue: $1 ($DIGEST)"
+}
+exactly() { # IMAGE: their recipe copies it by its tag, which may be another image by then; from here on the one just checked
+    local f=$recipes/bluefin/build_files/base/03-install-kernel-akmods.sh n
+    n=$(grep -cE "docker://ghcr\.io/ublue-os/$1:.* dir:" "$f")
+    [ "$n" = 1 ] || { echo "base.sh: 03-install-kernel-akmods.sh takes $1 in $n places: it has another form now" >&2; exit 1; }
+    sed -i -E "s#docker://ghcr\.io/ublue-os/$1:.* dir:#docker://ghcr.io/ublue-os/$1@$DIGEST dir:#" "$f"
 }
 
 case "${1:-}" in
@@ -73,16 +85,18 @@ build)
     if [ "${UBLUE:-}" = gone ]; then
         kernel=$(podman run --rm --network none --entrypoint rpm "localhost/fedora:$fedora" -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core); mkernel=$kernel
     else
-        signed "$ublue/akmods:main-$fedora"
+        signed "$ublue/akmods:main-$fedora"; main_akmods=$DIGEST
     fi
+    akmods=(); [ -z "${main_akmods:-}" ] || akmods=(--build-arg "AKMODS_DIGEST=$main_akmods")
     secret=(); [ -z "${GITHUB_TOKEN:-}" ] || secret=(--secret id=GITHUB_TOKEN,env=GITHUB_TOKEN)
     podman build --pull=missing --build-arg IMAGE_NAME=silverblue --build-arg BASE_IMAGE=localhost/fedora --build-arg "FEDORA_MAJOR_VERSION=$fedora" \
-        --build-arg "KERNEL_VERSION=$mkernel" "${secret[@]}" --tag "localhost/fedora-main:$fedora" "$recipes/ublue-main"
+        --build-arg "KERNEL_VERSION=$mkernel" "${akmods[@]}" "${secret[@]}" --tag "localhost/fedora-main:$fedora" "$recipes/ublue-main"
     base=$(podman inspect "localhost/fedora-main:$fedora" --format '{{.Digest}}')
     # 3. Bluefin's
     if [ "${UBLUE:-}" != gone ]; then
-        signed "$ublue/akmods:coreos-stable-$fedora-$kernel"
-        signed "$ublue/akmods-zfs:coreos-stable-$fedora-$kernel"
+        signed "$ublue/akmods:coreos-stable-$fedora-$kernel"; exactly akmods
+        signed "$ublue/akmods-zfs:coreos-stable-$fedora-$kernel"; exactly akmods-zfs
+        if [[ $flavor == *nvidia* ]]; then signed "$ublue/akmods-nvidia-open:coreos-stable-$fedora-$kernel"; exactly akmods-nvidia-open; fi
         signed "$ublue/bluefin-wallpapers-gnome:latest@$wallpapers"
     fi
     version=$fedora.$(date -u +%Y%m%d)

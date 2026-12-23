@@ -1,0 +1,3 @@
+# Fanatec's steering wheels, for who sits at the computer. The package oversteer-udev opens them to every user; build/35-narrower.sh
+# takes that line out.
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0eb7", MODE="0660", TAG+="uaccess"

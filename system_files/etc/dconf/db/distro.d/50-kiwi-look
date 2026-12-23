@@ -23,3 +23,13 @@ enable-snap-assist=true
 enable-autotiling=false
 active-screen-edges=false
 show-indicator=true
+
+[org/gnome/shell/extensions/ip-finder]
+# the address and its country's flag, in the middle of the top bar; no word about its own updates, which come with the image
+position-in-panel='center'
+position-in-panel-offset=1
+panel-button-elements=[{'id': <'VPN_STATUS_ICON'>, 'enabled': <false>, 'colorize': <true>, 'always_show': <true>}, {'id': <'IP_ADDRESS'>, 'enabled': <true>, 'colorize': <false>, 'mask_ip': <false>}, {'id': <'COUNTRY_FLAG'>, 'enabled': <true>}, {'id': <'LOCATION'>, 'enabled': <false>, 'colorize': <false>, 'show_city': <true>, 'show_region': <false>, 'show_country': <true>}]
+update-notifier-enabled=false
+
+[org/gnome/shell/extensions/caffeine]
+restore-state=true

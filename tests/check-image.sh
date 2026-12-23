@@ -21,10 +21,13 @@ fail=0
 ok()  { echo "ok    $*"; }
 bad() { echo "FAIL  $*"; fail=1; }
 
-for p in clevis clevis-luks clevis-dracut kanidm-unixd-clients \
+for p in clevis clevis-luks clevis-dracut kanidm-unixd-clients fapolicyd \
          gparted btop veracrypt nextcloud-client papirus-icon-theme-dark ntsync-autoload; do
     v=$(rpm -q "$p") && ok "package $v" || bad "package $p is not installed"
 done
+
+# installed, not on: only a managed desktop's machine agent turns it on
+systemctl is-enabled -q fapolicyd.service 2>/dev/null && bad "fapolicyd is on by default" || ok "fapolicyd installed, not on"
 
 kernels=(/usr/lib/modules/*/initramfs.img)
 img=${kernels[0]}
@@ -65,7 +68,7 @@ DEFAULTS
 [ -d /usr/share/icons/Papirus-Dark ] && ok "icon theme Papirus-Dark" || bad "the default icon theme Papirus-Dark is not in the image"
 shell=$(rpm -q --qf '%{VERSION}' gnome-shell | cut -d. -f1)
 enabled=$(look org.gnome.shell enabled-extensions)
-for e in tilingshell@ferrarodomenico.com; do
+for e in tilingshell@ferrarodomenico.com IP-Finder@linxgem33.com weatheroclock@CleoMenezesJr.github.io simple-timer@majortomvr.github.com; do
     d=/usr/share/gnome-shell/extensions/$e
     grep -q "'$e'" <<<"$enabled" && ok "extension $e is on by default" || bad "extension $e is not on by default"
     [ -s "$d/schemas/gschemas.compiled" ] && ok "extension $e has its settings" || bad "extension $e lacks compiled settings"
@@ -159,6 +162,24 @@ else
     fi
 fi
 
+# what Bluefin opens and this image does not (build/35-narrower.sh)
+open_hid=$(grep -rlE 'hidraw.*MODE="0?66[0-9]"' /usr/lib/udev/rules.d /etc/udev/rules.d 2>/dev/null | xargs -r grep -hE 'KERNEL=="hidraw\*"' | grep -vE 'idVendor|KERNELS==|DRIVERS==|ID_' | grep -v '^#')
+[ -z "$open_hid" ] && ok "no rule opens every HID device" || bad "a rule opens every HID device: $open_hid"
+grep -q 'idVendor}=="3434", MODE="0660", TAG+="uaccess"' /usr/lib/udev/rules.d/70-phoenix-keychron.rules 2>/dev/null \
+    && ok "Keychron keyboards for who sits at the computer" || bad "no rule for Keychron keyboards"
+open_usb=$(grep -lE 'MODE:?="0?66[67]"' /usr/lib/udev/rules.d/* /etc/udev/rules.d/* 2>/dev/null | xargs -r grep -hE '^[^#]*(hidraw|"usb"|ttyACM).*MODE:?="0?66[67]"')
+[ -z "$open_usb" ] && ok "no rule gives a keyboard or board to every user" || bad "open to every user: $open_usb"
+ls /usr/share/ublue-os/privileged-setup.hooks.d/ | grep -q tailscale && bad "the login's setup hands out Tailscale" || ok "the login's setup leaves Tailscale alone"
+grep -qE '<allow_(any|inactive|active)>(yes|auth_self)' /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy \
+    && bad "any account may start the login's setup as root" || ok "the login's setup is for administrators"
+[ -s /usr/share/polkit-1/rules.d/10-phoenix-user-setup.rules ] && ok "and needs no password of theirs" || bad "no rule for the login's setup"
+on=$(GSETTINGS_BACKEND=memory gsettings get org.gnome.shell enabled-extensions 2>/dev/null)
+case $on in
+    *gsconnect*) bad "GSConnect is on for a new user: $on" ;;
+    *dash-to-dock*) ok "extensions on for a new user: $on" ;;
+    *) bad "the extensions of a new user cannot be read: $on" ;;
+esac
+
 for f in /usr/bin/kanidm_unixd /usr/bin/kanidm_unixd_tasks; do
     [ -x "$f" ] && ok "has $f" || bad "lacks $f"
 done
@@ -247,6 +268,19 @@ findmnt -n -o OPTIONS /sysroot | tr ',' '\n' | grep -qx ro && ok "phoenix-signed
     || bad "phoenix-signed-updates left /sysroot writable for the rest of the system"
 umount /sysroot
 rm -rf "$stub"
+
+# automatic updates: phoenix-updates stands in front of uupd, and the image says which security fixes it has
+systemctl cat uupd.service 2>/dev/null | grep -qx 'ExecStart=/usr/libexec/phoenix-updates' && [ -x /usr/libexec/phoenix-updates ] \
+    && ok "phoenix-updates decides what uupd does" || bad "uupd.service does not go through phoenix-updates"
+n=$(grep -cE '^FEDORA-[A-Za-z0-9-]+ (exploited|critical|important|moderate|low) [0-9-]{10}$' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
+[ "${n:-0}" -gt 20 ] && [ "$n" = "$(wc -l < /usr/share/phoenix-desktop/security-fixes)" ] \
+    && ok "the image lists its $n security fixes" || bad "the list of security fixes is missing, short or not as expected (${n:-0} lines)"
+# (were most of them critical or used in attacks, nearly every image would be fetched between the regular updates)
+m=$(grep -cE ' (exploited|critical) ' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
+[ "$((${m:-0} * 3))" -lt "${n:-0}" ] && ok "$m of them are critical or used in attacks" || bad "${m:-0} of ${n:-0} security fixes count as critical or used in attacks"
+[ -e /etc/systemd/user/graphical-session.target.wants/phoenix-restart-notice.timer ] && [ -x /usr/libexec/phoenix-restart-notice ] \
+    && ok "the desktop says when a restart waits" || bad "phoenix-restart-notice.timer is not on"
+for t in jq skopeo rpm-ostree flatpak uupd notify-send gnome-session-quit; do command -v "$t" >/dev/null && ok "phoenix-updates finds $t" || bad "phoenix-updates needs $t"; done
 
 exit "$fail"
 INSIDE

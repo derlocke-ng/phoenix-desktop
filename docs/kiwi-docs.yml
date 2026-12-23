@@ -6,6 +6,7 @@ pages:
   - look.md: The look and feel
   - kiwi-apps.md: The Kiwi apps
   - bootloader-update.md: The bootloader update fails
+  - automatic-updates.md: Automatic updates
   - thinkpad-amd.md: The TrackPoint on a ThinkPad T14 or P14s (AMD)
   - own-base.md: A base of its own
   - development.md: Development

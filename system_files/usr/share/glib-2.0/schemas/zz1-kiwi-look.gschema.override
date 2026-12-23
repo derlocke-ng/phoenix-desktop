@@ -21,6 +21,9 @@ gtk-enable-primary-paste=true
 [org.gnome.desktop.calendar]
 show-weekdate=true
 
+[org.gnome.desktop.notifications]
+show-banners=false
+
 [org.gnome.desktop.peripherals.keyboard]
 numlock-state=true
 

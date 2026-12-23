@@ -20,6 +20,7 @@ update of the image. A user who had other settings before the image came keeps t
 | Apps | 28 apps from Flathub at the first start with Internet, among them Firefox, Thunderbird, Mission Center, a text editor, viewers for documents, pictures and videos, Extension Manager and Gear Lever for AppImages. The dock has Mission Center, Settings, Bazaar (the app store), Files, Firefox, Thunderbird, the terminal and the text editor |
 | Files | list view, newest change first, with size, type, owner, group and permissions; folders show how many items they hold. The dialogs that open and save a file show hidden files too |
 | Power | the screen goes dark after 15 minutes. The computer never sleeps: no suspend and no hibernation, from any menu, key or timer. Closing the lid locks the screen; with a second screen attached it does nothing |
+| Notifications | no banners: they wait in the list under the clock. *Settings*, *Notifications* turns the banners on |
 | Privacy | no problem reports are sent |
 
 Bluefin's own extensions stay in the image. Of them, *Blur my Shell*, *GSConnect* and the *Logo menu* are off by default; switch them on in

@@ -1,0 +1,47 @@
+--- a/extension.js
++++ b/extension.js
+@@ -14,7 +14,7 @@
+ 
+ import {NetworkManager, NetworkStatus} from './networkManager.js';
+ import {UpdateNotification} from './updateNotifier.js';
+-import {ElementType, getIPDetails, getMapTile, getMapTileInfo} from './utils.js';
++import {ElementType, getIPDetails, getMapTile, getMapTileInfo, mapTilePath} from './utils.js';
+ 
+ import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+ 
+@@ -189,7 +189,7 @@
+         this._session = new Soup.Session({user_agent: USER_AGENT, timeout: 60});
+ 
+         this._defaultMapTile = `${this._extension.path}/icons/ip-finder-logo.svg`;
+-        this._latestMapTile = `${this._extension.path}/icons/latest_map.png`;
++        this._latestMapTile = mapTilePath();
+ 
+         this._panelBox = new St.BoxLayout({
+             x_align: Clutter.ActorAlign.FILL,
+--- a/utils.js
++++ b/utils.js
+@@ -122,6 +122,15 @@
+ }
+ 
+ /**
++ * The last map picture lies in the user's cache: installed for all users, the extension's own folder cannot be written to.
++ *
++ * @returns {string}
++ */
++export function mapTilePath() {
++    return GLib.build_filenamev([GLib.get_user_cache_dir(), 'ip-finder-map.png']);
++}
++
++/**
+  *
+  * @param {Soup.Session} session
+  * @param {object} soupParams
+@@ -130,7 +139,7 @@
+  * @returns {{file: Gio.File | null, error: string | null}} object containing the map tile file or error message on fail
+  */
+ export async function getMapTile(session, soupParams, extensionPath, tileInfo) {
+-    const file = Gio.file_new_for_path(`${extensionPath}/icons/latest_map.png`);
++    const file = Gio.file_new_for_path(mapTilePath());
+ 
+     const message = Soup.Message.new_from_encoded_form(
+         'GET',

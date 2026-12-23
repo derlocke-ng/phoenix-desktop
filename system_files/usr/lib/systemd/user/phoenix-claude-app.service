@@ -1,0 +1,15 @@
+[Unit]
+Description=The Claude app, once for each person
+ConditionPathExists=/run/ostree-booted
+ConditionPathExists=!%h/.local/state/phoenix/claude-app
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/phoenix-claude-app
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=graphical-session.target

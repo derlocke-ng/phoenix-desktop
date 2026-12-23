@@ -51,6 +51,65 @@ for a in rd.neednet=1 ip=dhcp; do
     grep -q "\"$a\"" <<<"$kargs" && ok "kernel argument $a" || bad "kernel argument $a missing"
 done
 
+# The look (docs/look.md): the defaults hold for a new user, and the added
+# extension is there and says that it runs on this GNOME.
+look() { GSETTINGS_BACKEND=memory gsettings get "$1" "$2" 2>/dev/null; }
+while read -r schema key want; do
+    got=$(look "$schema" "$key")
+    [ "$got" = "$want" ] && ok "default $schema $key is $want" || bad "default $schema $key is ${got:-unset}, not $want"
+done <<'DEFAULTS'
+org.gnome.desktop.interface color-scheme 'prefer-dark'
+org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
+org.gnome.desktop.interface icon-theme 'Papirus-Dark'
+org.gnome.desktop.interface clock-show-seconds true
+org.gnome.mutter edge-tiling false
+org.gnome.nautilus.preferences default-folder-viewer 'list-view'
+DEFAULTS
+[ -d /usr/share/icons/Papirus-Dark ] && ok "icon theme Papirus-Dark" || bad "the default icon theme Papirus-Dark is not in the image"
+shell=$(rpm -q --qf '%{VERSION}' gnome-shell | cut -d. -f1)
+enabled=$(look org.gnome.shell enabled-extensions)
+for e in tilingshell@ferrarodomenico.com IP-Finder@linxgem33.com weatheroclock@CleoMenezesJr.github.io simple-timer@majortomvr.github.com; do
+    d=/usr/share/gnome-shell/extensions/$e
+    grep -q "'$e'" <<<"$enabled" && ok "extension $e is on by default" || bad "extension $e is not on by default"
+    [ -s "$d/schemas/gschemas.compiled" ] && ok "extension $e has its settings" || bad "extension $e lacks compiled settings"
+    jq -e --arg v "$shell" '."shell-version" | index($v)' "$d/metadata.json" >/dev/null 2>&1 \
+        && ok "extension $e runs on GNOME $shell" || bad "extension $e does not say that it runs on GNOME $shell"
+done
+semodule -l 2>/dev/null | grep -qx kiwi-kanidm2 && [ "$(matchpathcon -n /run/kanidm-unixd/sock 2>/dev/null | cut -d: -f3)" = kanidm_unixd_var_run_t ] \
+    && ok "SELinux lets the login screen ask the Kanidm client" || bad "SELinux: no rule for the Kanidm client's socket"
+apps=/usr/share/flatpak/preinstall.d/kiwi.preinstall
+[ "$(grep -c '^\[Flatpak Preinstall ' $apps 2>/dev/null)" -ge 25 ] && systemctl is-enabled -q flatpak-preinstall.service \
+    && ok "$(grep -c '^\[Flatpak Preinstall ' $apps) apps install at the first start" || bad "the apps of the first start"
+pinned=$(look org.gnome.shell favorite-apps)
+for a in $(tr -d "[]'," <<<"$pinned"); do
+    [ -e "/usr/share/applications/$a" ] || grep -qx "\[Flatpak Preinstall ${a%.desktop}\]" /usr/share/flatpak/preinstall.d/*.preinstall \
+        || [ "$a" = com.microsoft.VSCode.desktop ] || bad "the dock pins $a, which nothing installs"
+done
+[ ! -e /usr/share/dbus-1/services/com.nextcloudgmbh.Nextcloud.service ] && ok "opening Files does not start the Nextcloud client" || bad "opening Files starts the Nextcloud client"
+k=/usr/share/kiwi/kiwi-updater
+[ -s $k/install.sh ] && [ -s $k/get-kiwi.sh ] && ok "kiwi-updater $(cat $k/RELEASE) for the first start" || bad "kiwi-updater is not in the image"
+[ -x /usr/libexec/kiwi-setup ] && systemd-analyze verify /usr/lib/systemd/system/kiwi-setup.service 2>/dev/null \
+    && [ -e /usr/lib/systemd/system/multi-user.target.wants/kiwi-setup.service ] && [ -e /usr/lib/systemd/user/graphical-session.target.wants/kiwi-setup.service ] \
+    && ok "the Kiwi apps set themselves up" || bad "kiwi-setup does not run by itself"
+sleep_conf=$(systemd-analyze cat-config systemd/sleep.conf 2>/dev/null)
+for a in AllowSuspend AllowHibernation AllowSuspendThenHibernate AllowHybridSleep; do
+    [ "$(grep "^$a=" <<<"$sleep_conf" | tail -1)" = "$a=no" ] && ok "$a=no" || bad "sleep is not off: $a"
+done
+lid=$(systemd-analyze cat-config systemd/logind.conf 2>/dev/null | grep '^HandleLidSwitch=' | tail -1)
+[ "$lid" = HandleLidSwitch=lock ] && ok "closing the lid locks the screen" || bad "the lid: ${lid:-nothing set}"
+python3 - <<'PY' && ok "Tiling Shell's layouts read, the four quarters first" || bad "Tiling Shell's layouts do not read"
+import json, re, sys
+m = re.search(r"^layouts-json='(.*)'$", open("/etc/dconf/db/distro.d/50-kiwi-look").read(), re.M)
+layouts = json.loads(m.group(1))
+sys.exit(0 if len(layouts) == 5 and len(layouts[0]["tiles"]) == 4 and all(abs(sum(t["width"] * t["height"] for t in l["tiles"]) - 1) < 0.01 for l in layouts) else 1)
+PY
+for e in $(tr -d "[]'," <<<"$enabled"); do
+    [ -d "/usr/share/gnome-shell/extensions/$e" ] || bad "extension $e is on by default but not in the image"
+done
+dock=$(dconf compile /tmp/look-db /etc/dconf/db/distro.d 2>&1 && dconf dump / 2>/dev/null; true)
+grep -q "^dock-position='LEFT'" /etc/dconf/db/distro.d/50-kiwi-look && [ -s /tmp/look-db ] \
+    && ok "the dock's defaults read" || bad "the dock's defaults do not read: $dock"
+
 # The -t14amd images: the three kernel modules for the TrackPoint are this
 # build's, signed with the key of the certificate in the image, and the boot
 # image has no other copy of them. The other images carry none of it.
@@ -219,6 +278,9 @@ n=$(grep -cE '^FEDORA-[A-Za-z0-9-]+ (exploited|critical|important|moderate|low) 
 # (were most of them critical or used in attacks, nearly every image would be fetched between the regular updates)
 m=$(grep -cE ' (exploited|critical) ' /usr/share/phoenix-desktop/security-fixes 2>/dev/null)
 [ "$((${m:-0} * 3))" -lt "${n:-0}" ] && ok "$m of them are critical or used in attacks" || bad "${m:-0} of ${n:-0} security fixes count as critical or used in attacks"
+for u in doc-portal-guard game-cpu-guard phoenix-claude-app; do
+    systemctl --global is-enabled -q $u.service 2>/dev/null && ok "$u.service is on for every person" || bad "$u.service is not on"
+done
 [ -e /etc/systemd/user/graphical-session.target.wants/phoenix-restart-notice.timer ] && [ -x /usr/libexec/phoenix-restart-notice ] \
     && ok "the desktop says when a restart waits" || bad "phoenix-restart-notice.timer is not on"
 for t in jq skopeo rpm-ostree flatpak uupd notify-send gnome-session-quit; do command -v "$t" >/dev/null && ok "phoenix-updates finds $t" || bad "phoenix-updates needs $t"; done

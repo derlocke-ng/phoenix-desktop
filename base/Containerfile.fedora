@@ -2,4 +2,7 @@
 # whatever becomes of the projects whose recipes follow (ublue-main/, bluefin/). The kernel is theirs to choose (a module has to fit it)
 ARG FROM
 FROM ${FROM}
-RUN dnf5 -y upgrade --refresh --exclude='kernel*' && dnf5 clean all && rm -rf /var/cache/* /var/log/* /var/lib/dnf /tmp/* && ostree container commit
+# bootupd stays at the version Fedora's image brings, as in Bluefin: 0.4 writes its saved state (/boot/bootupd-state.json) with a field
+# 0.3.2 cannot read, so after going back to an older image bootloader-update.service fails ("missing field `rpm_evr`"). Take the
+# exclude out once the images people can go back to have 0.4, or once bootupd writes the old field again
+RUN dnf5 -y upgrade --refresh --exclude='kernel*' --exclude='bootupd' && dnf5 clean all && rm -rf /var/cache/* /var/log/* /var/lib/dnf /tmp/* && ostree container commit

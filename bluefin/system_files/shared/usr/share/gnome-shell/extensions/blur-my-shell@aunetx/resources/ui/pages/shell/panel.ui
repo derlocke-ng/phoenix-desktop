@@ -121,9 +121,8 @@
         </child>
 
         <child>
-          <object class="AdwComboRow" id="style_panel">
-            <property name="title" translatable="yes">Background style</property>
-            <property name="model">style_panel_model</property>
+          <object class="AdwSwitchRow" id="contrast_panel">
+            <property name="title" translatable="yes">Contrast panel</property>
             <property name="sensitive" bind-source="override_background" bind-property="active" bind-flags="sync-create" />
           </object>
         </child>
@@ -140,7 +139,8 @@
           <object class="AdwComboRow" id="override_background_dynamically_mode">
             <property name="title" translatable="yes">When a window is near</property>
             <property name="subtitle" translatable="yes">Blur on Window Proximity: Blur only when a window is near the panel and transparent when it is not.
-Background on Window Proximity: Solid color background when a window is near the panel and blur when it is not.</property>
+Background on Window Proximity: Solid color background when a window is near the panel and blur when it is not.
+Transparent, Background on Window Proximity: Solid color background when a window is near the panel and transparent when it is not.</property>
             <property name="model">override_background_dynamically_mode_model</property>
             <property name="sensitive" bind-source="override_background" bind-property="active" bind-flags="sync-create" />
           </object>
@@ -187,20 +187,11 @@ Background on Window Proximity: Solid color background when a window is near the
     </items>
   </object>
 
-  <object class="GtkStringList" id="style_panel_model">
-    <items>
-      <item translatable="yes">Transparent</item>
-      <item translatable="yes">Light</item>
-      <item translatable="yes">Dark</item>
-      <item translatable="yes">Contrasted</item>
-      <item translatable="yes">Automatic</item>
-    </items>
-  </object>
-
   <object class="GtkStringList" id="override_background_dynamically_mode_model">
     <items>
       <item translatable="yes">Blur on Window Proximity</item>
       <item translatable="yes">Background on Window Proximity</item>
+      <item translatable="yes">Transparent, Background on Window Proximity</item>
     </items>
   </object>
 

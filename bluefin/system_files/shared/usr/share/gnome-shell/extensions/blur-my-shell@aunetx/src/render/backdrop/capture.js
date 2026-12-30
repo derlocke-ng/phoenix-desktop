@@ -2,10 +2,11 @@ import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
-import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 import { DelayedRelease } from '../delayed_release.js';
 import { BackdropOutputEffect } from './output.js';
+import { drawBackdropMesh, ensureBackdropMeshSource, getBackdropMesh } from './deformation.js';
+import { captureRectangles, coversCapture } from './capture_damage.js';
 import { registerBackdrop, unregisterBackdrop, queueBackdropRedraw } from './damage.js';
 import { get_painted_view, get_view_framebuffer, get_view_paint } from './painted_view.js';
 import { get_snippet } from '../shader/snippet_cache.js';
@@ -42,7 +43,7 @@ const blitFramebuffer = Cogl.Framebuffer.prototype.blit
     ? (source, ...args) => source.blit(...args)
     : Cogl.blit_framebuffer;
 
-function captureGeometry(actor, framebuffer) {
+function framebufferCorners(actor, framebuffer) {
     // rows of the modelview-projection matrix, which transforms row vectors
     const m = framebuffer.get_modelview_matrix()
         .multiply(framebuffer.get_projection_matrix())
@@ -51,7 +52,7 @@ function captureGeometry(actor, framebuffer) {
     const viewportY = framebuffer.get_viewport_y();
     const viewportWidth = framebuffer.get_viewport_width();
     const viewportHeight = framebuffer.get_viewport_height();
-    const corners = [[0, 0], [actor.width, 0], [0, actor.height], [actor.width, actor.height]]
+    return [[0, 0], [actor.width, 0], [0, actor.height], [actor.width, actor.height]]
         .map(([x, y]) => {
             const w = x * m[3] + y * m[7] + m[15];
             return [
@@ -59,16 +60,14 @@ function captureGeometry(actor, framebuffer) {
                 viewportY + (1 - (x * m[1] + y * m[5] + m[13]) / w) * viewportHeight / 2,
             ];
         });
-    return geometryFromCorners(corners, framebuffer);
 }
 
 /// The geometry of the actor in a stage view's framebuffer, from its position on the stage.
-function viewCaptureGeometry(actor, view) {
+function viewCorners(actor, view) {
     const layout = view.layout;
     const scale = view.get_scale();
-    const corners = actor.get_abs_allocation_vertices()
+    return actor.get_abs_allocation_vertices()
         .map(vertex => [(vertex.x - layout.x) * scale, (vertex.y - layout.y) * scale]);
-    return geometryFromCorners(corners, view.get_framebuffer());
 }
 
 /// Mirrors when Clutter paints an actor offscreen for its offscreen redirect. Its paint opacity is
@@ -136,54 +135,8 @@ function geometryFromCorners(corners, framebuffer) {
     };
 }
 
-function captureRectangles(paintContext, view, geometry) {
-    const { sourceX, sourceY, copyWidth, copyHeight } = geometry;
-    const full = { x: sourceX, y: sourceY, width: copyWidth, height: copyHeight };
-    const damage = paintContext.get_redraw_clip();
-    if (!damage || !view)
-        return [full];
-
-    const layout = view.layout;
-    const scale = view.get_scale();
-    // Mutter only repaints its framebuffer clip, and hands us that clip grown out to logical pixels.
-    // At fractional scales its edges can cover pixels left over from an older frame, so an edge
-    // inside the capture steps in by a logical pixel.
-    const inset = Number.isInteger(scale) ? 0 : 1;
-    const start = (logical, limit) => Math.floor(logical * scale) <= limit
-        ? limit : Math.ceil((logical + inset) * scale);
-    const end = (logical, limit) => Math.ceil(logical * scale) >= limit
-        ? limit : Math.floor((logical - inset) * scale);
-
-    const rectangles = [];
-    const iterator = new Mtk.RegionIterator();
-    for (iterator.init(damage); !iterator.at_end(); iterator.next()) {
-        const rect = iterator.rectangle;
-        const x = start(rect.x - layout.x, sourceX);
-        const y = start(rect.y - layout.y, sourceY);
-        const right = end(rect.x + rect.width - layout.x, sourceX + copyWidth);
-        const bottom = end(rect.y + rect.height - layout.y, sourceY + copyHeight);
-        if (right > x && bottom > y)
-            rectangles.push({ x, y, width: right - x, height: bottom - y });
-    }
-    return rectangles;
-}
-
-function coversCapture(rectangles, geometry) {
-    if (rectangles.length === 1) {
-        const rect = rectangles[0];
-        return rect.x === geometry.sourceX && rect.y === geometry.sourceY
-            && rect.width === geometry.copyWidth && rect.height === geometry.copyHeight;
-    }
-    const bounds = new Mtk.Rectangle({
-        x: geometry.sourceX,
-        y: geometry.sourceY,
-        width: geometry.copyWidth,
-        height: geometry.copyHeight,
-    });
-    const uncovered = Mtk.Region.create_rectangle(bounds);
-    for (const rect of rectangles)
-        uncovered.subtract_rectangle(new Mtk.Rectangle(rect));
-    return uncovered.is_empty();
+function offscreenOrigin([stageX, stageY], [bufferX, bufferY], scale) {
+    return { x: stageX - bufferX / scale, y: stageY - bufferY / scale, scale };
 }
 
 export const BackdropCaptureEffect = GObject.registerClass({
@@ -221,6 +174,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
                 cached.usedHeight = height;
                 cached.framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
                 cached.region.update(cached);
+                cached.valid = false;
             }
             this.target = cached;
             return;
@@ -259,6 +213,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
             usedHeight: height,
             region: new TextureRegion(pipeline, CAPTURE_TEXTURE_REGION),
             sourceFramebuffer: view ? sourceFramebuffer : null,
+            valid: false,
         };
         this.target.region.update(this.target);
         targets.set(key, this.target);
@@ -295,10 +250,53 @@ export const BackdropCaptureEffect = GObject.registerClass({
         this.viewDestroyIds.delete(view);
     }
 
+    setDeformEffect(effect) {
+        if (effect === this.deformEffect)
+            return;
+
+        this.deformEffect = effect;
+        for (const target of this.targets.values()) {
+            target.geometry = null;
+            target.mesh = null;
+            target.meshSource = null;
+        }
+        this.get_actor()?.queue_redraw();
+    }
+
+    captureDeformedBackdrop(paintContext, view, framebuffer, mesh, geometry) {
+        const bounds = geometryFromCorners(mesh.points, framebuffer);
+        if (!bounds?.copyWidth || !bounds.copyHeight) {
+            this.target.geometry = null;
+            return;
+        }
+
+        const source = ensureBackdropMeshSource(this.target, bounds);
+        const { rectangles, overlaps } = captureRectangles(paintContext, view, bounds);
+        for (const rect of rectangles) {
+            blitFramebuffer(framebuffer, source.framebuffer, rect.x, rect.y,
+                rect.x - bounds.sourceX, rect.y - bounds.sourceY, rect.width, rect.height);
+        }
+        drawBackdropMesh(this.target, source, mesh);
+        const covered = coversCapture(rectangles, bounds);
+        if (covered) {
+            source.needsFullCapture = false;
+            this.target.valid = true;
+        }
+        // the entire window-local texture is used, it is transparent where this view has no pixels
+        Object.assign(geometry, {
+            destinationX: 0, destinationY: 0, copyWidth: geometry.width, copyHeight: geometry.height,
+        });
+        if (!covered && (overlaps || source.needsFullCapture || !this.target.valid))
+            this.deformEffect.get_actor()?.queue_redraw();
+    }
+
     vfunc_paint_node(node, paintContext) {
         const actor = this.get_actor();
         let sourceFramebuffer = get_view_framebuffer(paintContext);
         if (!sourceFramebuffer) {
+            // like a screenshot taken while another extension copies the surface every frame
+            if (this.target?.inClone && !actor.is_in_clone_paint())
+                this.target = this.onScreenTarget();
             node.add_child(new Clutter.ActorNode(actor, -1));
             return;
         }
@@ -306,17 +304,37 @@ export const BackdropCaptureEffect = GObject.registerClass({
         const painted_view = get_painted_view();
         let view = painted_view.get_framebuffer() === sourceFramebuffer ? painted_view : null;
         const inClone = actor.is_in_clone_paint();
+        // A clone of a surface that is on screen, like an alt-tab thumbnail, a dock preview or the
+        // magnifier, shows the backdrop captured on screen. A backdrop of its own would end up in
+        // the offscreens the surface shares with its clones, like those of the blur and of rounded
+        // corners, and the surface reuses them when it is painted again without a redraw: it would
+        // flicker between both backdrops, more so when another monitor paints the clone first.
+        if (inClone && actor.mapped) {
+            const onScreen = this.onScreenTarget();
+            if (onScreen) {
+                this.target = onScreen;
+                node.add_child(new Clutter.ActorNode(actor, -1));
+                return;
+            }
+        }
         // a clone still shows a hidden surface, like a window of another workspace in the overview
         if (!actor.mapped)
             this.hiddenRelease.queue();
-        let geometry;
+        let geometry, mesh, offscreenCorner;
         if (!view && !inClone && isBackdropOutsideOffscreen(actor)) {
             // an ancestor is painted offscreen, so capture what is behind it from the stage view
             view = painted_view;
+            const corners = viewCorners(actor, view);
+            if (this.deformEffect)
+                mesh = getBackdropMesh(this.deformEffect, sourceFramebuffer,
+                    framebufferCorners(actor, sourceFramebuffer), corners);
             sourceFramebuffer = view.get_framebuffer();
-            geometry = viewCaptureGeometry(actor, view);
+            geometry = geometryFromCorners(corners, sourceFramebuffer);
         } else {
-            geometry = captureGeometry(actor, sourceFramebuffer);
+            const corners = framebufferCorners(actor, sourceFramebuffer);
+            geometry = geometryFromCorners(corners, sourceFramebuffer);
+            if (!view && !inClone)
+                offscreenCorner = corners[0];
         }
         if (!geometry)
             return;
@@ -343,7 +361,16 @@ export const BackdropCaptureEffect = GObject.registerClass({
         this.target.geometry = geometry;
         this.target.inClone = inClone;
         this.target.lastUsed = GLib.get_monotonic_time();
-        const rectangles = captureRectangles(paintContext, view, geometry);
+        if (mesh) {
+            this.captureDeformedBackdrop(paintContext, view, sourceFramebuffer, mesh, geometry);
+            node.add_child(new Clutter.ActorNode(actor, -1));
+            return;
+        }
+
+        const origin = offscreenCorner && offscreenOrigin(
+            this.actorGeometry, offscreenCorner, actor.get_resource_scale()
+        );
+        const { rectangles, overlaps } = captureRectangles(paintContext, view, geometry, origin);
         for (const rect of rectangles) {
             if (rect.width <= 0 || rect.height <= 0)
                 continue;
@@ -359,7 +386,10 @@ export const BackdropCaptureEffect = GObject.registerClass({
         }
 
         node.add_child(new Clutter.ActorNode(actor, -1));
-        if (rectangles.length > 0 && !coversCapture(rectangles, geometry))
+        const covered = coversCapture(rectangles, geometry);
+        if (covered)
+            this.target.valid = true;
+        if (view && !covered && (overlaps || !this.target.valid))
             queueBackdropRedraw(actor);
     }
 
@@ -383,6 +413,11 @@ export const BackdropCaptureEffect = GObject.registerClass({
         return [...this.targets.entries()]
             .filter(([view, target]) => view && target.geometry)
             .map(([, target]) => target);
+    }
+
+    /// A capture of the surface where it is on screen, standing for all of them in outputTargets.
+    onScreenTarget() {
+        return [...this.targets].find(([view, target]) => view && target.geometry)?.[1] ?? null;
     }
 
     /// The capture, when it alone holds the whole surface and can stand for its drawing.
@@ -417,6 +452,7 @@ export const BackdropCaptureEffect = GObject.registerClass({
 
     release() {
         unregisterBackdrop(this);
+        this.deformEffect = null;
         if (this.output)
             this.output.destroy();
         this.releaseTargets();

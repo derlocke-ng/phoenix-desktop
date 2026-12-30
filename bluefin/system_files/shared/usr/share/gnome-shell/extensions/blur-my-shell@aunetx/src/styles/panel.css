@@ -1,28 +1,21 @@
 /*** PANEL ***/
 
+.bms-panel-square-top {
+    border-radius-topleft: 0 !important;
+    border-radius-topright: 0 !important;
+}
+
+.bms-panel-square-bottom {
+    border-radius-bottomleft: 0 !important;
+    border-radius-bottomright: 0 !important;
+}
+
 /*
 * `.transparent-panel`
 */
 
 #panel.transparent-panel {
     background: transparent !important;
-    transition-duration: 500ms;
-}
-
-/*
-* `.dark-panel`
-*/
-#panel.dark-panel {
-    background-color: rgba(30, 30, 33, 0.5) !important;
-    box-shadow: none !important;
-    transition-duration: 500ms;
-}
-
-/*
-* `.light-panel`
-*/
-#panel.light-panel {
-    background-color: rgba(255, 255, 255, 0.58) !important;
     box-shadow: none !important;
     transition-duration: 500ms;
 }
@@ -117,4 +110,12 @@
 
 .contrasted-panel .panel-button.screen-sharing-indicator {
     box-shadow: inset 0 0 0 100px #ff7800;
+}
+
+.contrasted-panel .panel-button#panelActivities .workspace-dot {
+    background-color: #f6f5f4;
+}
+
+#panel.contrasted-panel:overview .panel-button#panelActivities .workspace-dot {
+    background-color: #ffffff !important;
 }

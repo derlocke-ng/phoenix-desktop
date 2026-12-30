@@ -5,6 +5,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import { Pipeline } from '../../pipelines/pipeline.js';
+import { values_equal } from '../../pipelines/pipelines_manager.js';
 import { get_view_framebuffer } from '../backdrop/painted_view.js';
 import { getRoundedCorners } from '../corner_policy.js';
 import { addTextureRectangle, setPaintOpacity } from '../paint_nodes.js';
@@ -16,10 +17,47 @@ import { get_snippet } from '../shader/snippet_cache.js';
 /// take them from the blur of the whole monitor.
 const SURFACE_EFFECTS = ['refraction', 'wave'];
 
+export function pipelineFollowsSurface(pipeline) {
+    return pipeline.effects.some(effect => SURFACE_EFFECTS.includes(effect.type));
+}
+
+export function sameEffect(first, second, effectClasses) {
+    if (first.type !== second.type)
+        return false;
+
+    const defaults = effectClasses[first.type]?.class.default_params;
+    const firstParams = { ...defaults, ...first.params };
+    const secondParams = { ...defaults, ...second.params };
+    return Object.keys({ ...firstParams, ...secondParams })
+        .every(key => values_equal(firstParams[key], secondParams[key]));
+}
+
+/// Whether a pipeline starts with the effects of the base pipeline and only draws effects pixel by
+/// pixel after them, so its blur of a monitor is the base blur with these effects on top.
+export function pipelineExtends(pipeline, base, effectClasses) {
+    const added = pipeline.effects.slice(base.effects.length);
+    return base.effects.length <= pipeline.effects.length
+        && base.effects.every((effect, index) =>
+            sameEffect(effect, pipeline.effects[index], effectClasses))
+        && added.every(effect => effectClasses[effect.type]?.class.fused_pass);
+}
+
 const SHARED_DECLARATIONS = `
 uniform float view_width;
 uniform float view_height;
 ${ROUNDED_MASK_SOURCE}
+`;
+
+const TINT_DECLARATIONS = `
+uniform float tint_red;
+uniform float tint_green;
+uniform float tint_blue;
+uniform float tint_alpha;
+`;
+
+const TINT_CODE = `
+vec3 tint = vec3(tint_red, tint_green, tint_blue);
+cogl_color_out.rgb = mix(cogl_color_out.rgb, tint * cogl_color_out.a, tint_alpha);
 `;
 
 const SHARED_CODE = `
@@ -28,10 +66,12 @@ if (corner_radius > 0.0)
     cogl_color_out *= corner_coverage(cogl_tex_coord_in[0].xy * vec2(view_width, view_height));
 `;
 
-function getSharedSnippet() {
-    return get_snippet(`${SHARED_DECLARATIONS}\n${SHARED_CODE}`, () => {
-        const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, SHARED_DECLARATIONS, null);
-        snippet.set_replace(SHARED_CODE);
+function getSharedSnippet(tinted) {
+    const declarations = tinted ? SHARED_DECLARATIONS + TINT_DECLARATIONS : SHARED_DECLARATIONS;
+    const code = tinted ? SHARED_CODE + TINT_CODE : SHARED_CODE;
+    return get_snippet(`${declarations}\n${code}`, () => {
+        const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, declarations, null);
+        snippet.set_replace(code);
         return snippet;
     });
 }
@@ -44,6 +84,14 @@ function setInt(pipeline, name, value) {
     pipeline.set_uniform_1i(pipeline.get_uniform_location(name), value);
 }
 
+const StaticBlurOutputEffect = GObject.registerClass({
+    GTypeName: 'BmsStaticBlurOutputEffect',
+}, class StaticBlurOutputEffect extends Clutter.Effect {
+    vfunc_paint_node(node, paintContext) {
+        this.get_actor().paintBlur(node, paintContext);
+    }
+});
+
 /// The static blur of a surface: the blurred background of a monitor, covering the monitor and
 /// clipped to the surface. It shows its part of the background shared by every static blur of the
 /// monitor using the same pipeline, unless the pipeline follows the shape of the surface, in which
@@ -52,13 +100,14 @@ export const StaticBlur = GObject.registerClass({
     GTypeName: 'BmsStaticBlur',
 }, class StaticBlur extends Clutter.Actor {
     _init({
-        name, monitorIndex, pipelineId,
+        name, monitorIndex, pipelineId, tint = null,
         wholeMonitor = false, getRadius = () => 0, getCorners = () => 0,
     }) {
         const monitor = Main.layoutManager.monitors[monitorIndex];
         super._init({ name, width: monitor.width, height: monitor.height });
         this.monitorIndex = monitorIndex;
         this.pipelineId = null;
+        this.tint = null;
         this.wholeMonitor = wholeMonitor;
         this.getRadius = getRadius;
         this.getCorners = getCorners;
@@ -71,6 +120,8 @@ export const StaticBlur = GObject.registerClass({
         this.texture = null;
         this.appliedUniforms = null;
 
+        this.outputEffect = new StaticBlurOutputEffect();
+        this.add_effect(this.outputEffect);
         this.monitorsChangedId = Main.layoutManager.connect(
             'monitors-changed', () => this.updateMonitor()
         );
@@ -82,14 +133,22 @@ export const StaticBlur = GObject.registerClass({
             this.disconnectPipelineUpdated();
             this.releaseBackground();
         });
-        this.setPipeline(pipelineId);
+        this.setPipeline(pipelineId, tint);
     }
 
     get pipelinesManager() {
         return global.blur_my_shell._pipelines_manager;
     }
 
-    setPipeline(pipelineId) {
+    setPipeline(pipelineId, tint = null) {
+        if (!values_equal(this.tint, tint)) {
+            if (Boolean(this.tint) !== Boolean(tint))
+                this.coglContext = null;
+            this.tint = tint;
+            this.appliedUniforms = null;
+            this.queue_redraw();
+        }
+
         if (this.pipelineId === pipelineId)
             return;
 
@@ -124,8 +183,7 @@ export const StaticBlur = GObject.registerClass({
         if (this.wholeMonitor)
             return true;
 
-        const pipeline = this.pipelinesManager.get_pipeline(this.pipelineId);
-        return !pipeline.effects.some(effect => SURFACE_EFFECTS.includes(effect.type));
+        return !pipelineFollowsSurface(this.pipelinesManager.get_pipeline(this.pipelineId));
     }
 
     updateBackground(rebuild = false) {
@@ -140,6 +198,7 @@ export const StaticBlur = GObject.registerClass({
         }
 
         this.releaseBackground();
+        this.outputEffect.enabled = shared;
         if (shared) {
             this.background = global.blur_my_shell._shared_backgrounds.acquire(
                 this.monitorIndex, this.pipelineId, this
@@ -223,7 +282,7 @@ export const StaticBlur = GObject.registerClass({
         this.queue_redraw();
     }
 
-    vfunc_paint_node(node, paintContext) {
+    paintBlur(node, paintContext) {
         const target = this.background?.capture.target;
         if (!target)
             return;
@@ -242,7 +301,7 @@ export const StaticBlur = GObject.registerClass({
             this.pipeline = Cogl.Pipeline.new(target.context);
             this.pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
             this.pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
-            this.pipeline.add_snippet(getSharedSnippet());
+            this.pipeline.add_snippet(getSharedSnippet(this.tint));
             this.texture = null;
             this.appliedUniforms = null;
         }
@@ -277,6 +336,12 @@ export const StaticBlur = GObject.registerClass({
             return;
 
         const pipeline = this.pipeline;
+        if (this.tint) {
+            setFloat(pipeline, 'tint_red', this.tint[0]);
+            setFloat(pipeline, 'tint_green', this.tint[1]);
+            setFloat(pipeline, 'tint_blue', this.tint[2]);
+            setFloat(pipeline, 'tint_alpha', this.tint[3]);
+        }
         setFloat(pipeline, 'corner_radius', radius);
         setInt(pipeline, 'corners_top', cornersTop ? 1 : 0);
         setInt(pipeline, 'corners_bottom', cornersBottom ? 1 : 0);

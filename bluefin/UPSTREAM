@@ -1,7 +1,7 @@
 # taken over by tools/bluefin.sh; not edited by hand
-https://github.com/ublue-os/bluefin 86422ce565487d6d19bfe51dc26fa0825de08d59 2026-12-18
+https://github.com/ublue-os/bluefin f0f17a519c339cb20609b57700dc8cd99e590c20 2026-12-26
 https://github.com/ubuntu/gnome-shell-extension-appindicator.git 52da5222a17f7a862e8a47d2bc523f29abf59964 system_files/shared/usr/share/gnome-shell/extensions/appindicatorsupport@rgcjonas.gmail.com
-https://github.com/aunetx/blur-my-shell.git dbb03b624c20a85a52f20dcebbccaf3a65a8ac27 system_files/shared/usr/share/gnome-shell/extensions/blur-my-shell@aunetx
+https://github.com/aunetx/blur-my-shell.git a5c1e7f6de6c050ae9043089a962aef8cd7392a7 system_files/shared/usr/share/gnome-shell/extensions/blur-my-shell@aunetx
 https://github.com/micheleg/dash-to-dock.git 2dfae3474d6984b566ef0c3dab1524a675bbba48 system_files/shared/usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
 https://github.com/AlexanderVanhee/gradia-capture.git 0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9 system_files/shared/usr/share/gnome-shell/extensions/gradia-integration@alexandervanhee.github.io
 https://github.com/GSConnect/gnome-shell-extension-gsconnect.git 61cc76b966f95a19d396fe0fc42a755fcb902bd4 system_files/shared/usr/share/gnome-shell/extensions/gsconnect@andyholmes.github.io

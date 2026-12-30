@@ -26,8 +26,11 @@ export const Pipeline = class Pipeline {
         this.effects_manager = effects_manager;
         this.pipelines_manager = pipelines_manager;
         this.effects = [];
+        this.has_pixelize = false;
         this.on_effect_updated = options.on_effect_updated ?? (() => {});
         this.blur_input = options.blur_input ?? null;
+        // the effects before it are left out, for an actor that shows them already
+        this.first_effect = 0;
         this.actor = null;
         this.actor_destroy_id = null;
         this.child_added_id = null;
@@ -190,7 +193,7 @@ export const Pipeline = class Pipeline {
         if (!this.actor)
             return;
 
-        pipeline.effects.forEach(effect => {
+        pipeline.effects.slice(this.first_effect).forEach(effect => {
             if (effect.type === 'pixelize')
                 this.build_pixelize_effect(effect);
             else if (effect.type === 'refraction')
@@ -241,6 +244,7 @@ export const Pipeline = class Pipeline {
     }
 
     build_pixelize_effect(effect_infos) {
+        this.has_pixelize = true;
         const params = this.get_effect_params(effect_infos);
 
         const downscale = this.effects_manager.new_downscale_effect({
@@ -388,6 +392,7 @@ export const Pipeline = class Pipeline {
     remove_all_effects() {
         this.effects.forEach(effect => this.release_effect(effect));
         this.effects = [];
+        this.has_pixelize = false;
     }
 
     release_effect(effect) {

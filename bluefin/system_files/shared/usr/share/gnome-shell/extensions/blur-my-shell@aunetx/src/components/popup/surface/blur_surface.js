@@ -1,11 +1,13 @@
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
+import { BoxPointer } from 'resource:///org/gnome/shell/ui/boxpointer.js';
 
-import { get_pipeline_id } from '../../../conveniences/style.js';
+import { get_component_style, get_pipeline_id } from '../../../conveniences/style.js';
+import { getRoundedCorners } from '../../../render/corner_policy.js';
 import { DynamicPipeline } from '../../../render/dynamic_surface.js';
 import { has_any_style_class, has_style_class } from '../actors.js';
-import { OPT_IN_STYLE_CLASS } from '../targets.js';
+import { OPT_IN_STYLE_CLASS, POPUP_BACKGROUND_STYLES } from '../targets.js';
 import { PopupBlurSurfaceFade } from './fade.js';
 import { PopupBlurSurfacePlacement } from './placement.js';
 import { PopupBlurSurfaceSignals } from './signals.js';
@@ -31,10 +33,13 @@ const HEAVY_SURFACE_STYLE_CLASSES = [
 const QUICK_SETTINGS_STYLE_CLASSES = [
     'quick-toggle-menu', 'quick-settings', 'datemenu-popover',
 ];
+const SHADOW_STYLE_CLASSES = [
+    'popup-menu-content', 'notification-banner',
+    'modal-dialog', 'run-dialog', 'clipboard-dialog',
+];
+const SHADOW_OPACITY = [0.18, 0.3];
 // Tells extensions that draw their own glass that this actor already has blur behind it.
 const BLURRED_STYLE_CLASS = 'bms-popup-blurred';
-// rounded-corners: 0 rounds all of them
-const ALL_CORNERS = 0;
 
 export const PopupBlurSurface = class PopupBlurSurface {
     constructor(settings, effects_manager, target, root_actor, parent, sibling, corner_radius, request_destroy) {
@@ -55,23 +60,32 @@ export const PopupBlurSurface = class PopupBlurSurface {
         this.update_id = 0;
         this.transition_update_id = 0;
         this.opacity = null;
-        this.themed_radius = null;
         this.opted_in = has_style_class(target, OPT_IN_STYLE_CLASS);
+        this.use_custom_corners = settings.popup.OVERRIDE_CORNER_RADII;
+        this.default_radius = this.opted_in ? 0
+            : settings.popup.settings.get_default_value(corner_radius.key).unpack();
+        this.themed_corners = null;
+        this.themed_corners_dirty = true;
         this.static_blur = settings.popup.STATIC_BLUR;
         this.static_actor = null;
         this.pipeline = null;
         this.blur_actor = null;
         this.actor = null;
+        this.shadow_actor = null;
     }
 
     enable() {
         if (!this.create_actor())
             return false;
 
+        this.create_shadow_actor();
+        this.update_shadow_style();
         this.actor.hide();
         this.target.add_style_class_name(BLURRED_STYLE_CLASS);
         registerSurface(this);
         this.parent.add_child(this.actor);
+        if (this.shadow_actor)
+            this.parent.add_child(this.shadow_actor);
         if (!this.static_blur)
             this.pipeline.attach_pipeline();
         this.set_actor_position();
@@ -121,6 +135,10 @@ export const PopupBlurSurface = class PopupBlurSurface {
         );
         this.blur_actor = this.pipeline.create_actor('bms-popup-blurred-widget');
         this.blur_actor.add_style_class_name('bms-popup-blurred-widget');
+        if (this.matches_any_style_class(SHADOW_STYLE_CLASSES)) {
+            this.blur_actor.clip_to_allocation = false;
+            this.blur_actor.add_style_class_name('bms-popup-shadow');
+        }
         this.actor = this.blur_actor;
         return true;
     }
@@ -147,11 +165,73 @@ export const PopupBlurSurface = class PopupBlurSurface {
         this.blur_actor = this.static_actor.blur_actor;
     }
 
+    create_shadow_actor() {
+        if (!this.static_blur || !this.matches_any_style_class(SHADOW_STYLE_CLASSES))
+            return;
+
+        this.shadow_actor = new St.Widget({
+            reactive: false,
+            clip_to_allocation: false,
+            style_class: 'bms-popup-shadow',
+        });
+        this.shadow_actor.hide();
+    }
+
+    update_shadow_style(opacity = this.opacity ?? 255) {
+        const shadow_target = this.shadow_actor ?? (
+            !this.static_blur && this.matches_any_style_class(SHADOW_STYLE_CLASSES)
+                ? this.actor
+                : null
+        );
+        if (!shadow_target)
+            return;
+
+        const radius = this.get_corner_radius();
+        const corners = getRoundedCorners(this.get_rounded_corners());
+        const top = corners.corners_top ? radius : 0;
+        const bottom = corners.corners_bottom ? radius : 0;
+        const is_dynamic_shadow = !this.static_blur && this.pipeline.fades_with_opacity_factor;
+        const shadow_opacity = opacity / 255;
+        const shadow_alpha = SHADOW_OPACITY[
+            get_component_style(this.settings.popup.STYLE_POPUP, POPUP_BACKGROUND_STYLES)
+        ] * shadow_opacity;
+        const shadow_style = is_dynamic_shadow
+            ? this.settings.popup.OVERRIDE_BACKGROUND && this.settings.popup.SHOW_SHADOW
+                ? `box-shadow: 0 2px 4px rgba(0, 0, 0, ${shadow_alpha}) !important;`
+                : 'box-shadow: none !important;'
+            : this.settings.popup.SHOW_SHADOW ? '' : 'box-shadow: none !important;';
+        shadow_target.set_style(
+            `background-color: rgba(0, 0, 0, 0.001) !important; `
+            + `border-radius: ${top}px ${top}px ${bottom}px ${bottom}px !important;`
+            + shadow_style
+        );
+    }
+
+    update_shadow_visibility() {
+        const has_shadow = this.shadow_actor
+            || (!this.static_blur && this.matches_any_style_class(SHADOW_STYLE_CLASSES));
+        if (!has_shadow)
+            return;
+
+        this.update_shadow_style();
+        if (this.shadow_actor && !this.settings.popup.SHOW_SHADOW) {
+            this.shadow_actor.hide();
+            return;
+        }
+
+        if (this.shadow_actor)
+            this.queue_update();
+        else
+            this.actor.queue_redraw();
+    }
+
     set_actor_position() {
         const anchor = this.sibling?.get_parent() === this.parent ? this.sibling : null;
         const sibling = getSurfaceSibling(this, anchor);
         if (!this.is_below_sibling(sibling))
             this.parent.set_child_below_sibling(this.actor, sibling);
+        if (this.shadow_actor)
+            this.parent.set_child_below_sibling(this.shadow_actor, this.actor);
     }
 
     is_below_sibling(sibling) {
@@ -184,7 +264,7 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     uses_themed_radius() {
-        return this.opted_in;
+        return this.opted_in || !this.use_custom_corners;
     }
 
     uses_full_actor_geometry() {
@@ -235,7 +315,6 @@ export const PopupBlurSurface = class PopupBlurSurface {
             return;
         if (!this.placement.prepare_visible_geometry())
             return;
-        this.update_themed_radius();
         this.update_actors_visibility();
         this.queue_repaint(!visible);
         this.queue_transition_update(transition_state);
@@ -262,16 +341,28 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     update_actors_visibility() {
-        if (this.update_opacity() > 0)
+        if (this.refresh_themed_corners()) {
+            this.update_corner_effects();
+            this.update_shadow_style();
+        }
+
+        if (this.update_opacity() > 0) {
             this.actor.show();
-        else
+            if (this.settings.popup.SHOW_SHADOW)
+                this.shadow_actor?.show();
+            else
+                this.shadow_actor?.hide();
+        } else {
             this.actor.hide();
+            this.shadow_actor?.hide();
+        }
     }
 
     hide_surface() {
         this.opacity = 0;
         this.update_surface_opacity(0);
         this.actor.hide();
+        this.shadow_actor?.hide();
         this.placement.hide();
     }
 
@@ -285,13 +376,21 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     has_surface_opacity(opacity) {
+        const shadow_matches = !this.shadow_actor
+            || !this.settings.popup.SHOW_SHADOW
+            || this.shadow_actor.opacity === opacity;
         if (this.static_blur)
-            return this.static_actor.has_opacity(opacity);
+            return this.static_actor.has_opacity(opacity) && shadow_matches;
         return this.actor.opacity === this.get_actor_opacity(opacity)
-            && this.pipeline.opacityFactor === this.get_pipeline_opacity(opacity) / 255;
+            && this.pipeline.opacityFactor === this.get_pipeline_opacity(opacity) / 255
+            && shadow_matches;
     }
 
     update_surface_opacity(opacity) {
+        if (this.shadow_actor && this.settings.popup.SHOW_SHADOW)
+            this.shadow_actor.opacity = opacity;
+        else if (!this.static_blur && this.settings.popup.SHOW_SHADOW && this.pipeline.fades_with_opacity_factor)
+            this.update_shadow_style(opacity);
         if (this.static_blur) {
             this.static_actor.set_opacity(opacity);
             return;
@@ -305,6 +404,8 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     get_pipeline_opacity(opacity) {
+        if (this.pipeline.has_pixelize)
+            opacity = 255;
         if (!has_style_class(this.target, 'screenshot-ui-panel'))
             return opacity;
         return Math.round(opacity * this.parent.opacity / 255);
@@ -349,7 +450,14 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     update_settings() {
+        this.use_custom_corners = this.settings.popup.OVERRIDE_CORNER_RADII;
         this.style.update_target_style();
+        this.refresh_themed_corners();
+        this.update_corner_effects();
+        this.update_shadow_style();
+    }
+
+    update_corner_effects() {
         if (this.static_blur)
             this.static_actor.update_settings();
         else
@@ -357,38 +465,46 @@ export const PopupBlurSurface = class PopupBlurSurface {
     }
 
     get_corner_radius() {
-        if (this.uses_themed_radius()) {
-            this.themed_radius = this.get_themed_radius() ?? this.themed_radius;
-            return this.themed_radius ?? 0;
-        }
-        return this.settings.popup[this.corner_radius.property];
+        return this.uses_themed_radius()
+            ? this.themed_corners?.radius ?? this.default_radius
+            : this.settings.popup[this.corner_radius.property];
     }
 
     get_rounded_corners() {
-        return this.uses_themed_radius() ? ALL_CORNERS : this.settings.popup.ROUNDED_CORNERS;
+        return this.uses_themed_radius()
+            ? this.themed_corners?.selection ?? 0
+            : this.settings.popup.ROUNDED_CORNERS;
     }
 
-    /// Surfaces of other extensions keep the corners their theme gives them; capsules ask for
-    /// more than they can have, so the radius stops at half the shorter side. It is unknown, and
-    /// the last one is kept, while the surface has no size or no theme, like right after the theme
-    /// changed, until it is shown again.
-    get_themed_radius() {
+    refresh_themed_corners() {
+        if (!this.uses_themed_radius() || !this.themed_corners_dirty)
+            return false;
+
         const node = this.target.peek_theme_node();
-        const [width, height] = this.target.get_size();
-        if (!node || width <= 0 || height <= 0)
-            return null;
-        const radius = Math.min(node.get_border_radius(St.Corner.TOPLEFT), Math.min(width, height) / 2);
-        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        return radius / scale;
-    }
+        // A hidden popup may have no computed style until it is shown again.
+        if (!node)
+            return false;
 
-    update_themed_radius() {
-        if (!this.uses_themed_radius())
-            return;
-        const radius = this.get_themed_radius();
-        if (radius === null || radius === this.themed_radius)
-            return;
-        this.update_settings();
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        let top = Math.max(node.get_border_radius(St.Corner.TOPLEFT), node.get_border_radius(St.Corner.TOPRIGHT));
+        let bottom = Math.max(node.get_border_radius(St.Corner.BOTTOMLEFT), node.get_border_radius(St.Corner.BOTTOMRIGHT));
+        if (this.target instanceof BoxPointer) {
+            const [found, radius] = node.lookup_length('-arrow-border-radius', false);
+            if (found)
+                top = bottom = radius;
+        }
+
+        const radius = Math.max(top, bottom) / scale;
+        let selection = 0;
+        if (top > 0 && bottom === 0)
+            selection = 1;
+        else if (bottom > 0 && top === 0)
+            selection = 2;
+
+        const previous = this.themed_corners;
+        this.themed_corners = { radius, selection };
+        this.themed_corners_dirty = false;
+        return radius !== previous?.radius || selection !== previous?.selection;
     }
 
     is_visible() {
@@ -436,9 +552,11 @@ export const PopupBlurSurface = class PopupBlurSurface {
             this.pipeline.destroy();
             this.blur_actor.destroy();
         }
+        this.shadow_actor?.destroy();
         this.static_actor = null;
         this.pipeline = null;
         this.blur_actor = null;
         this.actor = null;
+        this.shadow_actor = null;
     }
 };

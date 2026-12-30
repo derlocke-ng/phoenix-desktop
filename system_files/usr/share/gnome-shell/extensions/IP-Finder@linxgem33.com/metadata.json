@@ -1,0 +1,11 @@
+{
+  "name": "IP Finder",
+  "description": "Displays useful information about your public IP Address and VPN status.",
+  "uuid": "IP-Finder@linxgem33.com",
+  "gettext-domain": "ip-finder",
+  "settings-schema": "org.gnome.shell.extensions.ip-finder",
+  "version": 27,
+  "version-name": "27.0",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "url": "https://gitlab.com/LinxGem33/IP-Finder"
+}

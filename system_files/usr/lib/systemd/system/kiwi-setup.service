@@ -1,0 +1,17 @@
+[Unit]
+Description=Set up kiwi-updater and the root parts of the Kiwi apps, once
+Documentation=https://github.com/derlocke-ng/phoenix-desktop/blob/main/docs/kiwi-apps.md
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/kiwi-setup/done
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/libexec/kiwi-setup system
+Restart=on-failure
+RestartSec=120
+
+[Install]
+WantedBy=multi-user.target

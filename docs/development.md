@@ -10,14 +10,17 @@ The build follows Universal Blue's
 starts from a Bluefin image and runs `build/build.sh` in one step, so the image
 adds one layer on top of Bluefin's layers. Before that, two build stages of their
 own run `build/kmods.sh`, which builds kernel modules for the two `-t14amd`
-images, and `build/kmods-sign.sh`, which signs them; both do nothing for the others ([below](#the-kernel-modules-of-the--t14amd-images)).
+images, and `build/kmods-sign.sh`, which signs them; both do nothing for the others ([below](#the-kernel-modules-of-the-thinkpad-images)).
 `build.sh` runs the numbered scripts in `build/` in order:
 
 | Script | What it does |
 |---|---|
-| `00-files.sh` | copies `system_files/` over the image's root: the dracut file and the kernel arguments |
+| `00-files.sh` | copies `system_files/` over the image's root: the dracut file, the kernel arguments and the defaults of the look |
 | `10-image-info.sh` | names the image in `/usr/share/ublue-os/image-info.json` and in `/usr/lib/os-release`, and makes `ujust toggle-devmode` switch between an image and its `-dx` image, with or without `-nvidia-open` |
 | `20-packages.sh` | installs clevis, fapolicyd (off) and the desktop's packages (GParted, btop, the Nextcloud client, the Papirus icon themes, `ntsync-autoload`) from Fedora, the Kanidm client from the openSUSE project `network:idm`, and VeraCrypt from its own releases |
+| `21-kanidm-selinux.sh` | adds the SELinux rule with which the login screen reaches the Kanidm client |
+| `22-look.sh` | compiles the settings of the extensions in `system_files/`, refuses one that does not run on the image's GNOME, and compiles the defaults of [the look](look.md). `tools/extensions.sh` brings a newer version of an extension into the repository |
+| `24-kiwi.sh` | puts a copy of kiwi-updater's newest signed release into the image, which `/usr/libexec/kiwi-setup` starts from at the first start and login |
 | `25-t14amd.sh` | in the `-t14amd` images only: takes the modules from `kmods-sign.sh`, the files in `system_files_t14amd/` and the modules' certificate |
 | `30-initramfs.sh` | builds the boot image again, with the same `dracut` call as Bluefin's own build |
 | `35-narrower.sh` | closes what Bluefin leaves open to every account of a computer: every HID device, the setup that runs as root at a login (with the step that hands out Tailscale), and GSConnect, which is installed and off for new users |
@@ -103,7 +106,7 @@ sudo tests/upgrade.sh ghcr.io/derlocke-ng/phoenix-desktop:stable localhost/phoen
 Each published image gets the tags `stable`, `stable-YYYYMMDD` and `YYYYMMDD`,
 so a computer can go back to an earlier week with `bootc switch`.
 
-## The kernel modules of the -t14amd images
+## The kernel modules of the ThinkPad images
 
 [The TrackPoint on a ThinkPad T14 or P14s (AMD)](thinkpad-amd.md) says what the
 modules are for. `build/kmods.sh` builds them in a stage of the `Containerfile`

@@ -1,0 +1,31 @@
+#!/bin/bash
+# doc-portal-guard — keep the Flatpak document portal mounted.
+#
+# Symptom it fixes: Flatpak apps (Text Editor, Files' previewer, …) refuse to
+# start, the journal says
+#   bwrap: Can't find source path /run/user/1000/doc/by-app/<app>: No such file or directory
+# while xdg-document-portal.service still claims to be running. Something
+# unmounted /run/user/$UID/doc (seen: a second portal started by a
+# dbus-run-session test run, and a force-closed app). Restarting the service
+# mounts it again; this does that automatically.
+#
+# It sleeps until the kernel reports that this mount went away (findmnt --poll),
+# so it costs nothing while all is well.
+M=/run/user/$(id -u)/doc
+
+repair() {
+    # the portal starts on demand: only act once the unit is (supposed to be) up
+    systemctl --user is-active --quiet xdg-document-portal.service || return 0
+    findmnt -rn --mountpoint "$M" >/dev/null && return 0
+    sleep 2   # a restart of the portal itself unmounts and remounts; let it finish
+    findmnt -rn --mountpoint "$M" >/dev/null && return 0
+    echo "document portal mount missing — restarting xdg-document-portal.service"
+    systemctl --user restart xdg-document-portal.service
+}
+
+while true; do
+    repair
+    # wait for this mount point to be unmounted (or 10 min, to re-check anyway)
+    findmnt --poll=umount --first-only --timeout 600000 --mountpoint "$M" >/dev/null 2>&1
+    sleep 1
+done

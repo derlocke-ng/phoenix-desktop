@@ -1,0 +1,11 @@
+[Unit]
+Description=Cap Podman containers at 2 CPU threads while a Steam game runs
+Documentation=file:///usr/share/doc/fixes/README.md
+
+[Service]
+ExecStart=/usr/bin/game-cpu-guard
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

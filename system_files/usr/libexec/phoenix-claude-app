@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# The Claude app as an AppImage in ~/AppImages, integrated by Gear Lever, which also finds its updates. Once for each person: whoever
+# removes it does not get it again. The file is taken only with the sum that GitHub publishes for it
+set -euo pipefail
+repo=patrickjaja/claude-desktop-extra
+state=${XDG_STATE_HOME:-$HOME/.local/state}/phoenix; to=$HOME/AppImages/claude.appimage
+mkdir -p "$state" "$HOME/AppImages"
+[ ! -e "$to" ] || { touch "$state/claude-app"; exit 0; }
+flatpak info it.mijorus.gearlever > /dev/null 2>&1 || { echo "Gear Lever is not there yet"; exit 75; }
+read -r url sum < <(curl -fsSL --retry 3 "https://api.github.com/repos/$repo/releases/latest" |
+    jq -r --arg end "-$(uname -m).AppImage" '.assets[] | select(.name | endswith($end)) | "\(.browser_download_url) \(.digest)"')
+[[ $url == "https://github.com/$repo/releases/download/"* && $sum =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "no file with a sum in the release" >&2; exit 75; }
+# (beside its place, on the disk: /tmp is memory)
+new=$HOME/AppImages/.claude.new; trap 'rm -f "$new"' EXIT
+curl -fsSL --retry 3 -o "$new" "$url"
+echo "${sum#sha256:}  $new" | sha256sum -c --quiet - || exit 75
+chmod 0755 "$new"; mv "$new" "$to"
+flatpak run --command=gearlever it.mijorus.gearlever --integrate "$to" -y
+touch "$state/claude-app"

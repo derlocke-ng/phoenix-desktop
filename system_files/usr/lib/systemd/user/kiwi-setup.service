@@ -1,0 +1,15 @@
+[Unit]
+Description=Set up kiwi-updater and the Kiwi apps for this person, once
+Documentation=https://github.com/derlocke-ng/phoenix-desktop/blob/main/docs/kiwi-apps.md
+ConditionPathExists=!%S/kiwi-setup/done
+ConditionUser=!root
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/kiwi-setup user
+Restart=on-failure
+RestartSec=120
+
+[Install]
+WantedBy=graphical-session.target

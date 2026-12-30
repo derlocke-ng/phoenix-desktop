@@ -1,0 +1,11 @@
+[Unit]
+Description=Remount the Flatpak document portal when its mount disappears
+Documentation=file:///usr/share/doc/fixes/README.md
+
+[Service]
+ExecStart=/usr/bin/doc-portal-guard
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

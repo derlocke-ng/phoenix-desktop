@@ -1,0 +1,37 @@
+#!/bin/bash
+# game-cpu-guard — while a Steam game runs, cap rootless Podman containers
+# (systemd --user's user.slice) at 2 CPU threads; otherwise allow 8.
+#
+# Why: on an APU the CPU and GPU share one power budget. A container build
+# or test suite running at full tilt starves the game's main thread and keeps
+# the GPU clock low — sudden half frame rate, frame-rate-tied mouse speed
+# going wild. Re-applies the cap if anything (e.g. a daemon-reload) resets it.
+#
+# Tunables (environment): GAME_THREADS (default 2), IDLE_THREADS (default 8)
+GAME_THREADS=${GAME_THREADS:-2}
+IDLE_THREADS=${IDLE_THREADS:-8}
+CG=/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/user.slice/cpu.max
+
+game=""   # PID of the Steam reaper of the running game, once found
+
+game_running() {
+    # Steam's reaper wraps every game it launches, for the game's whole lifetime.
+    # Searching all processes is the costly part, so do it only while no game
+    # is known; during a game, just check that its reaper still exists.
+    if [ -n "$game" ] && [ -d "/proc/$game" ]; then return 0; fi
+    game=$(pgrep -f -o 'reaper SteamLaunch AppId=') && return 0
+    game=""; return 1
+}
+
+last=""
+while true; do
+    if game_running; then n=$GAME_THREADS; else n=$IDLE_THREADS; fi
+    want="$((n * 100000)) 100000"
+    if [ "$(cat "$CG" 2>/dev/null)" != "$want" ]; then
+        systemctl --user set-property --runtime user.slice "CPUQuota=$((n * 100))%"
+        [ "$n" != "$last" ] && echo "containers capped at $n CPU threads"
+        last=$n
+    fi
+    # during a game re-check often (cheap); otherwise look for one every 10 s
+    if [ -n "$game" ]; then sleep 3; else sleep 10; fi
+done

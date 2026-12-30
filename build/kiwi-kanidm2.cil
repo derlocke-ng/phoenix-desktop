@@ -1,0 +1,13 @@
+; Logins with the accounts of a Kiwi Network (Kanidm) under SELinux. kanidm-unixd answers on a socket in /run/kanidm-unixd, and
+; Fedora's policy knows nothing of it: the login screen was refused without a word in the log. As Fedora's policy does for SSSD,
+; the socket gets a type of its own, and what looks up users may connect to it. The same text as in kiwi-server's
+; lib/kiwiserver/clientagent.py (CIL), which loads it on computers with another system
+(type kanidm_unixd_var_run_t)
+(roletype object_r kanidm_unixd_var_run_t)
+(typeattributeset file_type (kanidm_unixd_var_run_t))
+(typeattributeset non_security_file_type (kanidm_unixd_var_run_t))
+(typeattributeset pidfile (kanidm_unixd_var_run_t))
+(filecon "/run/kanidm-unixd(/.*)?" any (system_u object_r kanidm_unixd_var_run_t ((s0) (s0))))
+(allow nsswitch_domain kanidm_unixd_var_run_t (dir (getattr search open)))
+(allow nsswitch_domain kanidm_unixd_var_run_t (sock_file (getattr open read write append)))
+(allow nsswitch_domain unconfined_service_t (unix_stream_socket (connectto)))

@@ -1,0 +1,84 @@
+# The look and feel of this image: defaults laid over Bluefin's (zz0-bluefin-modifications.gschema.override).
+# Defaults only: a user who changes one of them in Settings keeps the change.
+# The dock's and Tiling Shell's settings are in /etc/dconf/db/distro.d/50-kiwi-look.
+
+[org.gnome.shell]
+# (an app that is not installed, such as Visual Studio Code outside the -dx images, is left out by the dock)
+favorite-apps=['io.missioncenter.MissionCenter.desktop', 'org.gnome.Settings.desktop', 'io.github.kolunmi.Bazaar.desktop', 'org.gnome.Nautilus.desktop', 'org.mozilla.firefox.desktop', 'org.mozilla.thunderbird_esr.desktop', 'org.gnome.Ptyxis.desktop', 'com.microsoft.VSCode.desktop', 'org.gnome.TextEditor.desktop']
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'bazaar-integration@kolunmi.github.io', 'caffeine@patapon.info', 'dash-to-dock@micxgx.gmail.com', 'gradia-integration@alexandervanhee.github.io', 'IP-Finder@linxgem33.com', 'simple-timer@majortomvr.github.com', 'tilingshell@ferrarodomenico.com', 'weatheroclock@CleoMenezesJr.github.io']
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='adw-gtk3-dark'
+icon-theme='Papirus-Dark'
+accent-color='blue'
+clock-show-seconds=true
+enable-hot-corners=true
+font-antialiasing='rgba'
+font-hinting='slight'
+gtk-enable-primary-paste=true
+
+[org.gnome.desktop.calendar]
+show-weekdate=true
+
+[org.gnome.desktop.notifications]
+show-banners=false
+
+[org.gnome.desktop.peripherals.keyboard]
+numlock-state=true
+
+[org.gnome.desktop.peripherals.mouse]
+accel-profile='flat'
+
+[org.gnome.desktop.peripherals.touchpad]
+two-finger-scrolling-enabled=true
+
+[org.gnome.desktop.privacy]
+report-technical-problems=false
+
+[org.gnome.desktop.session]
+idle-delay=uint32 900
+
+# (the image never sleeps: /usr/lib/systemd/sleep.conf.d/50-kiwi-no-sleep.conf)
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
+
+[org.gnome.desktop.wm.preferences]
+action-double-click-titlebar='toggle-maximize'
+action-middle-click-titlebar='minimize'
+action-right-click-titlebar='menu'
+focus-mode='click'
+
+# (GNOME's own snapping to the screen's edges is off: Tiling Shell places the windows. It takes GNOME's four tiling
+# shortcuts itself while it is on, and gives them back when it is switched off)
+[org.gnome.mutter]
+edge-tiling=false
+attach-modal-dialogs=false
+center-new-windows=true
+workspaces-only-on-primary=false
+
+[org.gnome.nautilus.preferences]
+default-folder-viewer='list-view'
+default-sort-order='mtime'
+default-sort-in-reverse-order=true
+recursive-search='always'
+show-create-link=true
+show-directory-item-counts='always'
+show-image-thumbnails='always'
+
+[org.gnome.nautilus.list-view]
+default-zoom-level='small'
+default-visible-columns=['name', 'size', 'type', 'owner', 'group', 'permissions', 'date_modified']
+
+[org.gnome.nautilus.icon-view]
+default-zoom-level='small'
+
+[org.gnome.nautilus.compression]
+default-compression-format='zip'
+
+# (the dialogs that open and save a file)
+[org.gtk.gtk4.Settings.FileChooser]
+show-hidden=true
+sort-directories-first=true
+view-type='list'
